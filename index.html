@@ -436,6 +436,13 @@ tbody td.under{color:var(--under)} tbody td.over{color:var(--over)} tbody td.eve
 thead th:last-child,tbody td:last-child,tfoot td:last-child{text-align:left}
 tbody td.club{font-family:var(--f-body);font-size:12.5px;font-weight:600;letter-spacing:0;line-height:1.35;color:var(--ink);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding-left:8px}
 tbody td.club.none{font-weight:500;color:var(--muted)}
+/* 특성은 공략법 아래에 작은 칩으로 — 그 홀에 고른 특성이 있을 때만 그린다 */
+.tablecard tbody td.club .cltags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.tablecard tbody td.club .cltag{
+  display:inline-block;padding:1px 6px;border-radius:999px;white-space:nowrap;
+  background:rgba(21,92,54,.10);border:1px solid rgba(21,92,54,.24);
+  color:var(--green-text);font-family:var(--f-body);font-size:9.5px;font-weight:700;line-height:1.5;
+}
 .tablecard table{table-layout:fixed}
 .tablecard th,.tablecard td{padding-left:6px;padding-right:6px}
 .tablecard thead th{font-size:9.5px;letter-spacing:.03em}
@@ -1162,12 +1169,15 @@ function paintTable(){
   var t=totals(co);
   var rows=co.holes.map(function(h,i){
     var td=tdLabel(h);
+    var tl=(h.tags||[]).map(function(k){return TMAP[k]?TMAP[k].l:'';}).filter(Boolean);
+    var cell=h.club?esc(h.club):(tl.length?'':'–');
+    if(tl.length) cell+=(h.club?' ':'')+'<span class="cltags">'+tl.map(function(l){return '<span class="cltag">'+esc(l)+'</span>';}).join('')+'</span>';
     return '<tr data-i="'+i+'" class="'+(i===S.hole?'cur':'')+'">'+
       '<td>'+h.n+'</td>'+
       '<td>'+h.par+'</td>'+
       '<td>'+h.d+'<em>m</em></td>'+
       '<td class="tdist'+(td?'':' none')+'">'+(td?td+'<em>m</em>':'–')+'</td>'+
-      '<td class="club'+(h.club?'':' none')+'">'+esc(h.club||'–')+'</td></tr>';
+      '<td class="club'+((h.club||tl.length)?'':' none')+'">'+cell+'</td></tr>';
   }).join('');
   els.tableView.innerHTML=
     '<section class="sheetcard tablecard">'+
@@ -2135,9 +2145,41 @@ function exportTable(){
 function buildTableImage(c,co){
   var t=totals(co);
   var W=760,PAD=28,IW=W-PAD*2;
-  var titleH=100,headH=42,rowH=46,totalH=52,noteH=40;
+  var titleH=100,headH=42,baseRowH=46,totalH=52,noteH=40;
+  /* columns: 홀 · PAR · 거리 · 공략거리 · 공략법 — 앞 네 칸은 세 자리까지라 좁게, 공략법이 나머지를 가진다 */
+  var cw=[Math.round(IW*0.06),Math.round(IW*0.07),Math.round(IW*0.105),Math.round(IW*0.13),0];
+  cw[4]=IW-cw[0]-cw[1]-cw[2]-cw[3];
+  var xs=[PAD];
+  for(var ci=1;ci<5;ci++) xs.push(xs[ci-1]+cw[ci-1]);
+  /* 특성은 공략법 칸 아래에 작은 칩으로 — 그 홀에 고른 특성이 있을 때만 줄을 만든다.
+     글자 폭을 먼저 재어 칸 폭에 맞춰 줄을 바꾸고, 그 줄 수만큼 그 홀 행을 높인다. */
+  var TAG_GAP=5,TAG_PAD=8,TAG_H=18,TAG_LINE=22,TAG_TOP=30;
+  var TAG_MAX=cw[4]-22;
+  var mg=document.createElement('canvas').getContext('2d');
+  if(!mg) return;
+  function tagLayout(h){
+    var labels=(h.tags||[]).map(function(k){return TMAP[k]?TMAP[k].l:'';}).filter(Boolean);
+    if(!labels.length) return [];
+    mg.font='700 14px '+XF_HEAD;
+    var lines=[],line=[],x=0;
+    labels.forEach(function(l){
+      var w=Math.ceil(mg.measureText(l).width)+TAG_PAD*2+2;
+      if(w>TAG_MAX) w=TAG_MAX;
+      if(line.length&&x+w>TAG_MAX){lines.push(line);line=[];x=0;}
+      line.push({l:l,w:w,x:x});
+      x+=w+TAG_GAP;
+    });
+    if(line.length) lines.push(line);
+    return lines;
+  }
+  var meta=co.holes.map(function(h){
+    var lines=tagLayout(h);
+    return {lines:lines,rowH:lines.length?(TAG_TOP+lines.length*TAG_LINE+4):baseRowH,
+            clubY:lines.length?16:baseRowH/2};
+  });
+  var rowsH=meta.reduce(function(a,m){return a+m.rowH;},0);
   var tableTop=titleH+3+18;
-  var tableH=headH+rowH*co.holes.length+totalH;
+  var tableH=headH+rowsH+totalH;
   var H=tableTop+tableH+noteH;
   var cv=document.createElement('canvas');
   cv.width=W;cv.height=Math.round(H);
@@ -2167,16 +2209,12 @@ function buildTableImage(c,co){
   g.fillText(t.d+'m',tR,72);
   g.fillStyle='rgba(255,253,243,.76)';g.font='600 15px '+XF_NUM;
   g.fillText('PAR '+t.p,tR,96);
-  /* columns: 홀 · PAR · 거리 · 공략거리 · 공략법 — 앞 네 칸은 세 자리까지라 좁게, 공략법이 나머지를 가진다 */
-  var cw=[Math.round(IW*0.06),Math.round(IW*0.07),Math.round(IW*0.105),Math.round(IW*0.13),0];
-  cw[4]=IW-cw[0]-cw[1]-cw[2]-cw[3];
-  var xs=[PAD];
-  for(var ci=1;ci<5;ci++) xs.push(xs[ci-1]+cw[ci-1]);
   var n=co.holes.length;
-  /* rows */
+  /* rows — 홀마다 높이가 다르다(특성이 있으면 칩 줄만큼 더 높다) */
+  var ry=tableTop+headH;
   for(var i=0;i<n;i++){
-    var ry=tableTop+headH+i*rowH;
-    if(i%2===1){g.fillStyle='rgba(21,92,54,.05)';g.fillRect(PAD,ry,IW,rowH);}
+    if(i%2===1){g.fillStyle='rgba(21,92,54,.05)';g.fillRect(PAD,ry,IW,meta[i].rowH);}
+    ry+=meta[i].rowH;
   }
   g.fillStyle=XC.sheet2;g.fillRect(PAD,tableTop,IW,headH);
   /* header text */
@@ -2190,33 +2228,49 @@ function buildTableImage(c,co){
   });
   g.fillStyle=XC.gold;g.fillRect(PAD,tableTop+headH-2,IW,2);
   /* row text */
+  ry=tableTop+headH;
   co.holes.forEach(function(h,i){
-    var ry=tableTop+headH+i*rowH,my=ry+rowH/2;
+    var m=meta[i],rowH=m.rowH,cy=ry+rowH/2,my=ry+m.clubY;
     var td=tdLabel(h);
     g.textBaseline='middle';
     g.fillStyle=XC.ink;g.font='600 26px '+XF_NUM;g.textAlign='right';
-    g.fillText(pad2(h.n),xs[0]+cw[0]-8,my);
+    g.fillText(pad2(h.n),xs[0]+cw[0]-8,cy);
     g.fillStyle=XC.ink;g.font='600 18px '+XF_NUM;g.textAlign='center';
-    g.fillText(String(h.par),xs[1]+cw[1]/2,my);
+    g.fillText(String(h.par),xs[1]+cw[1]/2,cy);
     g.fillStyle=XC.ink;g.font='600 24px '+XF_NUM;g.textAlign='right';
-    g.fillText(String(h.d),xs[2]+cw[2]-28,my);
+    g.fillText(String(h.d),xs[2]+cw[2]-28,cy);
     g.fillStyle=XC.muted;g.font='600 13px '+XF_NUM;g.textAlign='left';
-    g.fillText('m',xs[2]+cw[2]-24,my+1);
+    g.fillText('m',xs[2]+cw[2]-24,cy+1);
     g.fillStyle=td?XC.ink:XC.muted;g.font='600 21px '+XF_NUM;g.textAlign='right';
-    g.fillText(td?String(td):'–',xs[3]+cw[3]-(td?28:16),my);
+    g.fillText(td?String(td):'–',xs[3]+cw[3]-(td?28:16),cy);
     if(td){
       g.fillStyle=XC.muted;g.font='600 13px '+XF_NUM;g.textAlign='left';
-      g.fillText('m',xs[3]+cw[3]-24,my+1);
+      g.fillText('m',xs[3]+cw[3]-24,cy+1);
     }
     g.fillStyle=h.club?XC.ink:XC.muted;g.font=(h.club?'600 17px ':'500 17px ')+XF_BODY;g.textAlign='left';
-    g.fillText(xfit(g,h.club||'–',cw[4]-22),xs[4]+12,my);
+    if(h.club) g.fillText(xfit(g,h.club,cw[4]-22),xs[4]+12,my);
+    else if(!m.lines.length) g.fillText('–',xs[4]+12,my);
+    /* special traits as small chips under the strategy text */
+    m.lines.forEach(function(line,li){
+      var by=ry+TAG_TOP+li*TAG_LINE;
+      line.forEach(function(ch){
+        var bx=xs[4]+12+ch.x;
+        xrr(g,bx,by,ch.w,TAG_H,9);
+        g.fillStyle='rgba(21,92,54,.10)';g.fill();
+        g.strokeStyle='rgba(21,92,54,.34)';g.lineWidth=1;
+        xrr(g,bx+.5,by+.5,ch.w-1,TAG_H-1,8.5);g.stroke();
+        g.fillStyle=XC.green;g.font='700 14px '+XF_HEAD;g.textAlign='left';g.textBaseline='middle';
+        g.fillText(xfit(g,ch.l,ch.w-TAG_PAD*2),bx+TAG_PAD,by+TAG_H/2+1);
+      });
+    });
     g.fillStyle=XC.line;g.fillRect(PAD,ry+rowH-1,IW,1);
+    ry+=rowH;
   });
   /* column lines */
   g.fillStyle='rgba(220,213,190,.75)';
   [1,2,3,4].forEach(function(k){g.fillRect(xs[k],tableTop,1,tableH);});
   /* totals row */
-  var ty=tableTop+headH+n*rowH;
+  var ty=tableTop+headH+rowsH;
   g.fillStyle='rgba(21,92,54,.10)';g.fillRect(PAD,ty,IW,totalH);
   g.fillStyle=XC.gold;g.fillRect(PAD,ty-2,IW,2);
   g.textBaseline='middle';
