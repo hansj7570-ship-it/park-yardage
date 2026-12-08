@@ -3522,6 +3522,8 @@ function applyCourseKeys(c,keys){
   want.forEach(function(k){
     if(!kept.some(function(co){return co.key===k;})) kept.push({key:k,name:k+'코스',holes:blankHoles()});
   });
+  /* 탭이 A→D 순서로 읽히도록 키 순으로 정리한다 */
+  kept.sort(function(a,b){return a.key<b.key?-1:(a.key>b.key?1:0);});
   c.courses=kept;
 }
 function pickCourse(id){
