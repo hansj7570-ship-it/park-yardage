@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -41,6 +42,9 @@ import java.util.Map;
  * · PNG/JSON 내보내기는 페이지가 blob: <a download> 로 처리하므로,
  *   주입한 스크립트가 blob 을 base64 로 바꿔 AndroidBridge.saveFile 로 넘긴다.
  *   안드로이드 쪽에서는 다운로드 폴더에 실제 파일로 저장한다.
+ * · 1.2 부터 「파크골프 스코어표」가 한 페이지 안에 함께 들어 있다(위 툴바의 「스코어표」 단추).
+ *   스코어표 PNG 저장도 같은 saveFile 길로 나가고(mime image/png),
+ *   키패드 진동은 navigator.vibrate 와 함께 AndroidBridge.haptic() 으로 울린다.
  */
 public class MainActivity extends Activity {
 
@@ -293,6 +297,35 @@ public class MainActivity extends Activity {
     /* ---------------- 페이지 ↔ 안드로이드 ---------------- */
 
     public class Bridge {
+        /**
+         * 스코어표 키패드를 누를 때의 짧은 진동.
+         * 페이지의 navigator.vibrate 는 VIBRATE 권한이 있어야 하므로, 둘을 함께 두어
+         * 어느 쪽이 막혀도 손끝에 타격감이 남게 한다. (페이지의 진동 설정이 꺼져 있으면 부르지 않는다)
+         */
+        @JavascriptInterface
+        public void haptic() {
+            final View target = web;
+            if (target == null) {
+                return;
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                            /* 키보드 두드리는 느낌, 기기 설정의 터치 진동이 꺼져 있어도 울린다 */
+                            target.performHapticFeedback(
+                                    HapticFeedbackConstants.KEYBOARD_TAP,
+                                    HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                        } else {
+                            target.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void saveFile(String name, String mime, String base64) {
             byte[] data;

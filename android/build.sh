@@ -20,8 +20,8 @@ fi
 
 BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-34.0.0}"
 PLATFORM_VERSION="${PLATFORM_VERSION:-android-34}"
-VERSION_CODE="${VERSION_CODE:-2}"
-VERSION_NAME="${VERSION_NAME:-1.1}"
+VERSION_CODE="${VERSION_CODE:-3}"
+VERSION_NAME="${VERSION_NAME:-1.2}"
 
 BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 ANDROID_JAR="$SDK/platforms/$PLATFORM_VERSION/android.jar"
@@ -62,6 +62,7 @@ echo "== 3/7 리소스 링크 + AndroidManifest (aapt2 link)"
   --target-sdk-version 34 \
   --version-code "$VERSION_CODE" \
   --version-name "$VERSION_NAME" \
+  --replace-version \
   --auto-add-overlay \
   "$OUT/res.zip"
 
