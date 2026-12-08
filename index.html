@@ -536,6 +536,39 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
 }
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- 화면 크기 · 도면 높이 ---------- */
+/* 전체 화면은 .scalewrap 에 transform:scale 로 줄이거나 키운다. transform 은 레이아웃을
+   건드리지 않으므로, 폭은 100/배율% 로 넓혀 두고 아래 빈자리는 margin 으로 당긴다. */
+.scalewrap{transform-origin:top left}
+.viewbtn{
+  flex:0 0 auto;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--gold-line);
+  background:var(--sheet-2);color:var(--green-text);font-size:11.5px;font-weight:800;
+}
+.viewbtn.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+.viewpanel{
+  display:flex;flex-direction:column;gap:6px;margin:6px 13px 0;padding:8px 10px 9px;
+  border:1px solid var(--gold-line);border-radius:11px;background:var(--sheet-2);box-shadow:var(--shadow);
+}
+.vp-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.vp-lab{flex:0 0 auto;width:40px;font-family:var(--f-num);font-size:9.5px;letter-spacing:.12em;color:var(--muted)}
+.vp-step{
+  flex:0 0 auto;width:28px;height:26px;border-radius:8px;border:1px solid var(--line);
+  background:var(--sheet);color:var(--ink);font-size:15px;font-weight:700;line-height:1;
+}
+.vp-step:disabled{opacity:.32}
+.vp-val{flex:0 0 auto;min-width:38px;text-align:center;font-family:var(--f-num);font-size:15px;font-weight:700;color:var(--ink)}
+.vp-mini{
+  flex:0 0 auto;height:26px;padding:0 7px;border-radius:8px;border:1px solid var(--line);
+  background:var(--sheet);color:var(--muted);font-size:10.5px;font-weight:800;
+}
+.vp-mini.fit{margin-left:auto;border-color:var(--green);background:var(--green);color:#FFFDF3}
+.vpseg{flex:1 1 auto;display:flex;gap:4px;min-width:0}
+.vpseg button{
+  flex:1 1 0;min-width:0;height:26px;border-radius:8px;border:1px solid var(--line);
+  background:var(--sheet);color:var(--muted);font-size:11.5px;font-weight:800;
+}
+.vpseg button.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+
 @media (min-width:900px){
   .navrow,.stripwrap,main{max-width:1000px;margin-left:auto;margin-right:auto}
   #holeView .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -544,6 +577,8 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
 </style>
 </head>
 <body>
+
+<div class="scalewrap" id="scaleWrap">
 
 <header class="bookhead">
   <img class="bh-logo" id="bhLogo" alt="니어4050" width="56" height="30" hidden>
@@ -563,7 +598,27 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
     <button data-mode="hole" class="on">홀</button>
     <button data-mode="table">표</button>
   </div>
+  <button class="viewbtn" id="viewBtn" aria-expanded="false" aria-controls="viewPanel">화면</button>
 </div>
+
+<section class="viewpanel" id="viewPanel" hidden aria-label="화면 크기·비율">
+  <div class="vp-row">
+    <span class="vp-lab">크기</span>
+    <button class="vp-step" id="vpMinus" aria-label="작게">−</button>
+    <b class="vp-val" id="viewPct">100%</b>
+    <button class="vp-step" id="vpPlus" aria-label="크게">＋</button>
+    <button class="vp-mini" id="viewReset">기본 100%</button>
+    <button class="vp-mini fit" id="viewFit">화면 맞춤</button>
+  </div>
+  <div class="vp-row">
+    <span class="vp-lab">도면 높이</span>
+    <div class="vpseg" id="dhSeg">
+      <button data-dh="small">작게</button>
+      <button data-dh="normal" class="on">보통</button>
+      <button data-dh="large">크게</button>
+    </div>
+  </div>
+</section>
 
 <div class="stripwrap" id="stripWrap">
   <div class="hstrip" id="holeStrip"></div>
@@ -625,7 +680,7 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
       </div>
 
       <div class="diagram" id="diagram">
-        <svg id="dgmSvg" viewBox="0 0 300 306" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <svg id="dgmSvg" viewBox="0 0 300 306" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="pgrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="rgba(0,0,0,0)"/>
@@ -759,6 +814,8 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
   <p>아직 등록된 구장이 없어요.<br>자주 가는 파크골프장을 먼저 추가해 주세요.</p>
   <button id="emptyAdd">구장 추가하기</button>
 </div>
+
+</div><!-- /scaleWrap -->
 
 <div class="backdrop" id="backdrop"></div>
 
@@ -1072,6 +1129,7 @@ var els={};
  'textToggle','textLayer','tpin','textEditor','teTitle','tePos','teInput','teColors','teChips','teCancel','teDel','teOk','textHint','textHintText',
  'chipEditBtn','chipEditor','ceList','ceNew','ceAdd','noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
  'photoLayer','photoInput','bgSeg','photoPick','photoDel','photoEmpty','saveImgBtn',
+ 'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg',
  'panel','panelBody','panelClose','backdrop','toast'].forEach(function(id){els[id]=$(id);});
 
 /* ================= render ================= */
@@ -1196,6 +1254,119 @@ function paintTable(){
     '</section>';
 }
 
+/* ================= 화면 크기 · 도면 높이 ================= */
+/* 사용자가 화면 전체를 75~120% 로 줄이거나 키우고, 도면의 세로 비율을 작게/보통/크게 바꿔
+   한 화면에 맞춘다. 값은 yardage_view_prefs 에 남기고, 기본값일 때는 아무것도 쓰지 않는다. */
+var KEY_VIEW='yardage_view_prefs';
+var VIEW_STEP=5,VIEW_MIN=75,VIEW_MAX=120,VIEW_DEF=100;
+/* 도면 높이 배율 — 기본 도면은 300:306 */
+var DH_LEVEL={'small':0.8,'normal':1,'large':1.25};
+var viewZoom=VIEW_DEF,viewDH='normal',viewOpen=false;
+
+function readViewPrefs(){
+  var o=readJSON(KEY_VIEW);
+  if(!o||typeof o!=='object') return;
+  var z=Number(o.zoom);
+  if(isFinite(z)&&z>=VIEW_MIN&&z<=VIEW_MAX) viewZoom=Math.round(z/VIEW_STEP)*VIEW_STEP;
+  var dh=String(o.dh||'');
+  if(DH_LEVEL[dh]) viewDH=dh;
+}
+function saveViewPrefs(){
+  try{
+    if(viewZoom===VIEW_DEF&&viewDH==='normal'){localStorage.removeItem(KEY_VIEW);return;}
+    localStorage.setItem(KEY_VIEW,JSON.stringify({v:1,zoom:viewZoom,dh:viewDH}));
+  }catch(e){}
+}
+function zoomScale(){return viewZoom/100;}
+/* transform 으로 줄인 만큼 아래의 빈자리를 당긴다(키운 만큼은 더 띄운다) */
+function syncViewSpace(){
+  var wrap=els.scaleWrap;
+  if(!wrap) return;
+  var s=zoomScale();
+  if(Math.abs(s-1)<0.001){wrap.style.marginBottom='';return;}
+  var h=wrap.offsetHeight||0;
+  wrap.style.marginBottom=(-(1-s)*h).toFixed(1)+'px';
+}
+function applyView(){
+  var wrap=els.scaleWrap;
+  var s=zoomScale();
+  if(wrap){
+    if(Math.abs(s-1)<0.001){
+      wrap.style.transform='';wrap.style.width='';wrap.style.marginBottom='';
+    }else{
+      wrap.style.width=(100/s).toFixed(4)+'%';
+      wrap.style.transform='scale('+s+')';
+      syncViewSpace();
+    }
+  }
+  var d=els.diagram;
+  if(d) d.style.aspectRatio='300/'+Math.round(DG_H*(DH_LEVEL[viewDH]||1));
+  if(els.viewPct) els.viewPct.textContent=viewZoom+'%';
+  if(els.vpMinus) els.vpMinus.disabled=(viewZoom<=VIEW_MIN);
+  if(els.vpPlus) els.vpPlus.disabled=(viewZoom>=VIEW_MAX);
+  if(els.dhSeg){
+    Array.prototype.forEach.call(els.dhSeg.querySelectorAll('button'),function(b){
+      b.classList.toggle('on',b.getAttribute('data-dh')===viewDH);
+    });
+  }
+  if(els.viewBtn){
+    els.viewBtn.classList.toggle('on',viewOpen);
+    els.viewBtn.setAttribute('aria-expanded',viewOpen?'true':'false');
+  }
+  if(ctx) fitCanvas();
+}
+function setViewZoom(z,save){
+  var n=Number(z);
+  if(!isFinite(n)) return;
+  n=Math.round(n/VIEW_STEP)*VIEW_STEP;
+  viewZoom=Math.max(VIEW_MIN,Math.min(VIEW_MAX,n));
+  applyView();
+  if(save!==false) saveViewPrefs();
+}
+function stepViewZoom(dir){
+  setViewZoom(viewZoom+dir*VIEW_STEP);
+}
+function setViewDH(dh){
+  viewDH=DH_LEVEL[dh]?dh:'normal';
+  applyView();
+  saveViewPrefs();
+}
+/* 지금 화면(세로)에 전체가 들어오는 배율을 찾아 건다 */
+function fitViewToScreen(){
+  var wrap=els.scaleWrap;
+  if(!wrap) return;
+  var avail=(window.innerHeight||0)-8;
+  if(!(avail>0)) return;
+  viewZoom=VIEW_DEF;
+  applyView();
+  var h100=wrap.offsetHeight||0;
+  if(!h100) return;
+  var z=Math.floor((avail/h100*100)/VIEW_STEP)*VIEW_STEP;
+  z=Math.max(VIEW_MIN,Math.min(VIEW_MAX,z));
+  /* 배율이 바뀌면 글줄이 다시 접혀 높이가 조금 달라지므로, 실제 높이를 재어 들어올 때까지 한 칸씩 줄인다 */
+  for(var i=0;i<12;i++){
+    viewZoom=z;
+    applyView();
+    var vis=(wrap.offsetHeight||0)*zoomScale();
+    if(!vis||vis<=avail||z<=VIEW_MIN) break;
+    z-=VIEW_STEP;
+  }
+  viewZoom=z;
+  applyView();
+  saveViewPrefs();
+  toast('화면에 맞췄어요 · '+z+'%');
+}
+function toggleViewPanel(on){
+  var open=(on===undefined)?!!els.viewPanel.hidden:!!on;
+  viewOpen=open;
+  if(els.viewPanel) els.viewPanel.hidden=!open;
+  if(els.viewBtn){
+    els.viewBtn.classList.toggle('on',open);
+    els.viewBtn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  syncViewSpace();
+}
+
 /* ================= canvas ================= */
 var ctx=null,cvW=0,cvH=0,dpr=1;
 var baseImg=null,baseReady=false,baseVer=3,strokes=[],cur=null;
@@ -1212,15 +1383,26 @@ function strokeColor(){
 }
 function fitCanvas(){
   if(!els.canvas) return;
-  var r=els.diagram.getBoundingClientRect();
-  var w=Math.round(r.width),hh=Math.round(r.height);
+  /* 레이아웃 크기(clientWidth)를 쓴다 — 화면 배율(transform)이 걸려도 그림판 크기는 그대로다 */
+  var w=Math.round(els.canvas.clientWidth||0),hh=Math.round(els.canvas.clientHeight||0);
+  if(!w||!hh){
+    var rb=els.diagram.getBoundingClientRect();
+    w=Math.round(rb.width);hh=Math.round(rb.height);
+  }
   if(!w||!hh) return;
   var d=Math.min(window.devicePixelRatio||1,2.5);
   if(cvW===w&&cvH===hh&&dpr===d) return;
+  /* 크기가 바뀌면 그리던 획을 지금 비율의 그림으로 먼저 저장해 둔다
+     (나중에 늘어난 좌표로 다시 그려지며 획이 틀어지는 것을 막는다) */
+  if(strokes.length&&cvW&&cvH){try{saveDraw(true);}catch(e){}}
   cvW=w;cvH=hh;dpr=d;
   anchor=null;   /* 크기가 바뀌면 찍어 둔 시작점은 좌표가 맞지 않으니 버린다 */
   els.canvas.width=Math.round(w*d);
   els.canvas.height=Math.round(hh*d);
+  if(strokes.length||baseReady){
+    var h=curHole();
+    if(h&&ctx){loadDraw(h.n);return;}   /* 방금 저장한 그림을 새 크기에 맞춰 다시 읽는다 */
+  }
   redraw();
 }
 function redraw(){paintCanvas(true);}
@@ -1300,9 +1482,14 @@ function drawSegment(s,a,b){
   ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
   ctx.restore();
 }
+/* 화면 배율(transform)이 걸려 있으면 getBoundingClientRect 는 줄어든 '보이는' 크기를 준다.
+   레이아웃 크기(clientWidth)와의 비율로 배율을 되돌려, 손가락 위치를 그림판 좌표에 정확히 얹는다. */
 function posOf(e){
-  var r=els.canvas.getBoundingClientRect();
-  return [e.clientX-r.left,e.clientY-r.top];
+  var c=els.canvas;
+  var r=c.getBoundingClientRect();
+  var lw=c.clientWidth||0;
+  var k=(lw&&r.width)?(r.width/lw):1;
+  return [(e.clientX-r.left)/k,(e.clientY-r.top)/k];
 }
 /* 두 번 탭해서 직선 긋기 — 첫 탭은 시작점, 두 번째 탭은 끝점 */
 function handleTap(p){
@@ -2833,6 +3020,21 @@ function bind(){
   els.backdrop.addEventListener('click',closePanel);
   els.emptyAdd.addEventListener('click',openPanel);
 
+  /* 화면 크기 · 도면 높이 */
+  if(els.viewBtn) els.viewBtn.addEventListener('click',function(){toggleViewPanel();});
+  if(els.vpMinus) els.vpMinus.addEventListener('click',function(){stepViewZoom(-1);});
+  if(els.vpPlus) els.vpPlus.addEventListener('click',function(){stepViewZoom(1);});
+  if(els.viewReset) els.viewReset.addEventListener('click',function(){
+    setViewZoom(VIEW_DEF);
+    toast('크기를 100%로 되돌렸어요');
+  });
+  if(els.viewFit) els.viewFit.addEventListener('click',fitViewToScreen);
+  if(els.dhSeg) els.dhSeg.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button[data-dh]'):null;
+    if(!b) return;
+    setViewDH(b.getAttribute('data-dh'));
+  });
+
   els.courseTabs.addEventListener('click',function(e){
     var b=e.target.closest('.ctab');
     if(!b) return;
@@ -3123,7 +3325,8 @@ function bind(){
       return;
     }
     var w=tDrag.el.offsetWidth||0,h=tDrag.el.offsetHeight||0;
-    var mx=(w/2)/(r.width||1)*100+0.8,my=(h/2)/(r.height||1)*100+0.8;
+    var lw=tl.clientWidth||r.width||1,lh=tl.clientHeight||r.height||1;
+    var mx=(w/2)/lw*100+0.8,my=(h/2)/lh*100+0.8;
     var x=clampNum(((e.clientX-tDrag.dx)-r.left)/(r.width||1)*100,Math.min(mx,50),Math.max(100-mx,50));
     var y=clampNum(((e.clientY-tDrag.dy)-r.top)/(r.height||1)*100,Math.min(my,50),Math.max(100-my,50));
     var t=hitText(tDrag.id);
@@ -3285,9 +3488,17 @@ function bind(){
 
   /* resize */
   var ro=null;
-  if(window.ResizeObserver){ro=new ResizeObserver(function(){fitCanvas();});ro.observe(els.diagram);}
-  window.addEventListener('resize',function(){fitCanvas();});
-  window.addEventListener('orientationchange',function(){setTimeout(fitCanvas,220);});
+  if(window.ResizeObserver){
+    ro=new ResizeObserver(function(){fitCanvas();});
+    ro.observe(els.diagram);
+    /* 내용 높이가 바뀌면(줄이 바뀌거나 편집기가 열리면) 줄인 만큼의 빈자리를 다시 맞춘다 */
+    if(els.scaleWrap){
+      var vro=new ResizeObserver(function(){syncViewSpace();});
+      vro.observe(els.scaleWrap);
+    }
+  }
+  window.addEventListener('resize',function(){fitCanvas();syncViewSpace();});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){fitCanvas();syncViewSpace();},220);});
 }
 
 var pTimer=null;
@@ -3343,6 +3554,7 @@ function init(){
   loadTraits();
   loadQuickTexts();
   buildTMap();
+  readViewPrefs();
   boot();
   renderTraitChips();
   renderQuickChips();
@@ -3352,6 +3564,7 @@ function init(){
     x.classList.toggle('on',x.getAttribute('data-mode')===S.mode);
   });
   paintAll();
+  applyView();
   fitCanvas();
   setTimeout(fitCanvas,120);
   updateTools();

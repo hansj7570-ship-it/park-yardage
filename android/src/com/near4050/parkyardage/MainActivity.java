@@ -116,7 +116,12 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
+        /* 기기 설정의 글씨 크기(글꼴 확대)를 따라가지 않는다.
+           따라가면 화면 배율과 어긋나 표·도면이 틀어지므로 100% 로 고정한다. */
         s.setTextZoom(100);
+        /* 페이지의 viewport(폭=기기 폭)를 그대로 쓰고, 처음부터 화면 폭에 맞춰 띄운다. */
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
