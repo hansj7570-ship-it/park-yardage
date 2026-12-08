@@ -577,15 +577,16 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
   body.sc-mode{background:#0A130E}
 }
 #scRoot{min-height:100vh;min-height:100dvh}
-/* 야디지북 툴바 — 전체지움 옆의 스코어표 단추 */
-.dtool.goscore{
+/* 야디지북 툴바 — 전체지움 옆의 스코어표 단추
+   (야디지북 CSS 가 #ydRoot 아래로 스코프되어 있어 같은 무게로 적는다) */
+#ydRoot .dtool.goscore{
   border-color:var(--gold-line);background:linear-gradient(180deg,#F3E4B4,#E4CB84);color:#4A3608;
   font-weight:800;letter-spacing:.01em;display:inline-flex;align-items:center;gap:3px;
 }
-.dtool.goscore .ar{font-size:13px;line-height:1;opacity:.7}
-.dtool.goscore:active{background:linear-gradient(180deg,#E4CB84,#D6B45F)}
+#ydRoot .dtool.goscore .ar{font-size:13px;line-height:1;opacity:.7}
+#ydRoot .dtool.goscore:active{background:linear-gradient(180deg,#E4CB84,#D6B45F)}
 @media (prefers-color-scheme: dark){
-  .dtool.goscore{background:linear-gradient(180deg,#4A3B12,#3A2E0C);color:#E7D08A;border-color:var(--gold-line)}
+  #ydRoot .dtool.goscore{background:linear-gradient(180deg,#4A3B12,#3A2E0C);color:#E7D08A;border-color:var(--gold-line)}
 }
 /* 스코어표 화면 위쪽 — 한 번 누르면 야디지북으로 */
 #scRoot .tabs .scback{
