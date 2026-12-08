@@ -507,6 +507,8 @@ body{
 #ydRoot .segcount{display:flex;gap:6px}
 #ydRoot .segcount button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--sheet-2);font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--muted)}
 #ydRoot .segcount button.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .segcount.courseseg button{font-size:14px;letter-spacing:.06em}
+#ydRoot .segcount.courseseg button[aria-pressed="false"]{color:var(--muted);opacity:.75}
 #ydRoot .editbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 #ydRoot .editbtns button{padding:9px 15px;border-radius:9px;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--sheet-2)}
 #ydRoot .editbtns button.primary{background:var(--green);border-color:var(--green);color:#FFFDF3}
@@ -965,6 +967,21 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
   flex:1 1 auto;min-width:0;height:38px;padding:0 10px;border-radius:9px;
   background:var(--sheet-2);border:1px solid var(--line);font-size:14px
 }
+/* 설정 시트의 지우개 — 구장명·동반자 이름을 한 번에 지운다 (#btnVoiceClear 와 같은 지우개 마크) */
+#scRoot .fld .fclear{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  width:34px;height:38px;padding:0;border-radius:9px;
+  background:var(--sheet-2);border:1.5px solid var(--line);color:var(--red)
+}
+#scRoot .fld .fclear svg{display:block;pointer-events:none}
+#scRoot .fld .fclear:active{background:var(--gold-soft);border-color:var(--gold-line);transform:translateY(1px)}
+#scRoot .clearall{
+  display:flex;align-items:center;gap:6px;height:32px;margin:6px 0 2px auto;padding:0 10px;
+  border-radius:9px;background:var(--paper);border:1px solid var(--line);
+  font-size:11.5px;font-weight:700;color:var(--muted)
+}
+#scRoot .clearall svg{display:block;pointer-events:none;color:var(--red)}
+#scRoot .clearall:active{background:var(--gold-soft);border-color:var(--gold-line)}
 #scRoot .warn{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:rgba(185,59,43,.09);
   border:1px solid var(--red);color:var(--red);font-size:12px;line-height:1.45}
 /* 동반자 순서 바꾸기 — 줄 왼쪽 손잡이(≡)를 손가락으로 끌어 위아래로 옮긴다.
@@ -3400,11 +3417,40 @@ function pctAt(e,r){
 }
 
 /* ================= panel (구장 관리) ================= */
-var editing=null,editCount=2,confirmDel=null,newCount=2;
+/* 코스는 수(1~4)가 아니라 A·B·C·D 중 고른 것을 쓴다 — C·D만 있는 구장도 만들 수 있다. */
+var COURSE_KEYS=['A','B','C','D'];
+var editing=null,editSel=['A','B'],confirmDel=null,newSel=['A','B'];
 
 function openPanel(){paintPanel();els.panel.classList.add('open');els.panel.setAttribute('aria-hidden','false');els.backdrop.classList.add('on');document.body.style.overflow='hidden';}
 function closePanel(){els.panel.classList.remove('open');els.panel.setAttribute('aria-hidden','true');els.backdrop.classList.remove('on');document.body.style.overflow='';editing=null;confirmDel=null;}
-function courseLetters(n){var a=[];for(var i=0;i<n;i++)a.push(letter(i)+'코스');return a.join(' / ');}
+function keysText(keys){
+  return (keys||[]).map(function(k){return k+'코스';}).join(' / ');
+}
+function keysLine(keys){
+  if(!keys||!keys.length) return '코스를 하나 이상 골라 주세요.';
+  return keysText(keys)+' · '+(keys.length*9)+'홀';
+}
+/* 코스 하나를 켜고 끈다. 마지막 하나는 끌 수 없다(코스가 없는 구장은 만들 수 없다). */
+function toggleCourseKey(list,k){
+  var i=list.indexOf(k);
+  if(i>=0){
+    if(list.length<=1) return false;
+    list.splice(i,1);
+  }else{
+    list.push(k);
+    list.sort();
+  }
+  return true;
+}
+function paintCourseSeg(id,sel){
+  var seg=$(id);
+  if(!seg) return;
+  Array.prototype.forEach.call(seg.children,function(b){
+    var on=sel.indexOf(b.getAttribute('data-k'))>=0;
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
 
 function paintPanel(){
   var html='';
@@ -3415,7 +3461,7 @@ function paintPanel(){
     html+='<div class="crow'+(on?' on':'')+'">'+
       '<button class="crow-main" data-act="pick" data-id="'+c.id+'">'+
         '<b>'+esc(c.name)+'</b>'+
-        '<span>'+esc(courseLetters(c.courses.length))+' · '+(c.courses.length*9)+'홀</span>'+
+        '<span>'+esc(keysText(c.courses.map(function(co){return co.key;})))+' · '+(c.courses.length*9)+'홀</span>'+
         (on?'<em class="using">사용 중</em>':'')+
       '</button>'+
       '<button class="crow-btn" data-act="edit" data-id="'+c.id+'">수정</button>'+
@@ -3441,12 +3487,13 @@ function paintPanel(){
   html+='<div class="addform">'+
     '<h3>구장 추가</h3>'+
     '<div class="fieldrow"><label>구장 이름</label><input id="newName" placeholder="예: 남한강 파크골프장" maxlength="30"></div>'+
-    '<div class="fieldrow"><label>코스 수</label><div class="segcount" id="newCountSeg">'+
-      [1,2,3,4].map(function(n){return '<button data-act="ncount" data-n="'+n+'" class="'+(n===newCount?'on':'')+'">'+n+'</button>';}).join('')+
+    '<div class="fieldrow"><label>코스 선택</label><div class="segcount courseseg" id="newCountSeg">'+
+      COURSE_KEYS.map(function(k){var on=newSel.indexOf(k)>=0;return '<button data-act="npick" data-k="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'">'+k+'</button>';}).join('')+
     '</div></div>'+
-    '<p class="warn" id="newLetters" style="margin:-4px 0 10px;color:var(--muted)">'+esc(courseLetters(newCount))+'</p>'+
+    '<p class="warn" id="newLetters" style="margin:-4px 0 10px;color:var(--muted)">'+esc(keysLine(newSel))+'</p>'+
     '<button class="primary" data-act="add">구장 추가</button>'+
     '<p class="formerr" id="addErr" hidden>구장 이름을 적어 주세요.</p>'+
+    '<p class="formerr" id="addCourseErr" hidden>코스를 하나 이상 골라 주세요.</p>'+
   '</div>';
   els.panelBody.innerHTML=html;
 }
@@ -3454,24 +3501,28 @@ function editFormHTML(c){
   return '<div class="editform" data-id="'+c.id+'">'+
     '<h3>구장 수정</h3>'+
     '<div class="fieldrow"><label>구장 이름</label><input id="editName" value="'+esc(c.name)+'" maxlength="30"></div>'+
-    '<div class="fieldrow"><label>코스 수</label><div class="segcount" id="editCountSeg">'+
-      [1,2,3,4].map(function(n){return '<button data-act="ecount" data-n="'+n+'" class="'+(n===editCount?'on':'')+'">'+n+'</button>';}).join('')+
+    '<div class="fieldrow"><label>코스 선택</label><div class="segcount courseseg" id="editCountSeg">'+
+      COURSE_KEYS.map(function(k){var on=editSel.indexOf(k)>=0;return '<button data-act="epick" data-k="'+k+'" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'">'+k+'</button>';}).join('')+
     '</div></div>'+
-    '<p class="warn" id="editLetters" style="color:var(--muted)">'+esc(courseLetters(editCount))+'</p>'+
-    '<p class="warn" id="editWarn" hidden>코스를 줄이면 빼는 코스의 기록과 그림이 함께 지워져요.</p>'+
+    '<p class="warn" id="editLetters" style="color:var(--muted)">'+esc(keysLine(editSel))+'</p>'+
+    '<p class="warn" id="editWarn"'+(c.courses.some(function(co){return editSel.indexOf(co.key)<0;})?'':' hidden')+'>빼는 코스의 야디지·그림·글자 기록이 함께 지워져요.</p>'+
+    '<p class="formerr" id="editCourseErr" hidden>코스를 하나 이상 골라 주세요.</p>'+
     '<div class="editbtns"><button data-act="editcancel">취소</button><button class="primary" data-act="editsave">저장</button></div>'+
   '</div>';
 }
-function setCourseCount(c,n){
-  var curN=c.courses.length;
-  if(n>curN){
-    for(var i=curN;i<n;i++){
-      c.courses.push({key:letter(i),name:letter(i)+'코스',holes:blankHoles()});
-    }
-  }else if(n<curN){
-    for(var j=n;j<curN;j++){removeDrawings(c.id,c.courses[j].key);removeTexts(c.id,c.courses[j].key);removePhotos(c.id,c.courses[j].key);removePins(c.id,c.courses[j].key);}
-    c.courses.splice(n);
-  }
+/* 고른 코스만 남기고 나머지는 덜어 낸다 — 남기는 코스의 홀·그림·글자·사진은 그대로 두고,
+   새로 고른 코스는 기본 9홀로 만든다. */
+function applyCourseKeys(c,keys){
+  var want=(keys&&keys.length?keys.slice():[]).sort();
+  var kept=[];
+  c.courses.forEach(function(co){
+    if(want.indexOf(co.key)>=0) kept.push(co);
+    else{removeDrawings(c.id,co.key);removeTexts(c.id,co.key);removePhotos(c.id,co.key);removePins(c.id,co.key);}
+  });
+  want.forEach(function(k){
+    if(!kept.some(function(co){return co.key===k;})) kept.push({key:k,name:k+'코스',holes:blankHoles()});
+  });
+  c.courses=kept;
 }
 function pickCourse(id){
   var c=findCourse(id);
@@ -3512,8 +3563,9 @@ function saveEdit(){
   var nameEl=$('editName');
   var nm=nameEl?nameEl.value.trim():'';
   if(!nm){if(nameEl){nameEl.classList.add('err');nameEl.focus();}return;}
+  if(!editSel.length){var ce=$('editCourseErr');if(ce) ce.hidden=false;return;}
   c.name=nm;
-  setCourseCount(c,editCount);
+  applyCourseKeys(c,editSel);
   if(!c.courses.some(function(co){return co.key===S.courseKey;})) S.courseKey=c.courses[0].key;
   if(S.hole>c.courses[0].holes.length-1) S.hole=0;
   persist();
@@ -3531,12 +3583,16 @@ function doAdd(){
     if(err) err.hidden=false;
     return;
   }
+  if(!newSel.length){
+    var cerr=$('addCourseErr');
+    if(cerr) cerr.hidden=false;
+    return;
+  }
   flushSave();flushPersist();
   var id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  var cos=[];
-  for(var i=0;i<newCount;i++) cos.push({key:letter(i),name:letter(i)+'코스',holes:blankHoles()});
+  var cos=newSel.slice().sort().map(function(k){return {key:k,name:k+'코스',holes:blankHoles()};});
   S.courses.push({id:id,name:nm,courses:cos});
-  S.activeId=id;S.courseKey='A';S.hole=0;newCount=2;
+  S.activeId=id;S.courseKey=cos[0].key;S.hole=0;newSel=['A','B'];
   ssSet('yb_id',S.activeId);ssSet('yb_co',S.courseKey);ssSet('yb_hole',S.hole);
   saveLastCourse();
   persist();
@@ -4175,25 +4231,27 @@ function bind(){
     var act=t.getAttribute('data-act');
     var id=t.getAttribute('data-id');
     if(act==='pick'){pickCourse(id);}
-    else if(act==='edit'){editing=id;editCount=(findCourse(id)||{courses:[]}).courses.length;paintPanel();}
+    else if(act==='edit'){editing=id;var ec=findCourse(id)||{courses:[]};editSel=ec.courses.map(function(co){return co.key;});paintPanel();}
     else if(act==='del'){confirmDel=id;paintPanel();}
     else if(act==='delcancel'){confirmDel=null;paintPanel();}
     else if(act==='delok'){doDelete(id);}
     else if(act==='editcancel'){editing=null;paintPanel();}
     else if(act==='editsave'){saveEdit();}
-    else if(act==='ecount'){
-      editCount=Number(t.getAttribute('data-n'));
-      Array.prototype.forEach.call($('editCountSeg').children,function(b){b.classList.toggle('on',Number(b.getAttribute('data-n'))===editCount);});
+    else if(act==='epick'){
+      if(!toggleCourseKey(editSel,t.getAttribute('data-k'))){toast('코스는 하나 이상 골라야 해요');return;}
+      paintCourseSeg('editCountSeg',editSel);
       var c=findCourse(editing);
       var lel=$('editLetters'),wel=$('editWarn');
-      if(lel) lel.textContent=courseLetters(editCount);
-      if(wel) wel.hidden=!(c&&editCount<c.courses.length);
+      if(lel) lel.textContent=keysLine(editSel);
+      if(wel) wel.hidden=!(c&&c.courses.some(function(co){return editSel.indexOf(co.key)<0;}));
+      var ece=$('editCourseErr');if(ece) ece.hidden=true;
     }
-    else if(act==='ncount'){
-      newCount=Number(t.getAttribute('data-n'));
-      Array.prototype.forEach.call($('newCountSeg').children,function(b){b.classList.toggle('on',Number(b.getAttribute('data-n'))===newCount);});
+    else if(act==='npick'){
+      if(!toggleCourseKey(newSel,t.getAttribute('data-k'))){toast('코스는 하나 이상 골라야 해요');return;}
+      paintCourseSeg('newCountSeg',newSel);
       var nl=$('newLetters');
-      if(nl) nl.textContent=courseLetters(newCount);
+      if(nl) nl.textContent=keysLine(newSel);
+      var nce=$('addCourseErr');if(nce) nce.hidden=true;
     }
     else if(act==='add'){doAdd();}
     else if(act==='export'){exportCourseFile();}
@@ -5517,7 +5575,9 @@ function captureDraft(){
    이름이 바뀌어 지금 코스가 그 구장에 없으면 그 구장의 기본 코스로 다시 채운다. */
 function syncDraftVenue(){
   if(!draft) return null;
-  var b=venueByName(draft.custom);
+  /* 구장명을 지운 채면 지금 라운드의 구장으로 본다 — 이름만 지웠다고 구장이 바뀌지 않게 */
+  var nm=String(draft.custom||'').replace(/\s+/g,' ').trim()||round.venueName||'';
+  var b=venueByName(nm);
   var order=b?b.order.slice(0,4):CUSTOM_KEYS.slice();
   var kept=[];
   for(var i=0;i<draft.courses.length;i++){
@@ -5551,16 +5611,19 @@ function renderVenueHist(){
   return h+'</div>';
 }
 
+/* 「말로 넣기」 시트(#btnVoiceClear)와 같은 지우개 마크 — 설정 시트의 입력칸에도 쓴다 */
+var ERASER_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>';
+
 function renderSetup(){
-  if(!draft) return;
-  var builtin=syncDraftVenue();
+  if(!draft) return;  var builtin=syncDraftVenue();
   var order=builtin?builtin.order:CUSTOM_KEYS;
   var src=builtin?builtin.c:(venueCoursesByName(draft.custom)||venueById('custom').c);
   var html='';
 
   /* 구장 — 3개 구장 선택 대신 이름을 직접 적고, 바로 아래에 직전 구장을 나열한다 */
   html+='<div class="sect">구장</div>';
-  html+='<div class="fld"><label>구장명</label><input id="customName" type="text" maxlength="16" placeholder="예: 화명파크골프장" value="'+esc(draft.custom||'')+'"></div>';
+  html+='<div class="fld"><label>구장명</label><input id="customName" type="text" maxlength="16" placeholder="예: 화명파크골프장" value="'+esc(draft.custom||'')+'">'+
+    '<button type="button" class="fclear" data-clear="venue" aria-label="구장명 지우기" title="구장명 지우기">'+ERASER_SVG+'</button></div>';
   html+=renderVenueHist();
 
   html+='<div class="sect">코스 <span style="font-weight:400">— 한 라운드에 돌 코스를 순서대로</span></div><div class="opts">';
@@ -5583,8 +5646,10 @@ function renderSetup(){
       '<button type="button" class="drag" data-drag="'+p+'" aria-label="'+(p+1)+'번 이름 — 끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">≡</button>'+
       '<label>'+(p+1)+'번</label>'+
       '<input id="nmIn'+p+'" type="text" maxlength="8" value="'+esc(draft.names[p]||'')+'" placeholder="'+esc(DEF_NAMES[p]||('동반자'+(p+1)))+'">'+
+      '<button type="button" class="fclear" data-clear="name" data-i="'+p+'" aria-label="'+(p+1)+'번 이름 지우기" title="이름 지우기">'+ERASER_SVG+'</button>'+
     '</div>';
   }
+  html+='<button type="button" class="clearall" data-clear="all" aria-label="구장명과 동반자 이름 모두 지우기">'+ERASER_SVG+'<span>입력한 이름 모두 지우기</span></button>';
   if(draft.count>1){
     html+='<div class="mnote">왼쪽 <b>≡</b> 를 끌어 위아래로 옮기면 순서가 바뀌고, <b>이미 넣은 타수도 이름을 따라</b> 함께 옮겨져요.</div>';
   }
@@ -7149,6 +7214,23 @@ function bind(){
     var c=e.target.closest?e.target.closest('[data-close]'):null;
     if(c){ closeSetup(); return; }
     captureDraft();
+    /* 지우개 — 구장명·동반자 이름을 한 번에 지운다 (입력 구조는 그대로 두고 글자만 비운다) */
+    var clr=e.target.closest?e.target.closest('[data-clear]'):null;
+    if(clr){
+      var what=clr.getAttribute('data-clear');
+      if(what==='venue'){ draft.custom=''; }
+      else if(what==='name'){
+        var pi=parseInt(clr.getAttribute('data-i'),10);
+        if(!isNaN(pi)&&pi>=0&&pi<draft.names.length) draft.names[pi]='';
+      }
+      else if(what==='all'){
+        draft.custom='';
+        for(var qi=0;qi<draft.names.length;qi++) draft.names[qi]='';
+      }
+      renderSetup();
+      if(what==='all') toast('입력한 이름을 지웠어요');
+      return;
+    }
     /* 최근 구장 — 누르면 그 구장 이름과 코스 구성이 채워지고, ✕ 는 그 줄만 지운다 */
     var vp=e.target.closest?e.target.closest('[data-vpick]'):null;
     if(vp){
