@@ -550,7 +550,7 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
   border:1px solid var(--gold-line);border-radius:11px;background:var(--sheet-2);box-shadow:var(--shadow);
 }
 .vp-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
-.vp-lab{flex:0 0 auto;width:40px;font-family:var(--f-num);font-size:9.5px;letter-spacing:.12em;color:var(--muted)}
+.vp-lab{flex:0 0 auto;width:40px;font-family:var(--f-num);font-size:9.5px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
 .vp-step{
   flex:0 0 auto;width:28px;height:26px;border-radius:8px;border:1px solid var(--line);
   background:var(--sheet);color:var(--ink);font-size:15px;font-weight:700;line-height:1;
@@ -571,6 +571,7 @@ tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;le
 
 @media (min-width:900px){
   .navrow,.stripwrap,main{max-width:1000px;margin-left:auto;margin-right:auto}
+  .viewpanel{max-width:974px;margin-left:auto;margin-right:auto}
   #holeView .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
   .diagram{max-width:100%}
 }
@@ -1260,7 +1261,7 @@ function paintTable(){
 var KEY_VIEW='yardage_view_prefs';
 var VIEW_STEP=5,VIEW_MIN=75,VIEW_MAX=120,VIEW_DEF=100;
 /* 도면 높이 배율 — 기본 도면은 300:306 */
-var DH_LEVEL={'small':0.8,'normal':1,'large':1.25};
+var DH_LEVEL={'small':0.8,'normal':1,'large':1.15};
 var viewZoom=VIEW_DEF,viewDH='normal',viewOpen=false;
 
 function readViewPrefs(){
