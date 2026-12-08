@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#EFEBD8</color>
+    <color name="green">#155C36</color>
+    <color name="green_dark">#0E4428</color>
+    <color name="ic_launcher_background">#155C36</color>
+
+    <!-- forceDarkAllowed: API 29+ 에서 웹뷰 강제 다크가 앱 자체 색을 덮지 않도록.
+         (API 28 이하에서는 모르는 속성이라 그냥 무시된다) -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorPrimary">@color/green</item>
+        <item name="android:colorPrimaryDark">@color/green_dark</item>
+        <item name="android:colorAccent">#C39A2F</item>
+        <item name="android:statusBarColor">@color/green</item>
+        <item name="android:navigationBarColor">@color/green_dark</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>
