@@ -359,7 +359,9 @@ body{
 /* ---------- 공략법 글 입력 틀 (도면 「텍스트」 틀과 같은 차림) ---------- */
 /* 공략법 칸은 보여 주기만 하고, 누르면 이 틀이 열린다 */
 #ydRoot .clubval textarea[readonly]{cursor:pointer}
-#ydRoot .clubeditor .te-chips{align-items:center}
+#ydRoot .clubeditor .te-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;padding-bottom:1px}
+#ydRoot .clubeditor .te-chips::-webkit-scrollbar{display:none}
+#ydRoot .clubeditor .te-row{flex-wrap:nowrap}
 #ydRoot .cchip{
   flex:0 0 auto;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet-2);
   color:var(--muted);font-size:11.5px;font-weight:700;white-space:nowrap;
