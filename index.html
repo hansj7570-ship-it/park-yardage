@@ -2721,7 +2721,10 @@ function applyBg(){
     els.photoLayer.hidden=true;
   }
   if(els.photoEmpty) els.photoEmpty.hidden=!(show&&!ready);
-  if(els.photoDel) els.photoDel.hidden=!(show&&curPhotoReady());
+  /* 사진을 보는 동안에는 ＋ 자리가 ✕(그 사진 지우기)로 바뀐다 — 줄 폭이 늘 같다 */
+  var onPhoto=!!(show&&curPhotoReady());
+  if(els.photoPick) els.photoPick.hidden=onPhoto;
+  if(els.photoDel) els.photoDel.hidden=!onPhoto;
   paintPhotoNav();
 }
 /* 공략법 머리줄의 사진 칸 — 도면 · 사진1 · 사진2 · 사진3 을 항상 보여 주고,
