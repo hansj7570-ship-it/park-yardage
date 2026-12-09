@@ -2585,6 +2585,7 @@ function insertClubText(txt){
   var before=v.slice(0,s),after=v.slice(s);
   var add=(before&&!/[\s,\/·]$/.test(before))?' ':'';
   var tail=(after&&!/^[\s,\/·]/.test(after))?' ':'';
+  if(before.length+add.length+txt.length>24){toast('공략법이 가득 찼어요 · 조금 지우고 넣어 주세요');return;}
   var nv=(before+add+txt+tail+after).slice(0,24);
   el.value=nv;h.club=nv;
   var caret=Math.min(nv.length,before.length+add.length+txt.length);
