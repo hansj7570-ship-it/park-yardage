@@ -1436,17 +1436,18 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
             <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
             <button class="clubwipe" id="clubClear" aria-label="공략법 지우기">지움</button>
           </div>
-          <div class="chipedit" id="clubChipEditor" hidden>
-            <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
-            <div class="ce-list" id="ccList"></div>
-            <div class="ce-add">
-              <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
-              <button id="ccAdd">추가</button>
-            </div>
-            <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
-          </div>
         </div>
       </section>
+
+      <div class="chipedit" id="clubChipEditor" hidden>
+        <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
+        <div class="ce-list" id="ccList"></div>
+        <div class="ce-add">
+          <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
+          <button id="ccAdd">추가</button>
+        </div>
+        <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
+      </div>
 
       <div class="diagram" id="diagram">
         <svg id="dgmSvg" viewBox="0 0 300 306" preserveAspectRatio="none" aria-hidden="true">
