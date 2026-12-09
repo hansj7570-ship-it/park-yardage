@@ -3110,16 +3110,13 @@ function insertMemo(txt){
    · 처음 한 번: localStorage 에 남아 있던 사진을 IndexedDB 로 옮기고 그 키를 지운다.
    · IndexedDB 를 못 쓰면(막혔거나 옛 브라우저) 예전처럼 localStorage 로 돌아간다. */
 var MEDIA_DB='park_yardage_media', MEDIA_STORE='photos';
+/* 웹앱(PWA)·APK 배포판만 build.py 가 window.__YARDAGE_MEDIA_IDB=1 을 심는다.
+   피클 미니앱에는 이 표시가 없으니, 주소가 무엇이든 저장값(state API)을 그대로 쓴다. */
 var MEDIA_IDB_DEFAULT=(function(){
   try{
-    if(typeof indexedDB==='undefined'||!indexedDB) return false;
-    /* 웹앱·APK 배포판은 build.py 가 이 표시를 심는다 — 어느 주소에서 열려도 IndexedDB */
-    if(typeof window!=='undefined'&&window&&window.__YARDAGE_MEDIA_IDB) return true;
-    var p=(typeof location!=='undefined'&&location)?String(location.protocol||''):'';
-    /* 피클 미니앱은 location.protocol 이 pickle: 같은 앱 안 주소다 — 저장은 state API 그대로 */
-    if(!p||p==='pickle:') return false;
-    if(p!=='http:'&&p!=='https:'&&p!=='file:') return false;
-    return true;
+    if(typeof window==='undefined'||!window) return false;
+    if(!window.__YARDAGE_MEDIA_IDB) return false;
+    return !!(typeof indexedDB!=='undefined'&&indexedDB);
   }catch(e){ return false; }
 })();
 var mediaBackend='ls';          /* 'idb' | 'ls' */
