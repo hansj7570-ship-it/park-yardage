@@ -3224,7 +3224,7 @@ function mediaInit(cb){
     for(var i=0;i<q.length;i++){ try{ q[i](); }catch(e){} }
     try{ cb(); }catch(e){}
   }
-  try{ watchdog=setTimeout(function(){ finish(false); },4000); }catch(e){}
+  try{ watchdog=setTimeout(function(){ finish(false); },6000); }catch(e){}
   try{
     var req=indexedDB.open(MEDIA_DB,1);
     req.onupgradeneeded=function(){
@@ -3263,7 +3263,7 @@ function mediaMigrate(cb){
     left--;
     if(left<=0&&!done){ done=true; if(wd){ try{ clearTimeout(wd); }catch(e){} } cb(); }
   }
-  try{ wd=setTimeout(function(){ if(!done){ done=true; cb(); } },3000); }catch(e){}
+  try{ wd=setTimeout(function(){ if(!done){ done=true; cb(); } },8000); }catch(e){}
   todo.forEach(function(k){
     var v=null;
     try{ v=localStorage.getItem(k); }catch(e){}
@@ -3340,21 +3340,28 @@ function mediaDropPhotos(id,key){
   kill.forEach(function(k){ mediaDropPhoto(k); });
 }
 /* 내보내기 — 그 구장들의 사진 값을 모두 모아 준다.
-   localStorage 환경이면 null (예전처럼 그때 그 키를 읽는다). */
+   localStorage 환경이면 null (예전처럼 그때 그 키를 읽는다).
+   다 모으기 전에 멈추면 cb(map,false) — 사진이 빠진 파일을 만들지 않는다. */
 function mediaPhotosOf(ids,cb){
-  if(!mediaIsIdb()||!mediaDB){ cb(null); return; }
-  var map={}, done=false, wd=null;
-  function finish(){ if(done) return; done=true; if(wd){ try{ clearTimeout(wd); }catch(e){} } cb(map); }
-  try{ wd=setTimeout(finish,2500); }catch(e){}
+  if(!mediaIsIdb()||!mediaDB){ cb(null,true); return; }
+  var map={}, done=false, wd=null, ok=true;
+  function finish(complete){
+    if(done) return;
+    done=true;
+    if(complete===false) ok=false;
+    if(wd){ try{ clearTimeout(wd); }catch(e){} }
+    cb(map,ok);
+  }
+  try{ wd=setTimeout(function(){ finish(false); },20000); }catch(e){}
   mediaAllKeys(function(all){
     var want={};
     (ids||[]).forEach(function(id){ want[id]=1; });
     var todo=all.filter(function(k){ var p=mediaKeyParts(k); return !!(p&&want[p.id]); });
-    if(!todo.length){ finish(); return; }
+    if(!todo.length){ finish(true); return; }
     var left=todo.length;
     todo.forEach(function(k){
-      if(Object.prototype.hasOwnProperty.call(mediaMem,k)){ map[k]=mediaMem[k]; left--; if(left<=0) finish(); return; }
-      mediaGetRaw(k,function(v){ if(v!=null) map[k]=v; left--; if(left<=0) finish(); });
+      if(Object.prototype.hasOwnProperty.call(mediaMem,k)){ map[k]=mediaMem[k]; left--; if(left<=0) finish(true); return; }
+      mediaGetRaw(k,function(v){ if(v!=null) map[k]=v; left--; if(left<=0) finish(true); });
     });
   });
 }
@@ -4741,7 +4748,8 @@ function exportBackup(ids,filename,msg){
     return;
   }
   toast('사진을 모으는 중이에요…');
-  mediaPhotosOf(ids,function(map){
+  mediaPhotosOf(ids,function(map,complete){
+    if(complete===false){ toast('사진을 다 읽지 못했어요 · 잠시 뒤 다시 저장해 주세요'); return; }
     downloadJSON(buildBackup(ids,map||{}),filename);
     toast(msg);
   });
