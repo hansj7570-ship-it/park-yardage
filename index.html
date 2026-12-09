@@ -1631,6 +1631,8 @@ var PHOTO_SLOTS=3;
 function photoPre(slot){return slot===2?'yardage_photo2_':(slot===3?'yardage_photo3_':'yardage_photo_');}
 function photoDrawPre(slot){return slot===2?'yardage_photo2_draw_':(slot===3?'yardage_photo3_draw_':'yardage_photo_draw_');}
 function photoTextPre(slot){return slot===2?'yardage_photo2_texts_':(slot===3?'yardage_photo3_texts_':'yardage_photo_texts_');}
+/* '사진2를 / 사진1을' — 숫자 읽는 소리에 받침이 있을 때만 '을' */
+function slotParticle(slot){return Number(slot)===2?'를':'을';}
 var KEY_LAST='yardage_last_course';
 /* 지금 보고 있는 배경 — 필기와 글자도 이 배경의 층에 저장된다 */
 var bgMode='diagram';
@@ -2871,7 +2873,7 @@ function storePhoto(img){
   };
   im.src=data;
   setPhotoSlot(slot);
-  toast((was?'사진'+slot+'을 바꿨어요':'사진'+slot+'을 넣었어요')+' · 좌우로 넘겨 볼 수 있어요');
+  toast((was?'사진'+slot+slotParticle(slot)+' 바꿨어요':'사진'+slot+slotParticle(slot)+' 넣었어요')+' · 좌우로 넘겨 볼 수 있어요');
 }
 function removePhoto(slot){
   var h=curHole();if(!h) return;
@@ -2889,7 +2891,7 @@ function removePhoto(slot){
   photoSlot=left||1;
   bgMode='photo';    /* setLayerMode 가 도면으로 바꾸면서 도면 층을 다시 읽는다 */
   setLayerMode('diagram');
-  toast(left?('사진'+slot+'을 지웠어요 · 필기는 남겨 뒀어요'):'사진을 지웠어요');
+  toast(left?('사진'+slot+slotParticle(slot)+' 지웠어요 · 필기는 남겨 뒀어요'):'사진을 지웠어요');
 }
 function removePhotos(id,key){
   /* 'yardage_photo_' 는 사진과 함께 사진 위 필기·글자 키까지 덮는다 */
