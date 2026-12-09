@@ -330,7 +330,7 @@ body{
   font-size:10px;font-weight:800;color:var(--muted);
 }
 #ydRoot .pnchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
-#ydRoot .pnchip.empty{opacity:.62;border:1px dashed var(--line)}
+#ydRoot .pnchip.vacant{opacity:.62;border:1px dashed var(--line)}
 #ydRoot .pnadd,#ydRoot .pndel{
   flex:0 0 auto;display:flex;align-items:center;justify-content:center;
   min-width:22px;height:21px;padding:0 5px;border-radius:7px;line-height:1;
@@ -2732,7 +2732,7 @@ function paintPhotoNav(){
   var out='<button class="pnchip'+(bgMode==='diagram'?' on':'')+'" data-v="0">도면</button>';
   for(var s=1;s<=PHOTO_SLOTS;s++){
     var has=hasPhoto(s);
-    out+='<button class="pnchip'+(has?'':' empty')+((bgMode==='photo'&&photoSlot===s)?' on':'')+'" data-v="'+s+'"'+
+    out+='<button class="pnchip'+(has?'':' vacant')+((bgMode==='photo'&&photoSlot===s)?' on':'')+'" data-v="'+s+'"'+
       ' aria-label="사진'+s+(has?'':' 넣기')+'">사진'+s+(has?'':' ＋')+'</button>';
   }
   chips.innerHTML=out;
