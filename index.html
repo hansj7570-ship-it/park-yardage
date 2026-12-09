@@ -149,7 +149,7 @@ body{
    칩 줄은 공략법을 누르거나 「칩」을 누를 때 칸 아래에 펼쳐진다(평소에는 접혀 있어 도면이 밀리지 않는다). */
 #ydRoot .ig.r2{min-height:56px;padding:4px 5px 5px;gap:2px}
 #ydRoot .ig.r2 .igl{font-size:9.5px;padding:2px 5px;letter-spacing:.06em;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#ydRoot .igtagshead{display:flex;align-items:center;gap:5px;width:100%;min-width:0}
+#ydRoot .igtagshead{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
 #ydRoot .igtagshead .igl{flex:0 0 auto;align-self:center}
 #ydRoot .ig.r2 .igtagshead .igl{align-self:center}
 #ydRoot .igtagshead .miniedit{flex:0 0 auto;margin-left:auto}
@@ -299,7 +299,7 @@ body{
 
 /* 사진 칸 고르기 — 공략법 머리줄 오른쪽이 자기 자리다(도면 · 사진1 · 사진2 · 사진3 + ＋/✕).
    칩이 많아도 한 줄을 지키고 옆으로만 밀린다. */
-#ydRoot .photoseg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px}
+#ydRoot .photoseg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px}
 
 /* 한 줄 툴바 — 그리기 · 텍스트 · 색 네 개 만 남아 한 줄이 넉넉해졌다 */
 #ydRoot .dtools.drawrow{flex-wrap:nowrap;gap:4px}
@@ -320,20 +320,20 @@ body{
   #ydRoot .dtools.drawrow .swatches{gap:4px}
   #ydRoot .dtools.drawrow .sw{width:21px;height:21px}}
 #ydRoot .pnchips{
-  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px;
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;
   overflow-x:auto;scrollbar-width:none;
 }
 #ydRoot .pnchips::-webkit-scrollbar{display:none}
 #ydRoot .pnchip{
-  flex:0 0 auto;height:21px;padding:0 7px;border-radius:999px;white-space:nowrap;
+  flex:0 0 auto;height:21px;padding:0 6px;border-radius:999px;white-space:nowrap;
   border:1px solid var(--line);background:var(--sheet-2);
-  font-size:10px;font-weight:800;color:var(--muted);
+  font-size:9.5px;font-weight:800;color:var(--muted);
 }
 #ydRoot .pnchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
 #ydRoot .pnchip.vacant{opacity:.62;border:1px dashed var(--line)}
 #ydRoot .pnadd,#ydRoot .pndel{
   flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-  min-width:22px;height:21px;padding:0 5px;border-radius:7px;line-height:1;
+  min-width:20px;height:21px;padding:0 4px;border-radius:6px;line-height:1;
   border:1px solid var(--gold-line);background:var(--sheet-2);color:var(--green-text);
   font-size:11px;font-weight:800;
 }
@@ -2733,7 +2733,7 @@ function paintPhotoNav(){
   for(var s=1;s<=PHOTO_SLOTS;s++){
     var has=hasPhoto(s);
     out+='<button class="pnchip'+(has?'':' vacant')+((bgMode==='photo'&&photoSlot===s)?' on':'')+'" data-v="'+s+'"'+
-      ' aria-label="사진'+s+(has?'':' 넣기')+'">사진'+s+(has?'':' ＋')+'</button>';
+      ' aria-label="사진'+s+(has?' 보기':' 넣기')+'">사진'+s+'</button>';
   }
   chips.innerHTML=out;
   /* 지금 보는 칸이 밀려 있으면 보이게 당겨 온다 */
@@ -4034,7 +4034,10 @@ function bind(){
     var c=e.target.closest?e.target.closest('[data-v]'):null;
     if(!c) return;
     var v=Number(c.getAttribute('data-v'))||0;
-    if(v===0) setBg('diagram'); else setPhotoSlot(v);
+    if(v===0){setBg('diagram');return;}
+    /* 지금 보는 사진을 한 번 더 누르면 그 자리를 바꾼다 */
+    if(bgMode==='photo'&&photoSlot===v&&hasPhoto(v)){openPhotoPicker(v);return;}
+    setPhotoSlot(v);
   });
   if(els.photoPick) els.photoPick.addEventListener('click',function(){openPhotoPicker(0);});
   if(els.photoDel) els.photoDel.addEventListener('click',function(){removePhoto();});
