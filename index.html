@@ -297,70 +297,53 @@ body{
 }
 #ydRoot .diagram svg{z-index:0}
 
-/* 도면 | 사진 selector — lives at the far right of the drawing toolbar */
-#ydRoot .bgseg{
-  display:flex;align-items:center;gap:2px;margin-left:auto;padding:2px;flex:0 0 auto;
-  border-radius:999px;border:1px solid var(--gold-line);background:var(--sheet-2);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
-}
-#ydRoot .bgseg button{min-width:26px;height:24px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:var(--muted)}
-#ydRoot .bgseg button.on{background:var(--green);color:#FFFDF3}
-#ydRoot .bgseg .bgx{min-width:22px;padding:0 5px;color:var(--red)}
+/* 사진 칸 고르기 — 공략법 머리줄 오른쪽이 자기 자리다(도면 · 사진1 · 사진2 · 사진3 + ＋/✕).
+   칩이 많아도 한 줄을 지키고 옆으로만 밀린다. */
+#ydRoot .photoseg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px}
 
-/* 한 줄 툴바 — 그리기 · 텍스트 · 색 네 개 · 도면|사진|＋|✕ 를 한 줄에 (줄바꿈 없이) */
+/* 한 줄 툴바 — 그리기 · 텍스트 · 색 네 개 만 남아 한 줄이 넉넉해졌다 */
 #ydRoot .dtools.drawrow{flex-wrap:nowrap;gap:4px}
 #ydRoot .dtools.drawrow .dtoggle{flex:0 0 auto;height:26px;padding:0 5px;gap:3px;font-size:10.5px;white-space:nowrap}
 #ydRoot .dtools.drawrow .dtoggle svg{width:11px;height:11px;flex:0 0 auto}
 #ydRoot .dtools.drawrow .swatches{flex:0 0 auto;gap:3px}
 #ydRoot .dtools.drawrow .sw{width:19px;height:19px;border-width:2px}
-#ydRoot .dtools.drawrow .bgseg{gap:2px;padding:2px}
-#ydRoot .dtools.drawrow .bgseg button{min-width:0;height:22px;padding:0 4px;font-size:10px}
-#ydRoot .dtools.drawrow .bgseg .bgx{min-width:0;padding:0 3px}
 @media (max-width:355px){
   #ydRoot .dtools.drawrow{gap:3px}
   #ydRoot .dtools.drawrow .dtoggle{padding:0 4px;gap:2px;font-size:10px}
   #ydRoot .dtools.drawrow .dtoggle svg{display:none}
   #ydRoot .dtools.drawrow .swatches{gap:2px}
-  #ydRoot .dtools.drawrow .sw{width:20px;height:20px}
-  #ydRoot .dtools.drawrow .bgseg{gap:1px;padding:1px}
-  #ydRoot .dtools.drawrow .bgseg button{padding:0 4px;font-size:9.5px}}
+  #ydRoot .dtools.drawrow .sw{width:20px;height:20px}}
 @media (min-width:400px){
   #ydRoot .dtools.drawrow{gap:5px}
   #ydRoot .dtools.drawrow .dtoggle{padding:0 7px;font-size:11px}
   #ydRoot .dtools.drawrow .dtoggle svg{width:13px;height:13px}
   #ydRoot .dtools.drawrow .swatches{gap:4px}
-  #ydRoot .dtools.drawrow .sw{width:21px;height:21px}
-  #ydRoot .dtools.drawrow .bgseg button{padding:0 6px;font-size:10.5px}}
+  #ydRoot .dtools.drawrow .sw{width:21px;height:21px}}
+#ydRoot .pnchips{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px;
+  overflow-x:auto;scrollbar-width:none;
+}
+#ydRoot .pnchips::-webkit-scrollbar{display:none}
+#ydRoot .pnchip{
+  flex:0 0 auto;height:21px;padding:0 7px;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--line);background:var(--sheet-2);
+  font-size:10px;font-weight:800;color:var(--muted);
+}
+#ydRoot .pnchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .pnchip.empty{opacity:.62;border:1px dashed var(--line)}
+#ydRoot .pnadd,#ydRoot .pndel{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  min-width:22px;height:21px;padding:0 5px;border-radius:7px;line-height:1;
+  border:1px solid var(--gold-line);background:var(--sheet-2);color:var(--green-text);
+  font-size:11px;font-weight:800;
+}
+#ydRoot .pndel{color:var(--red);border-color:color-mix(in srgb,var(--red) 30%,transparent)}
+/* 사진이 아직 없는 자리에서만 보이는 안내 */
 #ydRoot .photoempty{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
   padding:9px 15px;border-radius:999px;border:1px dashed var(--gold-line);
   background:var(--sheet-2);color:var(--green-text);font-size:12.5px;font-weight:800;
 }
-/* 사진 넘기기 줄 — 도면 바로 아래에 한 줄로. 사진이 있는 홀에서만 보인다 */
-#ydRoot .photonav{
-  display:flex;align-items:center;gap:5px;margin:5px auto 0;width:100%;max-width:100%;
-}
-#ydRoot .photonav[hidden]{display:none}
-#ydRoot .pnav{
-  flex:0 0 auto;width:30px;height:26px;border-radius:8px;
-  display:flex;align-items:center;justify-content:center;line-height:1;font-size:16px;font-weight:700;
-  border:1px solid var(--gold-line);background:var(--sheet-2);color:var(--green-text);
-  box-shadow:var(--shadow);
-}
-#ydRoot .pnav:active{background:var(--green);border-color:var(--green);color:#FFFDF3}
-#ydRoot .pnav:disabled{opacity:.35}
-#ydRoot .pnchips{
-  flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;
-  padding:2px 5px;height:26px;border-radius:999px;overflow-x:auto;scrollbar-width:none;
-  border:1px solid var(--gold-line);background:var(--sheet-2);box-shadow:var(--shadow);
-}
-#ydRoot .pnchips::-webkit-scrollbar{display:none}
-#ydRoot .pnchip{
-  flex:0 0 auto;height:20px;padding:0 8px;border-radius:999px;white-space:nowrap;
-  font-size:10.5px;font-weight:800;color:var(--muted);
-}
-#ydRoot .pnchip.on{background:var(--green);color:#FFFDF3}
-#ydRoot .pnchip.empty{opacity:.62;border:1px dashed var(--line)}
 #ydRoot .filehide{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
 
 /* ---------- 공략법 chips (칩을 누르면 공략법 칸에 글자로 들어간다) ---------- */
@@ -1426,6 +1409,11 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
         <div class="ig half wide r2" id="clubCell">
           <div class="igtagshead">
             <span class="igl">공략법</span>
+            <div class="photoseg" id="photoSeg" role="group" aria-label="배경·사진 선택">
+              <div class="pnchips" id="photoChips"></div>
+              <button class="pnadd" id="photoPick" aria-label="사진 넣기">＋</button>
+              <button class="pndel" id="photoDel" aria-label="사진 지우기" hidden>✕</button>
+            </div>
             <button class="miniedit" id="clubChipBtn" aria-expanded="false" aria-controls="clubChips">칩</button>
           </div>
           <div class="igv clubval">
@@ -1491,13 +1479,6 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
         <div class="savedflash" id="savedFlash">저장됨</div>
       </div>
 
-      <!-- 사진이 있는 홀에서만 보이는 넘기기 줄 — 도면 · 사진1 · 사진2 · 사진3 -->
-      <div class="photonav" id="photoNav" hidden>
-        <button class="pnav" id="photoPrev" data-pnav="-1" aria-label="이전 화면">‹</button>
-        <div class="pnchips" id="photoChips"></div>
-        <button class="pnav" id="photoNext" data-pnav="1" aria-label="다음 화면">›</button>
-      </div>
-
       <div class="dtools drawrow">
         <button class="dtoggle" id="drawToggle" aria-pressed="false">
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5l1-3.6 7.4-7.4 2.6 2.6-7.4 7.4-3.6 1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
@@ -1512,12 +1493,6 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
           <button class="sw" data-c="#C4342A" aria-label="빨강" style="--c:#C4342A"></button>
           <button class="sw" data-c="#1F5FCC" aria-label="파랑" style="--c:#1F5FCC"></button>
           <button class="sw" data-c="#E8C21C" aria-label="형광 노랑" style="--c:#E8C21C"></button>
-        </div>
-        <div class="bgseg" id="bgSeg" role="group" aria-label="배경 선택">
-          <button data-bg="diagram" class="on">도면</button>
-          <button data-bg="photo">사진</button>
-          <button id="photoPick" aria-label="사진 넣기">＋</button>
-          <button class="bgx" id="photoDel" aria-label="사진 지우기" hidden>✕</button>
         </div>
       </div>
       <div class="dtools">
@@ -1901,7 +1876,7 @@ var els={};
  'textToggle','textLayer','tpin','textEditor','teTitle','tePos','teInput','teColors','teChips','teCancel','teDel','teOk','textHint','textHintText',
  'clubCell','clubChips','clubChipRow','clubChipBtn','clubChipEditBtn','clubClear','clubChipEditor','ccList','ccNew','ccAdd',
  'noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
- 'photoLayer','photoInput','bgSeg','photoPick','photoDel','photoEmpty','photoNav','photoChips','photoPrev','photoNext','saveImgBtn',
+ 'photoLayer','photoInput','photoSeg','photoPick','photoDel','photoEmpty','photoChips','saveImgBtn',
  'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg',
  'panel','panelBody','panelClose','backdrop','toast'].forEach(function(id){els[id]=$(id);});
 
@@ -2746,34 +2721,28 @@ function applyBg(){
     els.photoLayer.hidden=true;
   }
   if(els.photoEmpty) els.photoEmpty.hidden=!(show&&!ready);
-  if(els.bgSeg){
-    Array.prototype.forEach.call(els.bgSeg.querySelectorAll('[data-bg]'),function(b){
-      b.classList.toggle('on',b.getAttribute('data-bg')===bgMode);
-    });
-  }
   if(els.photoDel) els.photoDel.hidden=!(show&&curPhotoReady());
   paintPhotoNav();
 }
-/* 넘기기 줄 — 이 홀에 사진이 한 장이라도 있을 때만 보인다.
-   도면 · 사진1 · 사진2 · 사진3 을 눌러 바로 고르고, 빈 자리는 ＋로 표시한다. */
+/* 공략법 머리줄의 사진 칸 — 도면 · 사진1 · 사진2 · 사진3 을 항상 보여 주고,
+   지금 보는 칸을 켜 두며 빈 자리는 ＋로 알린다. 사진이 있는 홀에서만 좌우로 넘어간다. */
 function paintPhotoNav(){
-  var nav=els.photoNav;
-  if(!nav) return;
-  var list=photoSlotList();
-  nav.hidden=!list.length;
-  if(!list.length) return;
   var chips=els.photoChips;
-  if(chips){
-    var out='<button class="pnchip'+(bgMode==='diagram'?' on':'')+'" data-v="0">도면</button>';
-    for(var s=1;s<=PHOTO_SLOTS;s++){
-      var has=hasPhoto(s);
-      out+='<button class="pnchip'+(has?'':' empty')+((bgMode==='photo'&&photoSlot===s)?' on':'')+'" data-v="'+s+'"'+
-        ' aria-label="사진'+s+(has?'':' 넣기')+'">사진'+s+(has?'':' ＋')+'</button>';
-    }
-    chips.innerHTML=out;
+  if(!chips) return;
+  var out='<button class="pnchip'+(bgMode==='diagram'?' on':'')+'" data-v="0">도면</button>';
+  for(var s=1;s<=PHOTO_SLOTS;s++){
+    var has=hasPhoto(s);
+    out+='<button class="pnchip'+(has?'':' empty')+((bgMode==='photo'&&photoSlot===s)?' on':'')+'" data-v="'+s+'"'+
+      ' aria-label="사진'+s+(has?'':' 넣기')+'">사진'+s+(has?'':' ＋')+'</button>';
   }
-  if(els.photoPrev) els.photoPrev.disabled=false;
-  if(els.photoNext) els.photoNext.disabled=false;
+  chips.innerHTML=out;
+  /* 지금 보는 칸이 밀려 있으면 보이게 당겨 온다 */
+  var on=chips.querySelector('.pnchip.on');
+  if(on&&typeof chips.scrollLeft==='number'){
+    var left=on.offsetLeft||0,w=on.offsetWidth||0;
+    if(left<chips.scrollLeft) chips.scrollLeft=Math.max(0,left-4);
+    else if(left+w>chips.scrollLeft+(chips.clientWidth||0)) chips.scrollLeft=Math.max(0,left+w-(chips.clientWidth||0)+4);
+  }
 }
 /* 배경을 바꾸면 그 배경의 층(필기·글자)을 바로 불러온다.
    바꾸기 전 층에 그리던 것이 있으면 먼저 그 층 키에 저장한다. */
@@ -4060,26 +4029,16 @@ function bind(){
     insertMemo(b.getAttribute('data-q'));
   });
 
-  /* photo background — 도면 · 사진1 · 사진2 · 사진3 */
-  els.bgSeg.addEventListener('click',function(e){
-    var b=e.target.closest('button');
-    if(!b) return;
-    if(b.id==='photoPick'){openPhotoPicker(0);return;}
-    if(b.id==='photoDel'){removePhoto();return;}
-    var m=b.getAttribute('data-bg');
-    if(m) setBg(m);
+  /* 사진 칸 — 공략법 머리줄의 도면 · 사진1 · 사진2 · 사진3 칩과 ＋/✕ */
+  if(els.photoChips) els.photoChips.addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('[data-v]'):null;
+    if(!c) return;
+    var v=Number(c.getAttribute('data-v'))||0;
+    if(v===0) setBg('diagram'); else setPhotoSlot(v);
   });
+  if(els.photoPick) els.photoPick.addEventListener('click',function(){openPhotoPicker(0);});
+  if(els.photoDel) els.photoDel.addEventListener('click',function(){removePhoto();});
   els.photoEmpty.addEventListener('click',function(){openPhotoPicker(bgMode==='photo'?photoSlot:0);});
-  if(els.photoNav){
-    els.photoNav.addEventListener('click',function(e){
-      var ar=e.target.closest?e.target.closest('[data-pnav]'):null;
-      if(ar){stepPhotoView(Number(ar.getAttribute('data-pnav'))||1);return;}
-      var c=e.target.closest?e.target.closest('[data-v]'):null;
-      if(!c) return;
-      var v=Number(c.getAttribute('data-v'))||0;
-      if(v===0) setBg('diagram'); else setPhotoSlot(v);
-    });
-  }
   /* 좌우로 넘기기 — 사진이 있는 홀에서만. 그리기·글자·홀컵을 만질 때는 가만히 둔다. */
   var sw=null;
   if(els.diagram){
@@ -4087,7 +4046,7 @@ function bind(){
       sw=null;
       if(drawMode||textMode||cupDrag) return;
       if(!photoSlotList().length) return;
-      if(e.target&&e.target.closest&&e.target.closest('[data-pnav],[data-v],.photoempty')) return;
+      if(e.target&&e.target.closest&&e.target.closest('[data-v],.photoempty')) return;
       sw={x:e.clientX,y:e.clientY,id:e.pointerId,swiped:false};
     });
     els.diagram.addEventListener('pointermove',function(e){
