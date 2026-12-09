@@ -297,7 +297,7 @@ body{
 }
 #ydRoot .diagram svg{z-index:0}
 
-/* 사진 칸 고르기 — 공략법 머리줄 오른쪽이 자기 자리다(도면 · 사진1 · 사진2 · 사진3 + ＋/✕).
+/* 사진 칸 고르기 — 공략법 머리줄 오른쪽이 자기 자리다(도면 · 티박스 · 그린 · 기타 + ＋/✕).
    칩이 많아도 한 줄을 지키고 옆으로만 밀린다. */
 #ydRoot .photoseg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px}
 
@@ -330,7 +330,17 @@ body{
   font-size:9.5px;font-weight:800;color:var(--muted);
 }
 #ydRoot .pnchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
-#ydRoot .pnchip.vacant{opacity:.62;border:1px dashed var(--line)}
+/* 사진이 든 자리 — 빈 자리와 한눈에 갈리게 실선 테두리 + 초록 점 ● */
+#ydRoot .pnchip.has{border-style:solid;border-color:var(--gold-line);background:var(--sheet);color:var(--ink)}
+#ydRoot .pnchip.has::before{
+  content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--green);margin-right:3px;vertical-align:middle;
+}
+#ydRoot .pnchip.has.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .pnchip.has.on::before{background:var(--gold-soft)}
+/* 사진이 없는 자리 — 흐린 점선 + 작은 ＋ */
+#ydRoot .pnchip.vacant{opacity:.62;border:1px dashed var(--line);background:transparent}
+#ydRoot .pnchip.vacant::after{content:"＋";font-size:8px;line-height:1;margin-left:2px;vertical-align:1px}
 #ydRoot .pnadd,#ydRoot .pndel{
   flex:0 0 auto;display:flex;align-items:center;justify-content:center;
   min-width:20px;height:21px;padding:0 4px;border-radius:6px;line-height:1;
@@ -346,20 +356,19 @@ body{
 }
 #ydRoot .filehide{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
 
-/* ---------- 공략법 chips (칩을 누르면 공략법 칸에 글자로 들어간다) ---------- */
-#ydRoot .clubchips{display:flex;align-items:center;gap:4px;width:100%;min-width:0;margin-top:2px}
-#ydRoot .clubchiprow{flex:1 1 auto;display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:1px}
-#ydRoot .clubchiprow::-webkit-scrollbar{display:none}
+/* ---------- 공략법 글 입력 틀 (도면 「텍스트」 틀과 같은 차림) ---------- */
+/* 공략법 칸은 보여 주기만 하고, 누르면 이 틀이 열린다 */
+#ydRoot .clubval textarea[readonly]{cursor:pointer}
+#ydRoot .clubeditor .te-chips{align-items:center}
 #ydRoot .cchip{
   flex:0 0 auto;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet-2);
   color:var(--muted);font-size:11.5px;font-weight:700;white-space:nowrap;
 }
 #ydRoot .cchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
-#ydRoot .clubwipe{
-  flex:0 0 auto;height:26px;padding:0 6px;border-radius:8px;border:1px solid color-mix(in srgb,var(--red) 30%,transparent);
-  background:var(--sheet-2);color:var(--red);font-size:10.5px;font-weight:800;
+/* 틀 안에서는 한 줄 taller, 칸 안에서는 눈에 띄는 차림 */
+#ydRoot .clubeditor .cchip{
+  height:28px;padding:0 10px;background:var(--sheet);font-size:12px;
 }
-#ydRoot .clubwipe:disabled{opacity:.4}
 #ydRoot .miniedit{
   flex:0 0 auto;height:27px;padding:0 9px;border-radius:8px;border:1px solid var(--gold-line);
   background:var(--sheet-2);color:var(--green-text);font-size:11.5px;font-weight:800;
@@ -1414,27 +1423,36 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
               <button class="pnadd" id="photoPick" aria-label="사진 넣기">＋</button>
               <button class="pndel" id="photoDel" aria-label="사진 지우기" hidden>✕</button>
             </div>
-            <button class="miniedit" id="clubChipBtn" aria-expanded="false" aria-controls="clubChips">칩</button>
+            <button class="miniedit" id="clubChipBtn" aria-expanded="false" aria-controls="clubEditor">칩</button>
           </div>
           <div class="igv clubval">
-            <textarea id="clubInput" rows="2" maxlength="24" aria-label="공략법" placeholder="예: 7번 아이언" enterkeyhint="done"></textarea>
-          </div>
-          <div class="clubchips" id="clubChips" hidden>
-            <div class="clubchiprow" id="clubChipRow"></div>
-            <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
-            <button class="clubwipe" id="clubClear" aria-label="공략법 지우기">지움</button>
+            <textarea id="clubInput" rows="2" maxlength="24" aria-label="공략법" placeholder="예: 7번 아이언" enterkeyhint="done" readonly></textarea>
           </div>
         </div>
       </section>
 
-      <div class="chipedit" id="clubChipEditor" hidden>
-        <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
-        <div class="ce-list" id="ccList"></div>
-        <div class="ce-add">
-          <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
-          <button id="ccAdd">추가</button>
+      <!-- 공략법 글 입력 틀 — 도면의 「텍스트」와 같은 차림(#textEditor). 색 고르기만 없앴다. -->
+      <div class="texteditor clubeditor" id="clubEditor" hidden>
+        <div class="te-head"><b id="ceTitle">공략법</b><span class="te-pos" id="cePos"></span></div>
+        <input class="te-input" id="ceInput" type="text" maxlength="24" placeholder="예: 7번 아이언 12시" aria-label="공략법 적기" autocomplete="off" enterkeyhint="done">
+        <div class="te-row">
+          <div class="te-chips" id="clubChipRow"></div>
+          <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
         </div>
-        <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
+        <div class="chipedit" id="clubChipEditor" hidden>
+          <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
+          <div class="ce-list" id="ccList"></div>
+          <div class="ce-add">
+            <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
+            <button id="ccAdd">추가</button>
+          </div>
+          <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
+        </div>
+        <div class="te-btns">
+          <button id="clubCancel">닫기</button>
+          <button id="clubClear" class="del" aria-label="공략법 지우기">지움</button>
+          <button id="clubOk" class="ok">완료</button>
+        </div>
       </div>
 
       <div class="diagram" id="diagram">
@@ -1507,7 +1525,7 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
           <span>이미지 저장</span>
         </button>
       </div>
-      <p class="drawhint" id="drawHint" hidden><span class="dot"></span><span id="drawHintText">끌면 곡선 · 두 점을 탭하면 직선 · 옮기려면 그리기를 끄세요</span></p>
+      <p class="drawhint" id="drawHint" hidden><span class="dot"></span><span id="drawHintText">끌면 곡선 · 길게 누르면 동그라미 · 두 점을 탭하면 직선</span></p>
       <p class="drawhint" id="textHint" hidden><span class="dot" style="background:var(--green-text)"></span><span id="textHintText">글자를 넣을 곳을 탭하세요 · 글자를 탭하면 고치기, 끌면 옮기기</span></p>
 
       <div class="texteditor" id="textEditor" hidden>
@@ -1602,13 +1620,18 @@ function KEY_PIN(id,key,n){return 'yardage_pin_'+id+'_'+key+'_'+n;}
 /* 사진 위에 그린 필기·글자는 도면 것과 따로 저장한다 */
 function KEY_PDRAW(id,key,n){return 'yardage_photo_draw_'+id+'_'+key+'_'+n;}
 function KEY_PTEXT(id,key,n){return 'yardage_photo_texts_'+id+'_'+key+'_'+n;}
-/* 사진은 한 홀에 세 장까지 — 사진1은 위의 예전 키 그대로, 사진2·3은 앞에 2·3을 붙인 키 */
+/* 사진은 한 홀에 세 장까지 — 티박스는 예전 키 그대로, 그린·기타는 앞에 2·3을 붙인 키 */
 var PHOTO_SLOTS=3;
+/* 자리 이름 — 예전의 사진1·사진2·사진3 을 이제 티박스·그린·기타 로 부른다.
+   저장 키(yardage_photo_… · yardage_photo2_… · yardage_photo3_…)는 하나도 바꾸지 않았으니
+   이미 넣어 둔 사진·필기·글자가 그대로 이어진다. */
+var SLOT_NAMES=['티박스','그린','기타'];
+function slotName(slot){var i=(Number(slot)||1)-1;return SLOT_NAMES[i]||SLOT_NAMES[0];}
 function photoPre(slot){return slot===2?'yardage_photo2_':(slot===3?'yardage_photo3_':'yardage_photo_');}
 function photoDrawPre(slot){return slot===2?'yardage_photo2_draw_':(slot===3?'yardage_photo3_draw_':'yardage_photo_draw_');}
 function photoTextPre(slot){return slot===2?'yardage_photo2_texts_':(slot===3?'yardage_photo3_texts_':'yardage_photo_texts_');}
-/* '사진2를 / 사진1을' — 숫자 읽는 소리에 받침이 있을 때만 '을' */
-function slotParticle(slot){return Number(slot)===2?'를':'을';}
+/* '기타를 · 티박스를 / 그린을' — 받침이 없을 때만 '를' */
+function slotParticle(slot){return Number(slot)===2?'을':'를';}
 var KEY_LAST='yardage_last_course';
 /* 지금 보고 있는 배경 — 필기와 글자도 이 배경의 층에 저장된다 */
 var bgMode='diagram';
@@ -1874,7 +1897,7 @@ var els={};
  'dgmSvg','cupCircle','cupHit',
  'drawToggle','swatches','eraserBtn','undoBtn','clearBtn','drawHint','drawHintText','diagram','bhLogo',
  'textToggle','textLayer','tpin','textEditor','teTitle','tePos','teInput','teColors','teChips','teCancel','teDel','teOk','textHint','textHintText',
- 'clubCell','clubChips','clubChipRow','clubChipBtn','clubChipEditBtn','clubClear','clubChipEditor','ccList','ccNew','ccAdd',
+ 'clubCell','clubEditor','ceInput','cePos','clubChipRow','clubChipBtn','clubChipEditBtn','clubClear','clubOk','clubCancel','clubChipEditor','ccList','ccNew','ccAdd',
  'noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
  'photoLayer','photoInput','photoSeg','photoPick','photoDel','photoEmpty','photoChips','saveImgBtn',
  'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg',
@@ -1939,8 +1962,7 @@ function paintHole(force){
   Array.prototype.forEach.call(els.parSeg.children,function(b){
     b.classList.toggle('on',Number(b.getAttribute('data-p'))===h.par);
   });
-  setClubChipsOpen(false);
-  toggleClubChipEditor(false);
+  setClubEditorClosed();
   if(force||document.activeElement!==els.memo) els.memo.value=h.memo;
   if(force||document.activeElement!==els.clubInput) els.clubInput.value=h.club;
   if(force||document.activeElement!==els.tdInput) els.tdInput.value=tdLabel(h);
@@ -2117,6 +2139,9 @@ var baseImg=null,baseReady=false,baseVer=3,strokes=[],cur=null;
 var drawMode=false,penSel='ink',eraser=false;
 var saveTimer=null,flashTimer=null;
 var anchor=null;   /* 첫 번째 탭으로 찍어 둔 직선 시작점 [x,y] */
+/* 길게 누르면 동그라미 — 누른 곳이 중심, 움직여 반지름을 맞춘다 */
+var circleTimer=null,circleDrag=null;
+var CIRCLE_HOLD=450, CIRCLE_DEF=19, CIRCLE_MIN=5, CIRCLE_MAX=240;
 
 function inkColor(){
   var v=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
@@ -2160,6 +2185,7 @@ function paintCanvas(withAnchor){
   }
   for(var i=0;i<strokes.length;i++) drawStroke(strokes[i]);
   if(withAnchor&&anchor) drawAnchorMark();
+  if(withAnchor&&circleDrag) drawCirclePreview();
 }
 /* 예전(높이 370)에 그린 그림은 가운데 한 칸을 덜어낸 새 도면 위에 두 토막으로 나눠 얹는다 */
 function drawBase(){
@@ -2197,6 +2223,78 @@ function dropAnchor(){
   anchor=null;
   redraw();
   paintHint();
+}
+/* ===== 길게 눌러 동그라미 =====
+   누르고 있으면(450ms) 그 자리가 중심이 되고, 미리보기 점선 원이 보인다.
+   손가락을 움직이면 그 거리만큼 반지름이 늘고, 움직이지 않고 떼면 기본 크기(19px).
+   그린 동그라미는 지금까지의 획과 똑같이 pts 로 저장되므로 실행취소·저장·PNG 내보내기가
+   모두 그대로 따라온다. */
+function clearCircleTimer(){
+  if(circleTimer){clearTimeout(circleTimer);circleTimer=null;}
+}
+function circlePoints(cx,cy,r){
+  var n=48,pts=[];
+  for(var i=0;i<=n;i++){
+    var a=Math.PI*2*i/n;
+    pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);
+  }
+  return pts;
+}
+function cancelCircle(){
+  clearCircleTimer();
+  if(!circleDrag) return false;
+  circleDrag=null;
+  redraw();
+  updateTools();
+  return true;
+}
+function armCircle(p,color){
+  clearCircleTimer();
+  if(eraser) return;          /* 지우개로는 동그라미를 그리지 않는다 */
+  circleTimer=setTimeout(function(){
+    circleTimer=null;
+    if(!drawMode||!cur||cur.moved) return;   /* 그사이 움직였으면 자유곡선 */
+    strokes.pop();                            /* 누를 때 찍힌 점은 거둔다 */
+    cur=null;
+    circleDrag={x:p[0],y:p[1],r:CIRCLE_DEF,moved:false,c:color};
+    redraw();
+    updateTools();
+    paintHint();
+    toast('길게 눌렀어요 · 움직여 동그라미 크기를 맞추고 떼면 그려져요');
+    try{if(navigator&&navigator.vibrate) navigator.vibrate(12);}catch(e){}
+  },CIRCLE_HOLD);
+}
+function updateCircleDrag(p){
+  if(!circleDrag) return;
+  var dx=p[0]-circleDrag.x,dy=p[1]-circleDrag.y;
+  var d=Math.sqrt(dx*dx+dy*dy);
+  if(d>8) circleDrag.moved=true;
+  if(circleDrag.moved) circleDrag.r=Math.max(CIRCLE_MIN,Math.min(CIRCLE_MAX,d));
+}
+function drawCirclePreview(){
+  if(!circleDrag||!ctx) return;
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';
+  ctx.strokeStyle=circleDrag.c||strokeColor();
+  ctx.lineWidth=2;
+  if(ctx.setLineDash) ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.arc(circleDrag.x,circleDrag.y,circleDrag.r,0,Math.PI*2);ctx.stroke();
+  if(ctx.setLineDash) ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(circleDrag.x,circleDrag.y,2,0,Math.PI*2);
+  ctx.fillStyle=circleDrag.c||strokeColor();ctx.fill();
+  ctx.restore();
+}
+function commitCircle(){
+  if(!circleDrag) return;
+  var cd=circleDrag;
+  circleDrag=null;
+  var r=Math.max(CIRCLE_MIN,Math.min(CIRCLE_MAX,cd.r||CIRCLE_DEF));
+  strokes.push({c:cd.c||strokeColor(),w:3.2,e:false,pts:circlePoints(cd.x,cd.y,r)});
+  redraw();
+  updateTools();
+  paintHint();
+  scheduleSave();   /* 저장 · 실행취소 · PNG 내보내기가 그대로 따라온다 */
+  toast('동그라미를 그렸어요');
 }
 function drawStroke(s){
   if(!s.pts.length) return;
@@ -2257,6 +2355,7 @@ function handleTap(p){
 }
 function loadDraw(n){
   strokes=[];cur=null;anchor=null;baseImg=null;baseReady=false;baseVer=3;
+  clearCircleTimer();circleDrag=null;
   var data=null;
   try{data=localStorage.getItem(drawKey(n));}catch(e){}
   if(data){
@@ -2298,8 +2397,9 @@ function saveDraw(quiet){
   try{
     if(!hasAny){localStorage.removeItem(key);if(!quiet) flash('지움');return;}
     if(anchor) paintCanvas(false);   /* 대기 중인 시작점 표시는 저장하지 않는다 */
+    if(circleDrag) paintCanvas(false);   /* 미리 보는 동그라미도 저장하지 않는다 */
     var data=els.canvas.toDataURL('image/png');
-    if(anchor) paintCanvas(true);
+    if(anchor||circleDrag) paintCanvas(true);
     if(data&&data.length>700000){
       var small=shrinkDataURL();
       if(small) data=small;
@@ -2328,9 +2428,11 @@ function paintHint(){
   if(!el) return;
   /* 지금 어느 층(도면·사진)에 그리는지 늘 알려 준다 */
   var where=(bgMode==='photo'?'사진':'도면')+' 필기 · ';
-  el.textContent=where+(anchor
-    ? '직선 시작점 · 끝점을 한 번 더 탭하세요 (같은 곳을 누르면 취소)'
-    : '끌면 곡선 · 두 점을 탭하면 직선 · 옮기려면 그리기를 끄세요');
+  el.textContent=where+(circleDrag
+    ? '동그라미 · 움직여 크기를 맞추고 떼면 그려져요 (지금 반지름 '+Math.round(circleDrag.r)+')'
+    : (anchor
+      ? '직선 시작점 · 끝점을 한 번 더 탭하세요 (같은 곳을 누르면 취소)'
+      : '끌면 곡선 · 길게 누르면 동그라미 · 두 점을 탭하면 직선'));
 }
 function paintTextHint(){
   var el=els.textHintText;
@@ -2340,6 +2442,7 @@ function paintTextHint(){
 function setDrawMode(on){
   if(on&&textMode) setTextMode(false);
   if(!on&&anchor){anchor=null;redraw();paintHint();}
+  if(!on) cancelCircle();
   drawMode=on;
   els.canvas.classList.toggle('armed',on);
   els.drawToggle.classList.toggle('on',on);
@@ -2351,6 +2454,7 @@ function setDrawMode(on){
 }
 function clearDrawing(){
   strokes=[];cur=null;anchor=null;baseImg=null;baseReady=false;baseVer=3;
+  clearCircleTimer();circleDrag=null;
   paintHint();
   if(ctx){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cvW,cvH);}
   try{localStorage.removeItem(drawKey((curHole()||{n:1}).n));}catch(e){}
@@ -2454,6 +2558,8 @@ function endCupDrag(){
 /* 공략법 칸의 칩: 톡 누르면 그 글자가 공략법에 들어간다(도면 텍스트의 자주 적는 글과 같은 방식).
    목록은 ＋에서 고치고 지우고 더한다 — 도면 텍스트 칩과 같은 몸짓이다. */
 var ccArm=null,ccArmTimer=null,qeArm=null,qeArmTimer=null;
+/* 공략법 글 입력 틀의 상태와 「지움」 두 번 누르기 */
+var clubEditOpen=false,clArm=false,clArmTimer=null;
 
 function saveClubChips(){
   try{localStorage.setItem(KEY_CLUBCHIPS,JSON.stringify(clubChips));}
@@ -2477,22 +2583,83 @@ function renderClubChips(){
   paintClubChipState();
 }
 function paintClubChipState(){
-  if(els.clubClear) els.clubClear.disabled=!String(els.clubInput?els.clubInput.value:'').trim();
+  var v=clubText();
+  if(els.clubClear) els.clubClear.disabled=!v.trim();
   if(!els.clubChipRow) return;
-  var words=clubWords(els.clubInput?els.clubInput.value:'');
+  var words=clubWords(v);
   Array.prototype.forEach.call(els.clubChipRow.querySelectorAll('.cchip'),function(b){
     b.classList.toggle('on',words.indexOf(b.getAttribute('data-cb'))>=0);
   });
 }
-function setClubChipsOpen(on){
-  if(!els.clubChips) return;
-  var open=(on===undefined)?els.clubChips.hidden:!!on;
-  els.clubChips.hidden=!open;
-  if(els.clubChipBtn){
-    els.clubChipBtn.classList.toggle('on',open);
-    els.clubChipBtn.setAttribute('aria-expanded',open?'true':'false');
+/* ================= 공략법 글 입력 틀 =================
+   도면의 「텍스트」를 눌렀을 때 열리는 틀(#textEditor)과 같은 구조·차림이다.
+   다른 점은 색 고르기가 없고, 칩이 공략 칩(yardage_custom_clubchips)이라는 것뿐이다.
+   칸에 적는 대로 그 홀 club 에 저장되고(도중에 닫아도 남는다), 완료를 누르면 틀을 닫는다. */
+function clubText(){
+  var v=(clubEditOpen&&els.ceInput)?els.ceInput.value:(els.clubInput?els.clubInput.value:'');
+  return String(v||'').replace(/\s*\n\s*/g,' ').slice(0,24);
+}
+function openClubEditor(){
+  var h=curHole();if(!h) return;
+  if(clubEditOpen){try{els.ceInput.focus();}catch(e){}return;}
+  if(!els.clubEditor){
+    /* 틀이 없는 옛 화면이면 칸에 그대로 적게 둔다 */
+    try{els.clubInput.removeAttribute('readonly');els.clubInput.focus();}catch(e){}
+    return;
   }
-  if(open) renderClubChips();
+  clubEditOpen=true;
+  els.clubEditor.hidden=false;
+  if(els.ceInput){
+    els.ceInput.value=h.club||'';
+    els.ceInput.classList.remove('err');
+  }
+  if(els.clubInput) els.clubInput.value=h.club||'';
+  if(els.clubChipBtn){
+    els.clubChipBtn.classList.add('on');
+    els.clubChipBtn.setAttribute('aria-expanded','true');
+  }
+  paintClubEditorHead();
+  resetClArm();
+  renderClubChips();
+  try{els.ceInput.focus();}catch(e){}
+}
+function setClubEditorClosed(){
+  /* 홀을 바꾸거나 화면을 옮길 때 — 적던 글자는 이미 그 홀에 저장돼 있다 */
+  clubEditOpen=false;
+  if(els.clubEditor) els.clubEditor.hidden=true;
+  if(els.ceInput){try{els.ceInput.blur();}catch(e){}}
+  if(els.clubChipBtn){
+    els.clubChipBtn.classList.remove('on');
+    els.clubChipBtn.setAttribute('aria-expanded','false');
+  }
+  toggleClubChipEditor(false);
+  resetClArm();
+}
+function closeClubEditor(){
+  if(clubEditOpen) saveClubText();
+  setClubEditorClosed();
+}
+function paintClubEditorHead(){
+  if(!els.cePos) return;
+  var h=curHole(),co=currentCourse();
+  els.cePos.textContent=(h&&co)?(co.name+' · '+pad2(h.n)+'번 홀'):'';
+}
+function saveClubText(){
+  var h=curHole();if(!h) return;
+  var v=clubText();
+  h.club=v;
+  if(els.clubInput) els.clubInput.value=v;
+  paintClubChipState();
+  schedulePersist();
+}
+function commitClub(){
+  if(!clubEditOpen) return;
+  var h=curHole();
+  if(!h){setClubEditorClosed();return;}
+  saveClubText();
+  persist();
+  setClubEditorClosed();
+  toast('공략법을 저장했어요');
 }
 function toggleClubChipEditor(on){
   if(!els.clubChipEditor) return;
@@ -2504,7 +2671,7 @@ function toggleClubChipEditor(on){
     els.clubChipEditBtn.setAttribute('aria-expanded',open?'true':'false');
   }
   ccArm=null;
-  if(open){setClubChipsOpen(true);renderClubChipEditor();}
+  if(open) renderClubChipEditor();
 }
 function renderClubChipEditor(){
   var out='';
@@ -2554,7 +2721,8 @@ function removeClubChip(i){
 /* 칩을 누르면 커서 자리에 글자로 들어간다 — 키보드로 고치거나 지우는 것은 그대로 */
 function insertClubText(txt){
   var h=curHole();if(!h||!txt) return;
-  var el=els.clubInput;if(!el) return;
+  if(!clubEditOpen) openClubEditor();
+  var el=els.ceInput;if(!el) return;
   var v=el.value||'';
   var s=(typeof el.selectionStart==='number'&&el.selectionStart>=0&&el.selectionStart<=v.length)?el.selectionStart:v.length;
   var before=v.slice(0,s),after=v.slice(s);
@@ -2562,19 +2730,35 @@ function insertClubText(txt){
   var tail=(after&&!/^[\s,\/·]/.test(after))?' ':'';
   if(before.length+add.length+txt.length>24){toast('공략법이 가득 찼어요 · 조금 지우고 넣어 주세요');return;}
   var nv=(before+add+txt+tail+after).slice(0,24);
-  el.value=nv;h.club=nv;
+  el.value=nv;
   var caret=Math.min(nv.length,before.length+add.length+txt.length);
   try{el.setSelectionRange(caret,caret);}catch(e){}
-  paintClubChipState();
-  schedulePersist();
+  saveClubText();
   try{el.focus();}catch(e){}
+}
+/* 「지움」은 한 번 더 누를 때 지운다 — 짧게 잘못 눌러 공략법이 통째로 날아가지 않게 */
+function resetClArm(){
+  clArm=false;
+  if(clArmTimer){clearTimeout(clArmTimer);clArmTimer=null;}
+  if(els.clubClear){els.clubClear.classList.remove('arm');els.clubClear.textContent='지움';}
 }
 function clearClub(){
   var h=curHole();if(!h) return;
-  if(!String(els.clubInput.value||'').trim()) return;
-  els.clubInput.value='';h.club='';
-  fitClub();paintClubChipState();persist();
+  if(!clubText().trim()){resetClArm();return;}
+  if(!clArm){
+    clArm=true;
+    if(els.clubClear){els.clubClear.classList.add('arm');els.clubClear.textContent='정말 지움';}
+    clArmTimer=setTimeout(resetClArm,2600);
+    return;
+  }
+  resetClArm();
+  if(els.ceInput) els.ceInput.value='';
+  if(els.clubInput) els.clubInput.value='';
+  h.club='';
+  paintClubChipState();
+  persist();
   toast('공략법을 지웠어요');
+  try{if(els.ceInput) els.ceInput.focus();}catch(e){}
 }
 
 function renderQuickChips(){
@@ -2659,9 +2843,9 @@ function insertMemo(txt){
   toast('기타사항에 넣었어요');
 }
 
-/* ================= photo background (도면 + 사진1·사진2·사진3) ================= */
-/* 사진1은 예전 키(yardage_photo_…)를 그대로 써서 이미 넣어 둔 사진이 이어진다.
-   사진2·사진3은 yardage_photo2_… · yardage_photo3_… 로 따로 저장해 서로 덮지 않는다. */
+/* ================= photo background (도면 + 티박스·그린·기타) ================= */
+/* 티박스는 예전 키(yardage_photo_…)를 그대로 써서 이미 넣어 둔 사진이 이어진다.
+   그린·기타는 yardage_photo2_… · yardage_photo3_… 로 따로 저장해 서로 덮지 않는다. */
 var photoData=[null,null,null];      /* 이 홀의 사진 (index = 번호-1) */
 var photoImgs=[null,null,null];      /* 불러온 Image */
 var photoReady=[false,false,false];
@@ -2727,16 +2911,18 @@ function applyBg(){
   if(els.photoDel) els.photoDel.hidden=!onPhoto;
   paintPhotoNav();
 }
-/* 공략법 머리줄의 사진 칸 — 도면 · 사진1 · 사진2 · 사진3 을 항상 보여 주고,
-   지금 보는 칸을 켜 두며 빈 자리는 ＋로 알린다. 사진이 있는 홀에서만 좌우로 넘어간다. */
+/* 공략법 머리줄의 사진 칸 — 도면 · 티박스 · 그린 · 기타 를 항상 보여 주고,
+   지금 보는 칸을 켜 두며, 사진이 든 칸은 초록 점 ● 로 빈 칸(점선 ＋)과 갈리게 한다.
+   사진이 있는 홀에서만 좌우로 넘어간다. */
 function paintPhotoNav(){
   var chips=els.photoChips;
   if(!chips) return;
   var out='<button class="pnchip'+(bgMode==='diagram'?' on':'')+'" data-v="0">도면</button>';
   for(var s=1;s<=PHOTO_SLOTS;s++){
-    var has=hasPhoto(s);
-    out+='<button class="pnchip'+(has?'':' vacant')+((bgMode==='photo'&&photoSlot===s)?' on':'')+'" data-v="'+s+'"'+
-      ' aria-label="사진'+s+(has?' 보기':' 넣기')+'">사진'+s+'</button>';
+    var has=hasPhoto(s), on=(bgMode==='photo'&&photoSlot===s);
+    out+='<button class="pnchip'+(has?' has':' vacant')+(on?' on':'')+'" data-v="'+s+'"'+
+      ' aria-label="'+esc(slotName(s))+(has?' 보기':' 넣기')+'"'+(on?' aria-pressed="true"':'')+'>'+
+      esc(slotName(s))+'</button>';
   }
   chips.innerHTML=out;
   /* 지금 보는 칸이 밀려 있으면 보이게 당겨 온다 */
@@ -2795,7 +2981,7 @@ function setPhotoSlot(slot){
   paintHint();
   paintTextHint();
 }
-/* 도면 → 사진1 → 사진2 → 사진3 중 사진이 있는 자리만 순서대로 돈다 */
+/* 도면 → 티박스 → 그린 → 기타 중 사진이 있는 자리만 순서대로 돈다 */
 function stepPhotoView(dir){
   var list=photoSlotList();
   if(!list.length) return false;
@@ -2862,7 +3048,7 @@ function storePhoto(img){
   };
   im.src=data;
   setPhotoSlot(slot);
-  toast((was?'사진'+slot+slotParticle(slot)+' 바꿨어요':'사진'+slot+slotParticle(slot)+' 넣었어요')+' · 좌우로 넘겨 볼 수 있어요');
+  toast((was?slotName(slot)+slotParticle(slot)+' 바꿨어요':slotName(slot)+slotParticle(slot)+' 넣었어요')+' · 좌우로 넘겨 볼 수 있어요');
 }
 function removePhoto(slot){
   var h=curHole();if(!h) return;
@@ -2880,7 +3066,7 @@ function removePhoto(slot){
   photoSlot=left||1;
   bgMode='photo';    /* setLayerMode 가 도면으로 바꾸면서 도면 층을 다시 읽는다 */
   setLayerMode('diagram');
-  toast(left?('사진'+slot+slotParticle(slot)+' 지웠어요 · 필기는 남겨 뒀어요'):'사진을 지웠어요');
+  toast(left?(slotName(slot)+slotParticle(slot)+' 지웠어요 · 필기는 남겨 뒀어요'):'사진을 지웠어요');
 }
 function removePhotos(id,key){
   /* 'yardage_photo_' 는 사진과 함께 사진 위 필기·글자 키까지 덮는다 */
@@ -3966,11 +4152,24 @@ function bind(){
     paintClubChipState();
     schedulePersist();
   });
-  els.clubInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();els.clubInput.blur();}});
-  /* 공략법을 누르면 그 아래로 빠른 칩 줄이 펼쳐진다 — 평소에는 접혀 있어 도면이 밀리지 않는다 */
-  els.clubInput.addEventListener('focus',function(){setClubChipsOpen(true);});
-  if(els.clubChipBtn) els.clubChipBtn.addEventListener('click',function(){setClubChipsOpen();});
+  /* 공략법 칸은 보여 주기만 하고, 누르면 도면 「텍스트」와 같은 글 입력 틀이 열린다 */
+  els.clubInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();openClubEditor();}});
+  els.clubInput.addEventListener('focus',function(){openClubEditor();});
+  els.clubInput.addEventListener('click',function(){openClubEditor();});
+  if(els.clubChipBtn) els.clubChipBtn.addEventListener('click',function(){openClubEditor();});
   if(els.clubClear) els.clubClear.addEventListener('click',clearClub);
+  if(els.ceInput){
+    els.ceInput.addEventListener('input',function(){
+      els.ceInput.classList.remove('err');
+      saveClubText();
+    });
+    els.ceInput.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();commitClub();}
+      else if(e.key==='Escape'){e.preventDefault();closeClubEditor();}
+    });
+  }
+  if(els.clubOk) els.clubOk.addEventListener('click',commitClub);
+  if(els.clubCancel) els.clubCancel.addEventListener('click',function(){closeClubEditor();});
 
   /* 공략 칩: 톡 누르면 공략법 입력칸에 글자로 들어간다 */
   if(els.clubChipRow) els.clubChipRow.addEventListener('click',function(e){
@@ -4032,7 +4231,7 @@ function bind(){
     insertMemo(b.getAttribute('data-q'));
   });
 
-  /* 사진 칸 — 공략법 머리줄의 도면 · 사진1 · 사진2 · 사진3 칩과 ＋/✕ */
+  /* 사진 칸 — 공략법 머리줄의 도면 · 티박스 · 그린 · 기타 칩과 ＋/✕ */
   if(els.photoChips) els.photoChips.addEventListener('click',function(e){
     var c=e.target.closest?e.target.closest('[data-v]'):null;
     if(!c) return;
@@ -4259,8 +4458,17 @@ function bind(){
     strokes.push(cur);
     drawStroke(cur);
     updateTools();
+    /* 움직이지 않고 450ms 지나면 그 자리가 동그라미 중심이 된다 */
+    armCircle(cur.pts[0],cur.c);
   });
   cv.addEventListener('pointermove',function(e){
+    /* 동그라미 크기 맞추는 중 — 손가락까지의 거리가 반지름 */
+    if(circleDrag){
+      e.preventDefault();
+      updateCircleDrag(posOf(e));
+      redraw();
+      return;
+    }
     if(!cur) return;
     var p=posOf(e);
     var last=cur.pts[cur.pts.length-1];
@@ -4270,6 +4478,7 @@ function bind(){
     var p0=cur.pts[0];
     if(!cur.moved&&(Math.abs(p[0]-p0[0])>6||Math.abs(p[1]-p0[1])>6)){
       cur.moved=true;
+      clearCircleTimer();   /* 움직였으면 자유곡선 — 길게 누르기는 해제 */
       if(anchor){anchor=null;paintHint();}   /* 끌어서 그리기 시작하면 직선 시작점은 버린다 */
       redraw();
       return;
@@ -4277,6 +4486,13 @@ function bind(){
     drawSegment(cur,last,p);
   });
   function endStroke(e){
+    clearCircleTimer();
+    /* 동그라미 — 떼면 그 크기로 그린다 (끊긴 터치는 버린다) */
+    if(circleDrag){
+      if(e&&e.type==='pointercancel'){circleDrag=null;redraw();updateTools();paintHint();return;}
+      commitCircle();
+      return;
+    }
     if(!cur) return;
     var s=cur;
     cur=null;
