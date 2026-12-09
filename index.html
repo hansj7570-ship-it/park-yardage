@@ -1866,8 +1866,9 @@ function normalizeCourse(co,i){
     /* 공략법 — 옛 홀은 평문 club + clubColor 한 색, 새 홀은 clubRuns 구간 색. 둘 다 club(평문)을 맞춰 둔다. */
     var club=(typeof h.club==='string')?h.club:'';
     var clubColor=clubColorKey(h.clubColor);
-    var runs=clubRunsFit(club,h.clubRuns);
-    if(!club&&runs&&runs.length) club=clubPlainOf(runs);
+    var rawRuns=clubRunsNorm(h.clubRuns);
+    if(!club&&rawRuns&&rawRuns.length) club=clubPlainOf(rawRuns);
+    var runs=clubRunsFit(club,rawRuns);
     holes.push({n:j+1,par:par,d:d,td:td,club:club,clubColor:clubColor,clubRuns:(runs&&runs.length?runs:null),tags:tags,memo:(typeof h.memo==='string'?h.memo:''),s:s});
   }
   var key=(co&&co.key)?co.key:letter(i);
