@@ -118,7 +118,7 @@ body{
 #ydRoot #holeView .layout{display:flex;flex-direction:column;gap:9px}
 #ydRoot .col{display:flex;flex-direction:column;gap:9px;min-width:0}
 
-/* ---------- info grid (row 1: 홀 · PAR · 거리 / row 2: 공략거리 · 공략법 · 특성) ---------- */
+/* ---------- info grid (row 1: 홀 · PAR · 거리 / row 2: 공략거리 · 공략법) ---------- */
 #ydRoot .infogrid{
   display:grid;grid-template-columns:repeat(10,minmax(0,1fr));
   border:2px solid var(--gold);border-radius:12px;overflow:hidden;background:var(--sheet-2);box-shadow:var(--shadow);
@@ -131,7 +131,7 @@ body{
 #ydRoot .ig:last-child{border-right:0}
 #ydRoot .ig:nth-child(3n){border-right:0}
 #ydRoot .ig:nth-child(n+4){border-bottom:0}
-/* row 2 split: 공략거리 2/10 (narrow) · 공략법 8/10 (특성 칩은 공략법 머리줄에 함께) */
+/* row 2 split: 공략거리 2/10 (narrow) · 공략법 8/10 (칩 줄은 공략법 칸 아래에 펼쳐진다) */
 #ydRoot .ig.half{grid-column:span 2}
 #ydRoot .ig.half.wide{grid-column:span 8}
 
@@ -145,16 +145,14 @@ body{
 #ydRoot .ig.r1 .distval input{width:40px;font-size:21px}
 #ydRoot .ig.r1 .distval .u{font-size:10px;padding-right:2px}
 
-/* row 2 — 공략거리(큰 숫자) · 공략법(넓게). 공략법 머리줄: 라벨 옆에 특성 칩과 편집 단추가 이어지고
-   그 아래 공략법 글이 칸 전체 폭으로 들어간다. 칩이 많으면 머리줄 안에서 옆으로 밀린다. */
+/* row 2 — 공략거리(큰 숫자) · 공략법(넓게). 공략법 머리줄에는 라벨과 「칩」 단추만 있고,
+   칩 줄은 공략법을 누르거나 「칩」을 누를 때 칸 아래에 펼쳐진다(평소에는 접혀 있어 도면이 밀리지 않는다). */
 #ydRoot .ig.r2{min-height:56px;padding:4px 5px 5px;gap:2px}
 #ydRoot .ig.r2 .igl{font-size:9.5px;padding:2px 5px;letter-spacing:.06em;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #ydRoot .igtagshead{display:flex;align-items:center;gap:5px;width:100%;min-width:0}
 #ydRoot .igtagshead .igl{flex:0 0 auto;align-self:center}
 #ydRoot .ig.r2 .igtagshead .igl{align-self:center}
-#ydRoot .igtagshead .tagsrow{flex:1 1 auto;min-width:0;padding-bottom:0;gap:4px}
 #ydRoot .igtagshead .miniedit{flex:0 0 auto;margin-left:auto}
-#ydRoot .ig.r2 .chip{padding:3px 7px;font-size:11px}
 #ydRoot .ig.r2 .miniedit{height:23px;padding:0 6px;font-size:10.5px}
 #ydRoot .ig.r2 .clubval{width:100%}
 #ydRoot .igl{
@@ -365,9 +363,20 @@ body{
 #ydRoot .pnchip.empty{opacity:.62;border:1px dashed var(--line)}
 #ydRoot .filehide{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
 
-/* ---------- tags ---------- */
-#ydRoot .tagsrow{flex:1 1 auto;display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:2px}
-#ydRoot .tagsrow::-webkit-scrollbar{display:none}
+/* ---------- 공략법 chips (칩을 누르면 공략법 칸에 글자로 들어간다) ---------- */
+#ydRoot .clubchips{display:flex;align-items:center;gap:4px;width:100%;min-width:0;margin-top:2px}
+#ydRoot .clubchiprow{flex:1 1 auto;display:flex;gap:5px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:1px}
+#ydRoot .clubchiprow::-webkit-scrollbar{display:none}
+#ydRoot .cchip{
+  flex:0 0 auto;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet-2);
+  color:var(--muted);font-size:11.5px;font-weight:700;white-space:nowrap;
+}
+#ydRoot .cchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .clubwipe{
+  flex:0 0 auto;height:26px;padding:0 6px;border-radius:8px;border:1px solid color-mix(in srgb,var(--red) 30%,transparent);
+  background:var(--sheet-2);color:var(--red);font-size:10.5px;font-weight:800;
+}
+#ydRoot .clubwipe:disabled{opacity:.4}
 #ydRoot .miniedit{
   flex:0 0 auto;height:27px;padding:0 9px;border-radius:8px;border:1px solid var(--gold-line);
   background:var(--sheet-2);color:var(--green-text);font-size:11.5px;font-weight:800;
@@ -390,12 +399,6 @@ body{
 #ydRoot .ce-add input{flex:1 1 auto;min-width:0;padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:var(--sheet);font-size:12.5px}
 #ydRoot .ce-add button{flex:0 0 auto;padding:0 10px;border-radius:7px;background:var(--green);color:#FFFDF3;font-size:11.5px;font-weight:800}
 #ydRoot .ce-hint{margin:6px 0 0;font-size:10.5px;color:var(--muted);line-height:1.35}
-#ydRoot .chip{
-  flex:0 0 auto;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet-2);
-  color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;
-}
-#ydRoot .chip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
-#ydRoot .tagsrow .chiphint{font-size:11px;color:var(--muted);white-space:nowrap}
 
 /* ---------- quick text row in notes ---------- */
 #ydRoot .notesquick{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:5px 10px 6px;border-top:1px solid var(--line);background:var(--sheet-2)}
@@ -456,13 +459,6 @@ body{
 #ydRoot thead th:last-child,#ydRoot tbody td:last-child,#ydRoot tfoot td:last-child{text-align:left}
 #ydRoot tbody td.club{font-family:var(--f-body);font-size:12.5px;font-weight:600;letter-spacing:0;line-height:1.35;color:var(--ink);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;padding-left:8px}
 #ydRoot tbody td.club.none{font-weight:500;color:var(--muted)}
-/* 특성은 공략법 아래에 작은 칩으로 — 그 홀에 고른 특성이 있을 때만 그린다 */
-#ydRoot .tablecard tbody td.club .cltags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
-#ydRoot .tablecard tbody td.club .cltag{
-  display:inline-block;padding:1px 6px;border-radius:999px;white-space:nowrap;
-  background:rgba(21,92,54,.10);border:1px solid rgba(21,92,54,.24);
-  color:var(--green-text);font-family:var(--f-body);font-size:9.5px;font-weight:700;line-height:1.5;
-}
 #ydRoot .tablecard table{table-layout:fixed}
 #ydRoot .tablecard th,#ydRoot .tablecard td{padding-left:6px;padding-right:6px}
 #ydRoot .tablecard thead th{font-size:9.5px;letter-spacing:.03em}
@@ -1427,26 +1423,30 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
             <span class="u">m</span>
           </div>
         </div>
-        <div class="ig half wide r2">
+        <div class="ig half wide r2" id="clubCell">
           <div class="igtagshead">
             <span class="igl">공략법</span>
-            <div class="tagsrow" id="chipRow"></div>
-            <button class="miniedit" id="chipEditBtn" aria-expanded="false">편집</button>
+            <button class="miniedit" id="clubChipBtn" aria-expanded="false" aria-controls="clubChips">칩</button>
           </div>
           <div class="igv clubval">
-            <textarea id="clubInput" rows="2" maxlength="24" aria-label="공략법" placeholder="예: 7번 아이언"></textarea>
+            <textarea id="clubInput" rows="2" maxlength="24" aria-label="공략법" placeholder="예: 7번 아이언" enterkeyhint="done"></textarea>
+          </div>
+          <div class="clubchips" id="clubChips" hidden>
+            <div class="clubchiprow" id="clubChipRow"></div>
+            <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
+            <button class="clubwipe" id="clubClear" aria-label="공략법 지우기">지움</button>
+          </div>
+          <div class="chipedit" id="clubChipEditor" hidden>
+            <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
+            <div class="ce-list" id="ccList"></div>
+            <div class="ce-add">
+              <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
+              <button id="ccAdd">추가</button>
+            </div>
+            <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
           </div>
         </div>
       </section>
-      <div class="chipedit" id="chipEditor" hidden>
-        <div class="ce-head"><b>특성 칩</b><span>TRAITS</span><button class="ce-done" data-ce="done">완료</button></div>
-        <div class="ce-list" id="ceList"></div>
-        <div class="ce-add">
-          <input id="ceNew" type="text" maxlength="8" placeholder="새 특성 (예: 바람)" autocomplete="off">
-          <button id="ceAdd">추가</button>
-        </div>
-        <p class="ce-hint">이름을 고치면 바로 저장돼요. ✕는 한 번 더 누르면 지워져요.</p>
-      </div>
 
       <div class="diagram" id="diagram">
         <svg id="dgmSvg" viewBox="0 0 300 306" preserveAspectRatio="none" aria-hidden="true">
@@ -1614,8 +1614,9 @@ body.sc-mode{padding-bottom:0;background:#E9E3D1;background-image:none}
 
 /* ================= helpers ================= */
 var KEY_INDEX='yardage_index';
-var KEY_TRAITS='yardage_custom_traits';
 var KEY_QUICKS='yardage_custom_quicktexts';
+/* 공략법 칸에 톡 눌러 넣는 칩 — 도면 텍스트의 자주 적는 글과 따로 둔다 */
+var KEY_CLUBCHIPS='yardage_custom_clubchips';
 function KEY_COURSE(id){return 'yardage_course_'+id;}
 function KEY_DRAW(id,key,n){return 'yardage_draw_'+id+'_'+key+'_'+n;}
 function KEY_TEXT(id,key,n){return 'yardage_texts_'+id+'_'+key+'_'+n;}
@@ -1690,38 +1691,18 @@ function fmtDiff(v){if(v===null||v===undefined)return '–';if(v===0)return 'E';
 function pad2(n){return (n<10?'0':'')+n;}
 function letter(i){return String.fromCharCode(65+i);}
 
-var DEFAULT_TAGS=[
-  {k:'up',l:'오르막'},
-  {k:'down',l:'내리막'},
-  {k:'doglegL',l:'좌도그렉'},
-  {k:'doglegR',l:'우도그렉'},
-  {k:'bunker',l:'벙커'},
-  {k:'ob',l:'OB주의'},
-  {k:'hazard',l:'해저드'}
-];
-var TAG_EX={up:['down'],down:['up'],doglegL:['doglegR'],doglegR:['doglegL']};
-var traits=DEFAULT_TAGS.map(function(t){return {k:t.k,l:t.l};});
-var TMAP={};
-function buildTMap(){
-  TMAP={};
-  traits.forEach(function(t){TMAP[t.k]={k:t.k,l:t.l,ex:TAG_EX[t.k]||null};});
-}
-function loadTraits(){
-  var raw=readJSON(KEY_TRAITS);
+var DEFAULT_CLUBCHIPS=['12시','1시','11시','오르막','내리막','좌도그렉','우도그렉','벙커','OB주의','해저드','핀 보고'];
+var clubChips=DEFAULT_CLUBCHIPS.slice();
+function loadClubChips(){
+  var raw=readJSON(KEY_CLUBCHIPS);
   if(!Array.isArray(raw)) return;
-  var out=[],seen={};
-  raw.forEach(function(t){
-    if(!t) return;
-    var l=(typeof t.l==='string')?t.l.replace(/\s+/g,' ').trim():'';
-    if(!l) return;
-    l=l.slice(0,8);
-    var k=String(t.k||'').replace(/[^A-Za-z0-9_]/g,'');
-    if(!k||seen[k]) k='ct'+out.length+'_'+String(Date.now()).slice(-4);
-    seen[k]=1;
-    out.push({k:k,l:l});
+  var out=[];
+  raw.forEach(function(s){
+    if(typeof s!=='string') return;
+    s=s.replace(/\s+/g,' ').trim().slice(0,12);
+    if(s&&out.indexOf(s)<0) out.push(s);
   });
-  traits=out;
-  buildTMap();
+  clubChips=out;
 }
 var DEFAULT_QTAGS=['OB','벙커','나무','오르막','내리막','핀','해저드','50m'];
 var quickTexts=DEFAULT_QTAGS.slice();
@@ -1804,7 +1785,8 @@ function normalizeCourse(co,i){
     var h=(co&&co.holes&&co.holes[j])||{};
     var par=[3,4,5].indexOf(Number(h.par))>=0?Number(h.par):3;
     var d=(typeof h.d==='number'&&h.d>0)?Math.round(h.d):60;
-    var tags=(Array.isArray(h.tags)?h.tags:[]).filter(function(k){return !!TMAP[k];});
+    /* 예전 판의 특성(tags)은 화면에서 빠졌지만 저장값은 그대로 지니고 다닌다 */
+    var tags=(Array.isArray(h.tags)?h.tags.filter(function(k){return typeof k==='string';}):[]);
     var s=(typeof h.s==='number'&&h.s>0)?Math.round(h.s):null;
     var td=(typeof h.td==='number'&&h.td>0)?Math.round(h.td):null;
     holes.push({n:j+1,par:par,d:d,td:td,club:(typeof h.club==='string'?h.club:''),tags:tags,memo:(typeof h.memo==='string'?h.memo:''),s:s});
@@ -1911,12 +1893,13 @@ function totals(co){
 /* ================= elements ================= */
 var els={};
 ['courseName','courseBtn','courseTabs','holeStrip','stripWrap','holeView','tableView','empty','emptyAdd',
- 'hNo','hPrev','hNext','distInput','tdInput','clubInput','parSeg','chipRow','memo','notesMeta',
+ 'hNo','hPrev','hNext','distInput','tdInput','clubInput','parSeg','memo','notesMeta',
  'scoreVal','scoreDiff','scoreMinus','scorePlus','scoreClear','canvas','savedFlash',
  'dgmSvg','cupCircle','cupHit',
  'drawToggle','swatches','eraserBtn','undoBtn','clearBtn','drawHint','drawHintText','diagram','bhLogo',
  'textToggle','textLayer','tpin','textEditor','teTitle','tePos','teInput','teColors','teChips','teCancel','teDel','teOk','textHint','textHintText',
- 'chipEditBtn','chipEditor','ceList','ceNew','ceAdd','noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
+ 'clubCell','clubChips','clubChipRow','clubChipBtn','clubChipEditBtn','clubClear','clubChipEditor','ccList','ccNew','ccAdd',
+ 'noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
  'photoLayer','photoInput','bgSeg','photoPick','photoDel','photoEmpty','photoNav','photoChips','photoPrev','photoNext','saveImgBtn',
  'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg',
  'panel','panelBody','panelClose','backdrop','toast'].forEach(function(id){els[id]=$(id);});
@@ -1980,9 +1963,8 @@ function paintHole(force){
   Array.prototype.forEach.call(els.parSeg.children,function(b){
     b.classList.toggle('on',Number(b.getAttribute('data-p'))===h.par);
   });
-  Array.prototype.forEach.call(els.chipRow.querySelectorAll('.chip'),function(b){
-    b.classList.toggle('on',h.tags.indexOf(b.getAttribute('data-k'))>=0);
-  });
+  setClubChipsOpen(false);
+  toggleClubChipEditor(false);
   if(force||document.activeElement!==els.memo) els.memo.value=h.memo;
   if(force||document.activeElement!==els.clubInput) els.clubInput.value=h.club;
   if(force||document.activeElement!==els.tdInput) els.tdInput.value=tdLabel(h);
@@ -2016,15 +1998,12 @@ function paintTable(){
   var t=totals(co);
   var rows=co.holes.map(function(h,i){
     var td=tdLabel(h);
-    var tl=(h.tags||[]).map(function(k){return TMAP[k]?TMAP[k].l:'';}).filter(Boolean);
-    var cell=h.club?esc(h.club):(tl.length?'':'–');
-    if(tl.length) cell+=(h.club?' ':'')+'<span class="cltags">'+tl.map(function(l){return '<span class="cltag">'+esc(l)+'</span>';}).join('')+'</span>';
     return '<tr data-i="'+i+'" class="'+(i===S.hole?'cur':'')+'">'+
       '<td>'+h.n+'</td>'+
       '<td>'+h.par+'</td>'+
       '<td>'+h.d+'<em>m</em></td>'+
       '<td class="tdist'+(td?'':' none')+'">'+(td?td+'<em>m</em>':'–')+'</td>'+
-      '<td class="club'+((h.club||tl.length)?'':' none')+'">'+cell+'</td></tr>';
+      '<td class="club'+(h.club?'':' none')+'">'+(h.club?esc(h.club):'–')+'</td></tr>';
   }).join('');
   els.tableView.innerHTML=
     '<section class="sheetcard tablecard">'+
@@ -2495,93 +2474,130 @@ function endCupDrag(){
   toast('홀컵 위치를 옮겼어요');
 }
 
-/* ================= editable chips (특성 · 자주 적는 글) ================= */
-var ceArm=null,ceArmTimer=null,qeArm=null,qeArmTimer=null;
+/* ================= editable chips (공략 칩 · 자주 적는 글) ================= */
+/* 공략법 칸의 칩: 톡 누르면 그 글자가 공략법에 들어간다(도면 텍스트의 자주 적는 글과 같은 방식).
+   목록은 ＋에서 고치고 지우고 더한다 — 도면 텍스트 칩과 같은 몸짓이다. */
+var ccArm=null,ccArmTimer=null,qeArm=null,qeArmTimer=null;
 
-function saveTraits(){
-  try{localStorage.setItem(KEY_TRAITS,JSON.stringify(traits.map(function(t){return {k:t.k,l:t.l};})));}
+function saveClubChips(){
+  try{localStorage.setItem(KEY_CLUBCHIPS,JSON.stringify(clubChips));}
   catch(e){toast('저장 공간이 부족해요');}
 }
 function saveQuickTexts(){
   try{localStorage.setItem(KEY_QUICKS,JSON.stringify(quickTexts));}
   catch(e){toast('저장 공간이 부족해요');}
 }
-function renderTraitChips(){
-  var out='';
-  traits.forEach(function(t){
-    out+='<button class="chip" data-k="'+esc(t.k)+'">'+esc(t.l)+'</button>';
-  });
-  if(!traits.length) out='<span class="chiphint">특성 칩이 없어요 · 편집에서 추가</span>';
-  els.chipRow.innerHTML=out;
-  var h=curHole();
-  if(h){
-    Array.prototype.forEach.call(els.chipRow.querySelectorAll('.chip'),function(b){
-      b.classList.toggle('on',h.tags.indexOf(b.getAttribute('data-k'))>=0);
-    });
-  }
+function clubWords(v){
+  return String(v||'').split(/[\s,\/·]+/).filter(Boolean);
 }
-function renderChipEditor(){
+function renderClubChips(){
+  if(!els.clubChipRow) return;
   var out='';
-  traits.forEach(function(t){
-    var armed=(ceArm==='t:'+t.k);
+  clubChips.forEach(function(q){
+    out+='<button type="button" class="cchip" data-cb="'+esc(q)+'">'+esc(q)+'</button>';
+  });
+  if(!clubChips.length) out='<span class="ce-hint">칩이 없어요 · ＋에서 추가</span>';
+  els.clubChipRow.innerHTML=out;
+  paintClubChipState();
+}
+function paintClubChipState(){
+  if(els.clubClear) els.clubClear.disabled=!String(els.clubInput?els.clubInput.value:'').trim();
+  if(!els.clubChipRow) return;
+  var words=clubWords(els.clubInput?els.clubInput.value:'');
+  Array.prototype.forEach.call(els.clubChipRow.querySelectorAll('.cchip'),function(b){
+    b.classList.toggle('on',words.indexOf(b.getAttribute('data-cb'))>=0);
+  });
+}
+function setClubChipsOpen(on){
+  if(!els.clubChips) return;
+  var open=(on===undefined)?els.clubChips.hidden:!!on;
+  els.clubChips.hidden=!open;
+  if(els.clubChipBtn){
+    els.clubChipBtn.classList.toggle('on',open);
+    els.clubChipBtn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  if(open) renderClubChips();
+}
+function toggleClubChipEditor(on){
+  if(!els.clubChipEditor) return;
+  var open=(on===undefined)?els.clubChipEditor.hidden:!!on;
+  els.clubChipEditor.hidden=!open;
+  if(els.clubChipEditBtn){
+    els.clubChipEditBtn.classList.toggle('on',open);
+    els.clubChipEditBtn.textContent=open?'×':'＋';
+    els.clubChipEditBtn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  ccArm=null;
+  if(open){setClubChipsOpen(true);renderClubChipEditor();}
+}
+function renderClubChipEditor(){
+  var out='';
+  clubChips.forEach(function(q,i){
+    var armed=(ccArm===i);
     out+='<div class="ce-row">'+
-      '<input type="text" maxlength="8" value="'+esc(t.l)+'" data-ce="name" data-k="'+esc(t.k)+'" aria-label="특성 이름">'+
-      '<button class="ce-x'+(armed?' arm':'')+'" data-ce="del" data-k="'+esc(t.k)+'" aria-label="'+esc(t.l)+' 지우기">'+(armed?'정말?':'✕')+'</button>'+
+      '<input type="text" maxlength="12" value="'+esc(q)+'" data-cc="name" data-i="'+i+'" aria-label="공략 칩">'+
+      '<button class="ce-x'+(armed?' arm':'')+'" data-cc="del" data-i="'+i+'" aria-label="'+esc(q)+' 지우기">'+(armed?'정말?':'✕')+'</button>'+
     '</div>';
   });
-  if(!traits.length) out='<p class="ce-hint">아직 칩이 없어요. 아래에서 추가해 보세요.</p>';
-  els.ceList.innerHTML=out;
+  if(!clubChips.length) out='<p class="ce-hint">아직 칩이 없어요. 아래에서 추가해 보세요.</p>';
+  els.ccList.innerHTML=out;
 }
-function toggleChipEditor(on){
-  var open=(on===undefined)?els.chipEditor.hidden:!!on;
-  els.chipEditor.hidden=!open;
-  els.chipEditBtn.classList.toggle('on',open);
-  els.chipEditBtn.textContent=open?'닫기':'편집';
-  els.chipEditBtn.setAttribute('aria-expanded',open?'true':'false');
-  ceArm=null;
-  if(open) renderChipEditor();
+function addClubChip(raw){
+  var v=String(raw||'').replace(/\s+/g,' ').trim().slice(0,12);
+  if(!v){toast('칩 글자를 적어 주세요');if(els.ccNew){try{els.ccNew.focus();}catch(e){}}return;}
+  if(clubChips.indexOf(v)>=0){toast('이미 있는 칩이에요');return;}
+  clubChips.push(v);
+  saveClubChips();renderClubChips();renderClubChipEditor();
+  if(els.ccNew) els.ccNew.value='';
+  toast('칩을 추가했어요');
 }
-function addTrait(raw){
-  var v=String(raw||'').replace(/\s+/g,' ').trim().slice(0,8);
-  if(!v){toast('이름을 적어 주세요');if(els.ceNew){try{els.ceNew.focus();}catch(e){}}return;}
-  if(traits.some(function(t){return t.l===v;})){toast('이미 있는 특성이에요');return;}
-  traits.push({k:'ct'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),l:v});
-  buildTMap();saveTraits();renderTraitChips();renderChipEditor();
-  if(els.ceNew) els.ceNew.value='';
-  toast('특성을 추가했어요');
+function renameClubChip(i,raw){
+  var v=String(raw||'').replace(/\s+/g,' ').trim().slice(0,12);
+  if(!v){renderClubChipEditor();toast('칩 글자를 비울 수 없어요');return;}
+  if(clubChips[i]===v) return;
+  if(clubChips.indexOf(v)>=0){toast('이미 있는 칩이에요');renderClubChipEditor();return;}
+  clubChips[i]=v;
+  saveClubChips();renderClubChips();paintClubChipState();
+  toast('칩 글자를 고쳤어요');
 }
-function renameTrait(k,raw){
-  var t=TMAP[k];if(!t) return;
-  var v=String(raw||'').replace(/\s+/g,' ').trim().slice(0,8);
-  if(!v){renderChipEditor();toast('이름을 비울 수 없어요');return;}
-  if(v===t.l) return;
-  traits.forEach(function(x){if(x.k===k) x.l=v;});
-  buildTMap();saveTraits();renderTraitChips();
-  if(S.mode==='table') paintTable();
-  toast('특성 이름을 고쳤어요');
-}
-function removeTrait(k){
-  var t=TMAP[k];if(!t) return;
-  if(ceArm!=='t:'+k){
-    ceArm='t:'+k;renderChipEditor();
-    if(ceArmTimer) clearTimeout(ceArmTimer);
-    ceArmTimer=setTimeout(function(){
-      ceArm=null;
-      if(els.chipEditor&&!els.chipEditor.hidden) renderChipEditor();
+function removeClubChip(i){
+  if(ccArm!==i){
+    ccArm=i;renderClubChipEditor();
+    if(ccArmTimer) clearTimeout(ccArmTimer);
+    ccArmTimer=setTimeout(function(){
+      ccArm=null;
+      if(els.clubChipEditor&&!els.clubChipEditor.hidden) renderClubChipEditor();
     },2600);
     return;
   }
-  ceArm=null;
-  traits=traits.filter(function(x){return x.k!==k;});
-  buildTMap();
-  S.courses.forEach(function(c){
-    c.courses.forEach(function(co){
-      co.holes.forEach(function(h){h.tags=h.tags.filter(function(x){return x!==k;});});
-    });
-  });
-  saveTraits();persist();renderTraitChips();renderChipEditor();
-  if(S.mode==='table') paintTable();
-  toast('특성을 지웠어요');
+  ccArm=null;
+  clubChips.splice(i,1);
+  saveClubChips();renderClubChips();renderClubChipEditor();
+  toast('칩을 지웠어요');
+}
+/* 칩을 누르면 커서 자리에 글자로 들어간다 — 키보드로 고치거나 지우는 것은 그대로 */
+function insertClubText(txt){
+  var h=curHole();if(!h||!txt) return;
+  var el=els.clubInput;if(!el) return;
+  var v=el.value||'';
+  var s=(typeof el.selectionStart==='number'&&el.selectionStart>=0&&el.selectionStart<=v.length)?el.selectionStart:v.length;
+  var before=v.slice(0,s),after=v.slice(s);
+  var add=(before&&!/[\s,\/·]$/.test(before))?' ':'';
+  var tail=(after&&!/^[\s,\/·]/.test(after))?' ':'';
+  var nv=(before+add+txt+tail+after).slice(0,24);
+  el.value=nv;h.club=nv;
+  var caret=Math.min(nv.length,before.length+add.length+txt.length);
+  try{el.setSelectionRange(caret,caret);}catch(e){}
+  paintClubChipState();
+  schedulePersist();
+  try{el.focus();}catch(e){}
+}
+function clearClub(){
+  var h=curHole();if(!h) return;
+  if(!String(els.clubInput.value||'').trim()) return;
+  els.clubInput.value='';h.club='';
+  fitClub();paintClubChipState();persist();
+  toast('공략법을 지웠어요');
 }
 
 function renderQuickChips(){
@@ -3082,22 +3098,12 @@ function buildSheet(c,co,h){
   var cv=document.createElement('canvas');
   var g=cv.getContext('2d');
   if(!g) return;
-  var tagLabels=h.tags.map(function(k){return TMAP[k]?TMAP[k].l:'';}).filter(Boolean);
   var note=h.memo?String(h.memo).trim():'';
-  g.font='600 20px '+XF_HEAD;
-  var tagItems=[],rows=1,px=PAD+56;
-  tagLabels.forEach(function(l){
-    var tw=g.measureText(l).width+28;
-    if(px+tw>W-PAD){rows++;px=PAD+56;}
-    tagItems.push({l:l,w:tw,x:px,y:rows-1});
-    px+=tw+8;
-  });
-  var tagH=tagItems.length?(rows*38+8):0;
   g.font='500 22px '+XF_BODY;
   var noteLines=note?xwrap(g,note,IW-4,8):[];
   var noteH=noteLines.length?(26+noteLines.length*32+8):0;
   var headH=128,r1H=56,r2H=90,infoH=r1H+r2H,footH=52;
-  var H=headH+3+14+infoH+16+IH+16+tagH+noteH+footH;
+  var H=headH+3+14+infoH+16+IH+16+noteH+footH;
   cv.width=W;cv.height=Math.round(H);
   g=cv.getContext('2d');
   if(!g) return;
@@ -3186,23 +3192,8 @@ function buildSheet(c,co,h){
   }
   drawLabelsX(g,dlx,dly,dwid,dhod);
   g.restore();
-  // traits
+  // 기타사항 — 공략법 칸에는 글자만 들어가고 특성 칩은 더 붙지 않는다
   var y=iy2+IH+16;
-  if(tagItems.length){
-    g.textAlign='left';g.textBaseline='alphabetic';
-    g.fillStyle=XC.muted;g.font='700 13px '+XF_NUM;
-    g.fillText('특성',PAD,y+20);
-    g.font='600 20px '+XF_HEAD;
-    tagItems.forEach(function(it){
-      var bx=it.x,by=y+it.y*38;
-      xrr(g,bx,by,it.w,30,15);
-      g.fillStyle=XC.green;g.fill();
-      g.fillStyle='#FFFDF3';g.textAlign='left';g.textBaseline='middle';
-      g.fillText(it.l,bx+14,by+16);
-      g.textBaseline='alphabetic';
-    });
-    y+=rows*38+8;
-  }
   if(noteLines.length){
     g.textAlign='left';g.textBaseline='alphabetic';
     g.fillStyle=XC.muted;g.font='700 13px '+XF_NUM;
@@ -3233,33 +3224,8 @@ function buildTableImage(c,co){
   cw[4]=IW-cw[0]-cw[1]-cw[2]-cw[3];
   var xs=[PAD];
   for(var ci=1;ci<5;ci++) xs.push(xs[ci-1]+cw[ci-1]);
-  /* 특성은 공략법 칸 아래에 작은 칩으로 — 그 홀에 고른 특성이 있을 때만 줄을 만든다.
-     글자 폭을 먼저 재어 칸 폭에 맞춰 줄을 바꾸고, 그 줄 수만큼 그 홀 행을 높인다. */
-  var TAG_GAP=5,TAG_PAD=8,TAG_H=18,TAG_LINE=22,TAG_TOP=30;
-  var TAG_MAX=cw[4]-22;
-  var mg=document.createElement('canvas').getContext('2d');
-  if(!mg) return;
-  function tagLayout(h){
-    var labels=(h.tags||[]).map(function(k){return TMAP[k]?TMAP[k].l:'';}).filter(Boolean);
-    if(!labels.length) return [];
-    mg.font='700 14px '+XF_HEAD;
-    var lines=[],line=[],x=0;
-    labels.forEach(function(l){
-      var w=Math.ceil(mg.measureText(l).width)+TAG_PAD*2+2;
-      if(w>TAG_MAX) w=TAG_MAX;
-      if(line.length&&x+w>TAG_MAX){lines.push(line);line=[];x=0;}
-      line.push({l:l,w:w,x:x});
-      x+=w+TAG_GAP;
-    });
-    if(line.length) lines.push(line);
-    return lines;
-  }
-  var meta=co.holes.map(function(h){
-    var lines=tagLayout(h);
-    return {lines:lines,rowH:lines.length?(TAG_TOP+lines.length*TAG_LINE+4):baseRowH,
-            clubY:lines.length?16:baseRowH/2};
-  });
-  var rowsH=meta.reduce(function(a,m){return a+m.rowH;},0);
+  /* 공략법 칸에는 입력한 글자만 그린다 — 특성 칩은 표에서 빠졌으므로 행 높이가 같다 */
+  var rowsH=co.holes.length*baseRowH;
   var tableTop=titleH+3+18;
   var tableH=headH+rowsH+totalH;
   var H=tableTop+tableH+noteH;
@@ -3292,11 +3258,11 @@ function buildTableImage(c,co){
   g.fillStyle='rgba(255,253,243,.76)';g.font='600 15px '+XF_NUM;
   g.fillText('PAR '+t.p,tR,96);
   var n=co.holes.length;
-  /* rows — 홀마다 높이가 다르다(특성이 있으면 칩 줄만큼 더 높다) */
+  /* rows — 모든 홀의 높이가 같다 */
   var ry=tableTop+headH;
   for(var i=0;i<n;i++){
-    if(i%2===1){g.fillStyle='rgba(21,92,54,.05)';g.fillRect(PAD,ry,IW,meta[i].rowH);}
-    ry+=meta[i].rowH;
+    if(i%2===1){g.fillStyle='rgba(21,92,54,.05)';g.fillRect(PAD,ry,IW,baseRowH);}
+    ry+=baseRowH;
   }
   g.fillStyle=XC.sheet2;g.fillRect(PAD,tableTop,IW,headH);
   /* header text */
@@ -3312,7 +3278,7 @@ function buildTableImage(c,co){
   /* row text */
   ry=tableTop+headH;
   co.holes.forEach(function(h,i){
-    var m=meta[i],rowH=m.rowH,cy=ry+rowH/2,my=ry+m.clubY;
+    var rowH=baseRowH,cy=ry+rowH/2;
     var td=tdLabel(h);
     g.textBaseline='middle';
     g.fillStyle=XC.ink;g.font='600 26px '+XF_NUM;g.textAlign='right';
@@ -3330,21 +3296,7 @@ function buildTableImage(c,co){
       g.fillText('m',xs[3]+cw[3]-24,cy+1);
     }
     g.fillStyle=h.club?XC.ink:XC.muted;g.font=(h.club?'600 17px ':'500 17px ')+XF_BODY;g.textAlign='left';
-    if(h.club) g.fillText(xfit(g,h.club,cw[4]-22),xs[4]+12,my);
-    else if(!m.lines.length) g.fillText('–',xs[4]+12,my);
-    /* special traits as small chips under the strategy text */
-    m.lines.forEach(function(line,li){
-      var by=ry+TAG_TOP+li*TAG_LINE;
-      line.forEach(function(ch){
-        var bx=xs[4]+12+ch.x;
-        xrr(g,bx,by,ch.w,TAG_H,9);
-        g.fillStyle='rgba(21,92,54,.10)';g.fill();
-        g.strokeStyle='rgba(21,92,54,.34)';g.lineWidth=1;
-        xrr(g,bx+.5,by+.5,ch.w-1,TAG_H-1,8.5);g.stroke();
-        g.fillStyle=XC.green;g.font='700 14px '+XF_HEAD;g.textAlign='left';g.textBaseline='middle';
-        g.fillText(xfit(g,ch.l,ch.w-TAG_PAD*2),bx+TAG_PAD,by+TAG_H/2+1);
-      });
-    });
+    g.fillText(h.club?xfit(g,h.club,cw[4]-22):'–',xs[4]+12,cy);
     g.fillStyle=XC.line;g.fillRect(PAD,ry+rowH-1,IW,1);
     ry+=rowH;
   });
@@ -3784,7 +3736,7 @@ function buildBackup(ids){
     exportedAt:new Date().toISOString(),
     courses:list,
     holes:collectHoles(ids),
-    traits:traits.map(function(t){return {k:t.k,l:t.l};}),
+    clubchips:clubChips.slice(),
     quicktexts:quickTexts.slice()
   };
 }
@@ -3854,22 +3806,15 @@ function writeHolePayload(id,c,payload){
     }
   });
 }
-function mergeTraits(list){
+function mergeClubChips(list){
   if(!Array.isArray(list)) return false;
   var changed=false;
-  list.forEach(function(t){
-    if(!t||typeof t.l!=='string') return;
-    var l=t.l.replace(/\s+/g,' ').trim().slice(0,8);
-    if(!l) return;
-    if(traits.some(function(x){return x.l===l;})) return;
-    var k=String(t.k||'').replace(/[^A-Za-z0-9_]/g,'');
-    if(!k||TMAP[k]) k='ct'+traits.length+'_'+String(Date.now()).slice(-4);
-    while(TMAP[k]) k='ct'+traits.length+'_'+Math.random().toString(36).slice(2,6);
-    traits.push({k:k,l:l});
-    TMAP[k]={k:k,l:l,ex:TAG_EX[k]||null};
-    changed=true;
+  list.forEach(function(s){
+    if(typeof s!=='string') return;
+    s=s.replace(/\s+/g,' ').trim().slice(0,12);
+    if(s&&clubChips.indexOf(s)<0){clubChips.push(s);changed=true;}
   });
-  if(changed){buildTMap();saveTraits();renderTraitChips();renderQuickChips();renderNoteQuick();}
+  if(changed){saveClubChips();renderClubChips();}
   return changed;
 }
 function mergeQuickTexts(list){
@@ -3899,7 +3844,8 @@ function importBackup(text){
   });
   if(!ready.length){toast('야디지 파일이 아니에요');return false;}
   flushSave();flushPersist();
-  if(data.traits) mergeTraits(data.traits);
+  /* 예전 파일의 traits(특성)는 이제 쓰지 않는다 — 읽기만 건너뛰고 에러를 내지 않는다 */
+  if(data.clubchips) mergeClubChips(data.clubchips);
   if(data.quicktexts) mergeQuickTexts(data.quicktexts);
   var used={};
   S.courses.forEach(function(c){used[c.id]=1;});
@@ -4043,52 +3989,44 @@ function bind(){
     var h=curHole();if(!h) return;
     h.club=els.clubInput.value.replace(/\s*\n\s*/g,' ').slice(0,24);
     fitClub();
+    paintClubChipState();
     schedulePersist();
   });
   els.clubInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();els.clubInput.blur();}});
+  /* 공략법을 누르면 그 아래로 빠른 칩 줄이 펼쳐진다 — 평소에는 접혀 있어 도면이 밀리지 않는다 */
+  els.clubInput.addEventListener('focus',function(){setClubChipsOpen(true);});
+  if(els.clubChipBtn) els.clubChipBtn.addEventListener('click',function(){setClubChipsOpen();});
+  if(els.clubClear) els.clubClear.addEventListener('click',clearClub);
 
-  /* tags */
-  els.chipRow.addEventListener('click',function(e){
-    var b=e.target.closest('.chip');
+  /* 공략 칩: 톡 누르면 공략법 입력칸에 글자로 들어간다 */
+  if(els.clubChipRow) els.clubChipRow.addEventListener('click',function(e){
+    var b=e.target.closest('.cchip');
     if(!b) return;
-    var h=curHole();if(!h) return;
-    var k=b.getAttribute('data-k');
-    var t=TMAP[k];
-    var i=h.tags.indexOf(k);
-    if(i>=0) h.tags.splice(i,1);
-    else{
-      h.tags.push(k);
-      if(t&&t.ex) h.tags=h.tags.filter(function(x){return t.ex.indexOf(x)<0;});
-    }
-    Array.prototype.forEach.call(els.chipRow.querySelectorAll('.chip'),function(x){
-      x.classList.toggle('on',h.tags.indexOf(x.getAttribute('data-k'))>=0);
-    });
-    persist();
-    if(S.mode==='table') paintTable();
+    insertClubText(b.getAttribute('data-cb'));
   });
 
-  /* chips: traits editing */
-  els.chipEditBtn.addEventListener('click',function(){toggleChipEditor();});
-  els.chipEditor.addEventListener('click',function(e){
-    var b=e.target.closest('[data-ce]');
+  /* 공략 칩 편집 */
+  if(els.clubChipEditBtn) els.clubChipEditBtn.addEventListener('click',function(){toggleClubChipEditor();});
+  if(els.clubChipEditor) els.clubChipEditor.addEventListener('click',function(e){
+    var b=e.target.closest('[data-cc]');
     if(!b) return;
-    var act=b.getAttribute('data-ce');
-    if(act==='done'){toggleChipEditor(false);}
-    else if(act==='del'){removeTrait(b.getAttribute('data-k'));}
+    var act=b.getAttribute('data-cc');
+    if(act==='done'){toggleClubChipEditor(false);}
+    else if(act==='del'){removeClubChip(Number(b.getAttribute('data-i')));}
   });
-  els.chipEditor.addEventListener('change',function(e){
-    var inp=e.target.closest('[data-ce="name"]');
-    if(inp) renameTrait(inp.getAttribute('data-k'),inp.value);
+  if(els.clubChipEditor) els.clubChipEditor.addEventListener('change',function(e){
+    var inp=e.target.closest('[data-cc="name"]');
+    if(inp) renameClubChip(Number(inp.getAttribute('data-i')),inp.value);
   });
-  els.chipEditor.addEventListener('keydown',function(e){
-    if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'&&e.target.getAttribute('data-ce')==='name'){
+  if(els.clubChipEditor) els.clubChipEditor.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'&&e.target.getAttribute('data-cc')==='name'){
       e.preventDefault();
       try{e.target.blur();}catch(err){}
     }
   });
-  els.ceAdd.addEventListener('click',function(){addTrait(els.ceNew?els.ceNew.value:'');});
-  els.ceNew.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){e.preventDefault();addTrait(els.ceNew.value);}
+  if(els.ccAdd) els.ccAdd.addEventListener('click',function(){addClubChip(els.ccNew?els.ccNew.value:'');});
+  if(els.ccNew) els.ccNew.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();addClubChip(els.ccNew.value);}
   });
 
   /* chips: quick texts editing */
@@ -4524,12 +4462,11 @@ function stepScore(delta){
 function init(){
   ctx=els.canvas.getContext('2d');
   initLogo();
-  loadTraits();
+  loadClubChips();
   loadQuickTexts();
-  buildTMap();
   readViewPrefs();
   boot();
-  renderTraitChips();
+  renderClubChips();
   renderQuickChips();
   renderNoteQuick();
   bind();
