@@ -42,9 +42,10 @@ import java.util.Map;
  * · PNG/JSON 내보내기는 페이지가 blob: <a download> 로 처리하므로,
  *   주입한 스크립트가 blob 을 base64 로 바꿔 AndroidBridge.saveFile 로 넘긴다.
  *   안드로이드 쪽에서는 다운로드 폴더에 실제 파일로 저장한다.
- * · 1.2 부터 「파크골프 스코어표」가 한 페이지 안에 함께 들어 있다(위 툴바의 「스코어표」 단추).
- *   스코어표 PNG 저장도 같은 saveFile 길로 나가고(mime image/png),
- *   키패드 진동은 navigator.vibrate 와 함께 AndroidBridge.haptic() 으로 울린다.
+ * · 사진 고르기에서 「사진 찍기」(<input type="file" accept="image/*" capture="environment">)를
+ *   고르면 파일 선택 창 대신 카메라(MediaStore.ACTION_IMAGE_CAPTURE)를 바로 연다.
+ *   찍은 사진은 우리 앱이 만든 content:// 자리에 저장되고 그 주소가 WebView 로 돌아간다.
+ * · 1.11 부터 이 앱은 「파크 야디지북」 하나만 담는다(스코어표는 별도 앱).
  */
 public class MainActivity extends Activity {
 
@@ -52,9 +53,15 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + HOST + "/index.html";
     private static final int REQ_FILE = 1001;
     private static final int REQ_LEGACY_WRITE = 1002;
+    private static final int REQ_CAPTURE = 1003;
+    private static final int REQ_CAPTURE_PERM = 1004;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    /* 카메라로 찍은 사진이 저장될 자리 (content://) */
+    private Uri cameraOutputUri;
+    /* 권한을 기다리는 동안 「찍기」 요청을 기억한다 */
+    private boolean captureWanted;
 
     /* Android 9 이하에서 저장 권한을 기다리는 동안 보관하는 값 */
     private String pendingName;
@@ -166,6 +173,13 @@ public class MainActivity extends Activity {
                     fileCallback.onReceiveValue(null);
                 }
                 fileCallback = callback;
+                /* 「사진 찍기」(capture) 로 부른 것이면 카메라를 바로 연다 */
+                if (params.isCaptureEnabled()) {
+                    if (launchCamera()) {
+                        return true;
+                    }
+                    /* 카메라가 없거나 열지 못하면 아래의 파일 선택으로 물러난다 */
+                }
                 try {
                     Intent intent = params.createIntent();
                     if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
@@ -193,8 +207,84 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 카메라를 연다. 사진이 저장될 빈 자리를 먼저 만들어 두고 그 주소를 카메라에 넘긴다. */
+    private boolean launchCamera() {
+        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (intent.resolveActivity(getPackageManager()) == null) {
+            return false;
+        }
+        /* 안드로이드 9 이하에서는 사진 자리를 만들려면 저장 권한이 필요하다 */
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED) {
+            captureWanted = true;
+            requestPermissions(
+                    new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    REQ_CAPTURE_PERM);
+            return true;
+        }
+        try {
+            cameraOutputUri = createImageUri();
+            if (cameraOutputUri == null) {
+                return false;
+            }
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraOutputUri);
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(intent, REQ_CAPTURE);
+            return true;
+        } catch (Exception e) {
+            cameraOutputUri = null;
+            return false;
+        }
+    }
+
+    /** 카메라가 채워 넣을 빈 사진 자리 — 갤러리(Pictures/파크야디지북)에 남는다. */
+    private Uri createImageUri() {
+        String name = "yardage_" + System.currentTimeMillis() + ".jpg";
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                    Environment.DIRECTORY_PICTURES + "/파크야디지북");
+            values.put(MediaStore.Images.Media.IS_PENDING, 1);
+        }
+        return getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_CAPTURE) {
+            Uri shot = cameraOutputUri;
+            cameraOutputUri = null;
+            if (resultCode == Activity.RESULT_OK && shot != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    try {
+                        ContentValues done = new ContentValues();
+                        done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                        getContentResolver().update(shot, done, null, null);
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (fileCallback != null) {
+                    fileCallback.onReceiveValue(new Uri[]{shot});
+                    fileCallback = null;
+                }
+            } else {
+                if (shot != null) {
+                    try {
+                        getContentResolver().delete(shot, null, null);
+                    } catch (Exception ignored) {
+                    }
+                }
+                if (fileCallback != null) {
+                    fileCallback.onReceiveValue(null);
+                    fileCallback = null;
+                }
+            }
+            return;
+        }
         if (requestCode == REQ_FILE) {
             if (fileCallback == null) {
                 return;
@@ -221,6 +311,20 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQ_CAPTURE_PERM) {
+            boolean granted = captureWanted && results.length > 0
+                    && results[0] == PackageManager.PERMISSION_GRANTED;
+            captureWanted = false;
+            if (granted && launchCamera()) {
+                return;
+            }
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(null);
+                fileCallback = null;
+            }
+            showToast("카메라를 열지 못했어요 · 앨범에서 골라 주세요");
+            return;
+        }
         if (requestCode == REQ_LEGACY_WRITE) {
             String name = pendingName;
             String mime = pendingMime;
