@@ -23,7 +23,6 @@ window.__YARDAGE_MEDIA_IDB=1;</script>
   --green-text:#155C36;
   --sheet:#F8F5E7; --sheet-2:#FFFDF4; --paper:#EFEBD8;
   --ink:#16221C; --muted:#6A7A6E; --line:#DCD5BE; --ink-line:#1D5A3A;
-  --tl-bg:rgba(255,253,244,.90); --tl-ring:rgba(22,60,40,.22);
   --red:#B93B2B; --under:#1C7A45; --over:#BE5726;
   --shadow:0 1px 0 rgba(20,40,25,.05), 0 12px 26px -20px rgba(15,40,25,.75);
   --f-head:'Do Hyeon','Pretendard','Apple SD Gothic Neo',sans-serif;
@@ -38,7 +37,6 @@ window.__YARDAGE_MEDIA_IDB=1;</script>
     --green-text:#84C2A2;
     --sheet:#132019; --sheet-2:#17261E; --paper:#0C1510;
     --ink:#E9E5D3; --muted:#93A398; --line:#2A3A30; --ink-line:#79B598;
-    --tl-bg:rgba(14,26,18,.86); --tl-ring:rgba(235,240,230,.26);
     --red:#E0685A; --under:#5FBF8B; --over:#E2915F;
     --shadow:0 1px 0 rgba(0,0,0,.3), 0 14px 28px -22px rgba(0,0,0,.9);
   }}
@@ -221,18 +219,17 @@ body{
   opacity:0;transform:translateY(4px);transition:opacity .22s,transform .22s;pointer-events:none;
 }
 #ydRoot .savedflash.on{opacity:1;transform:none}
-/* 보고 있는 사진을 한 번에 지우는 단추 — 사진 위 아래 가운데에 뜬다 */
-#ydRoot .photodelbtn{
-  position:absolute;left:50%;bottom:7px;transform:translateX(-50%);z-index:4;
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  height:27px;padding:0 12px;border-radius:999px;
-  border:1px solid rgba(179,52,42,.5);background:rgba(179,52,42,.93);color:#FFFDF4;
-  font-size:11.5px;font-weight:800;letter-spacing:.01em;
-  box-shadow:0 2px 10px -4px rgba(10,30,20,.9);
+/* 보고 있는 사진을 지우는 단추 — 사진 위에 겹쳐 띄우지 않고 그리기 도구 줄 맨 오른쪽 끝에 둔다.
+   사진이 있는 칸을 보고 있을 때만 나오고, 도면·빈 칸에서는 숨는다. */
+#ydRoot .dtools.drawrow .photodelbtn{
+  flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+  width:27px;height:26px;padding:0;border-radius:9px;
+  border:1px solid rgba(179,52,42,.42);background:rgba(179,52,42,.10);color:var(--red);
 }
-#ydRoot .photodelbtn:active{background:#98281F}
+#ydRoot .dtools.drawrow .photodelbtn svg{width:13px;height:13px;flex:0 0 auto}
+#ydRoot .dtools.drawrow .photodelbtn:active{background:rgba(179,52,42,.26)}
 @media (prefers-color-scheme: dark){
-  #ydRoot .photodelbtn{background:rgba(203,79,64,.95);border-color:rgba(255,186,172,.45);color:#1B0E0B}}
+  #ydRoot .dtools.drawrow .photodelbtn{background:rgba(224,104,90,.16);border-color:rgba(224,104,90,.5);color:#FF9585}}
 
 /* 사진 배율 칩 — 확대해 보고 있을 때만 왼쪽 아래에 뜨다. 누르면 1배로 돌아온다. */
 #ydRoot .zoomreset{
@@ -254,10 +251,11 @@ body{
 #ydRoot .textlayer{position:absolute;inset:0;z-index:2;pointer-events:none}
 #ydRoot .textlayer.editing{pointer-events:auto;touch-action:none;cursor:crosshair}
 #ydRoot .tlabel{
+  /* 배경 상자 없이 글자만 — 사진·도면 어느 위에서도 읽히도록 얇은 테두리 그림자만 둔다 */
   position:absolute;z-index:2;max-width:56%;transform:translate(-50%,-50%);
-  padding:1px 7px 2px;border-radius:999px;background:var(--tl-bg);border:1px solid var(--tl-ring);
+  padding:1px 3px 2px;border:0;border-radius:0;background:transparent;
   font-family:var(--f-head);font-size:12.5px;letter-spacing:.04em;line-height:1.35;
-  box-shadow:0 2px 7px -4px rgba(10,30,20,.8);
+  text-shadow:0 0 2px rgba(255,253,244,.95),0 0 1px rgba(255,253,244,.95),0 1px 2px rgba(10,30,20,.45);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-user-select:none;user-select:none;pointer-events:none;
 }
@@ -265,8 +263,8 @@ body{
 #ydRoot .tlabel[data-c="red"]{color:#B3342A}
 #ydRoot .tlabel[data-c="blue"]{color:#1F5FCC}
 #ydRoot .textlayer.editing .tlabel{pointer-events:auto;touch-action:none;cursor:grab}
-#ydRoot .textlayer.editing .tlabel.drag{cursor:grabbing;opacity:.94;z-index:4;box-shadow:0 6px 14px -6px rgba(10,30,20,.9)}
-#ydRoot .tlabel.sel{box-shadow:0 0 0 2px var(--gold),0 2px 7px -4px rgba(10,30,20,.8)}
+#ydRoot .textlayer.editing .tlabel.drag{cursor:grabbing;opacity:.94;z-index:4}
+#ydRoot .tlabel.sel{outline:2px solid var(--gold);outline-offset:2px}
 #ydRoot .tpin{
   position:absolute;z-index:3;width:15px;height:15px;transform:translate(-50%,-50%);
   border:2px dashed var(--red);border-radius:50%;pointer-events:none;animation:pulse 1.3s infinite;
@@ -274,7 +272,8 @@ body{
 #ydRoot .tpin::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--red);transform:translate(-50%,-50%)}
 @media (prefers-color-scheme: dark){
   #ydRoot .tlabel[data-c="red"]{color:#FF9585}
-  #ydRoot .tlabel[data-c="blue"]{color:#8FB8FF}}
+  #ydRoot .tlabel[data-c="blue"]{color:#8FB8FF}
+  #ydRoot .tlabel{text-shadow:0 0 2px rgba(6,14,9,.95),0 0 1px rgba(6,14,9,.95),0 1px 2px rgba(0,0,0,.5)}}
 
 /* ---------- text editor ---------- */
 #ydRoot .texteditor{
@@ -355,7 +354,7 @@ body{
    칩이 많아도 한 줄을 지키고 옆으로만 밀린다. */
 #ydRoot .photoseg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px}
 
-/* 한 줄 툴바 — 그리기 · 텍스트 · 색 네 개 만 남아 한 줄이 넉넉해졌다 */
+/* 한 줄 툴바 — 그리기 · 텍스트 · 색 네 개 · 형광 · 사진 삭제 */
 #ydRoot .dtools.drawrow{flex-wrap:nowrap;gap:4px}
 #ydRoot .dtools.drawrow .dtoggle{flex:0 0 auto;height:26px;padding:0 5px;gap:3px;font-size:10.5px;white-space:nowrap}
 #ydRoot .dtools.drawrow .dtoggle svg{width:11px;height:11px;flex:0 0 auto}
@@ -366,7 +365,8 @@ body{
   #ydRoot .dtools.drawrow .dtoggle{padding:0 4px;gap:2px;font-size:10px}
   #ydRoot .dtools.drawrow .dtoggle svg{display:none}
   #ydRoot .dtools.drawrow .swatches{gap:2px}
-  #ydRoot .dtools.drawrow .sw{width:20px;height:20px}}
+  #ydRoot .dtools.drawrow .sw{width:20px;height:20px}
+  #ydRoot .dtools.drawrow .photodelbtn{width:25px;height:25px}}
 @media (min-width:400px){
   #ydRoot .dtools.drawrow{gap:5px}
   #ydRoot .dtools.drawrow .dtoggle{padding:0 7px;font-size:11px}
@@ -868,7 +868,6 @@ body{
         <input class="filehide" id="photoCamInput" type="file" accept="image/*" capture="environment" aria-label="사진 찍기">
         <div class="savedflash" id="savedFlash">저장됨</div>
         <button class="zoomreset" id="zoomReset" hidden aria-label="사진 배율 1배로 되돌리기" title="사진 배율 1배로 되돌리기">1x</button>
-        <button class="photodelbtn" id="photoDelBtn" hidden aria-label="보고 있는 사진 지우기">🗑 사진 삭제</button>
       </div>
 
       <div class="dtools drawrow">
@@ -880,16 +879,20 @@ body{
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.4h10M8 3.4v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>텍스트</span>
         </button>
-        <button class="dtoggle hl" id="hlBtn" aria-pressed="false" aria-label="형광펜" title="형광펜 — 고른 색을 반투명 굵은 선으로">
-          <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.6l1.1-3.2 6.2-6.2 2.1 2.1-6.2 6.2-3.2 1.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.4 14.3h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>형광</span>
-        </button>
         <div class="swatches" id="swatches">
           <button class="sw" data-c="ink" aria-label="검정" style="--c:#16221C"></button>
           <button class="sw" data-c="#C4342A" aria-label="빨강" style="--c:#C4342A"></button>
           <button class="sw" data-c="#1F5FCC" aria-label="파랑" style="--c:#1F5FCC"></button>
           <button class="sw" data-c="#E8C21C" aria-label="형광 노랑" style="--c:#E8C21C"></button>
         </div>
+        <button class="dtoggle hl" id="hlBtn" aria-pressed="false" aria-label="형광펜" title="형광펜 — 고른 색을 반투명 굵은 선으로">
+          <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.6l1.1-3.2 6.2-6.2 2.1 2.1-6.2 6.2-3.2 1.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.4 14.3h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>형광</span>
+        </button>
+        <!-- 지금 보는 사진 지우기 — 사진 위를 가리지 않도록 도구 줄 맨 오른쪽 끝에 둔다 -->
+        <button class="photodelbtn" id="photoDelBtn" hidden disabled aria-label="사진 삭제" title="보고 있는 사진 지우기">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 4.6h9.6M6.4 4.6V3.3h3.2v1.3M4.4 4.6l.6 8.1h6l.6-8.1M6.6 6.9v3.7M9.4 6.9v3.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
       <div class="dtools">
         <div class="toolgroup">
@@ -2824,9 +2827,11 @@ function applyBg(){
   if(els.photoEmpty) els.photoEmpty.hidden=!(show&&!ready);
   /* 사진을 보는 동안에는 ＋ 자리가 ✕(그 사진 지우기)로 바뀐다 — 줄 폭이 늘 같다 */
   var onPhoto=!!(show&&curPhotoReady());
+  /* 도구 줄 끝의 사진 삭제 — 사진이 있는 칸을 보고 있을 때만 누를 수 있다 */
+  var canDel=!!(show&&hasPhotoKey(photoSlot));
   if(els.photoPick) els.photoPick.hidden=onPhoto;
   if(els.photoDel) els.photoDel.hidden=!onPhoto;
-  if(els.photoDelBtn) els.photoDelBtn.hidden=!onPhoto;
+  if(els.photoDelBtn){els.photoDelBtn.hidden=!canDel;els.photoDelBtn.disabled=!canDel;}
   paintPhotoNav();
   applyPhotoZoom();
   restorePhotoView();
@@ -3354,19 +3359,21 @@ function drawYardage(g,X,Y,Wd,Hd,hole,pin){
   g.restore();
 }
 function drawLabelsX(g,ix,iy,iw,ih){
+  /* 글자만 얇은 테두리(흰 테두리 + 글자색)로 얹는다 — 뒤에 배경 사각형을 그리지 않는다 */
   var fs=Math.max(20,Math.round(iw*0.031));
   texts.forEach(function(t){
     g.font='600 '+fs+'px '+XF_HEAD;
     var tw=g.measureText(t.t).width;
-    var pw=tw+fs*0.95,ph=fs*1.45;
+    var pw=tw+fs*0.5;
     var cx=ix+iw*t.x/100,cy=iy+ih*t.y/100;
     cx=Math.min(ix+iw-pw/2-2,Math.max(ix+pw/2+2,cx));
-    cy=Math.min(iy+ih-ph/2-2,Math.max(iy+ph/2+2,cy));
-    xrr(g,cx-pw/2,cy-ph/2,pw,ph,ph/2);
-    g.fillStyle='rgba(255,253,244,.92)';g.fill();
-    g.strokeStyle='rgba(22,60,40,.22)';g.lineWidth=1.5;g.stroke();
-    g.fillStyle=(t.c==='red')?XC.red:((t.c==='blue')?XC.blue:XC.ink);
+    cy=Math.min(iy+ih-fs*0.8,Math.max(iy+fs*0.8,cy));
     g.textAlign='center';g.textBaseline='middle';
+    g.lineJoin='round';
+    g.lineWidth=Math.max(3,fs*0.22);
+    g.strokeStyle='rgba(255,253,244,.92)';
+    g.strokeText(t.t,cx,cy+1);
+    g.fillStyle=(t.c==='red')?XC.red:((t.c==='blue')?XC.blue:XC.ink);
     g.fillText(t.t,cx,cy+1);
   });
   g.textBaseline='alphabetic';
