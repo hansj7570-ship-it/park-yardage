@@ -210,9 +210,6 @@ public class MainActivity extends Activity {
     /** 카메라를 연다. 사진이 저장될 빈 자리를 먼저 만들어 두고 그 주소를 카메라에 넘긴다. */
     private boolean launchCamera() {
         Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        if (intent.resolveActivity(getPackageManager()) == null) {
-            return false;
-        }
         /* 안드로이드 9 이하에서는 사진 자리를 만들려면 저장 권한이 필요하다 */
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
                 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -233,6 +230,10 @@ public class MainActivity extends Activity {
                     | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivityForResult(intent, REQ_CAPTURE);
             return true;
+        } catch (android.content.ActivityNotFoundException e) {
+            /* 카메라 앱이 없는 폰 — 파일 선택으로 물러난다 */
+            cameraOutputUri = null;
+            return false;
         } catch (Exception e) {
             cameraOutputUri = null;
             return false;
