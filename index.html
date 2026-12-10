@@ -2894,7 +2894,7 @@ function setBg(mode){
    다른 홀·자리로 갔다 와도, 앱을 껐다 켜도 그대로 다시 열린다. 도면은 늘 1배다. */
 var PHOTO_ZOOM_MAX=4, PHOTO_ZOOM_MIN=1, PHOTO_ZOOM_ON=1.02;
 var photoZoom=1,photoPanX=0,photoPanY=0;
-var pinch=null,panDrag=null,tapZoom=null;
+var pinch=null,tapZoom=null;
 var sw=null;   /* 지금 끌고 있는 좌우 넘기기 */
 /* 지금 화면에 올려 둔 사진 자리 — 이 표시가 바뀔 때만 저장된 배율·위치를 다시 읽는다 */
 var photoViewToken='';
@@ -2983,7 +2983,7 @@ function applyPhotoZoom(){
   if(els.zoomReset) els.zoomReset.hidden=!show;
 }
 function resetPhotoZoom(){
-  pinch=null;panDrag=null;tapZoom=null;
+  pinch=null;tapZoom=null;
   photoZoom=1;photoPanX=0;photoPanY=0;
   photoViewToken='';   /* 다음에 사진을 올리면 저장된 배율을 다시 읽는다 */
   applyPhotoZoom();
@@ -3007,7 +3007,7 @@ function pinchBegin(e){
   var d=touchSpan(p[0],p[1]);
   if(!(d>10)) return false;
   /* 핀치가 시작되면 그리던 선·직선 시작점·점·좌우 넘기기는 모두 물린다 */
-  sw=null;panDrag=null;
+  sw=null;
   clearCircleTimer();
   if(dotDrag) dotDrag=null;
   if(cur){ if(strokes[strokes.length-1]===cur) strokes.pop(); cur=null; }
@@ -4526,7 +4526,7 @@ function bind(){
       stepPhotoView(((e.clientX-d.x)<0)?1:-1);
     };
     els.diagram.addEventListener('pointerup',endSwipe);
-    els.diagram.addEventListener('pointercancel',function(){sw=null;panDrag=null;});
+    els.diagram.addEventListener('pointercancel',function(){sw=null;});
     /* 두 손가락 핀치 — 확대·축소·두 손가락 이동 */
     els.diagram.addEventListener('touchstart',function(e){
       if(photoTouchPoints(e).length>=2&&pinchBegin(e)){
