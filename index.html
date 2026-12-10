@@ -4959,11 +4959,16 @@ function init(){
   fitCanvas();
   setTimeout(fitCanvas,120);
   updateTools();
-  /* 웹앱·APK: 옛 localStorage 사진을 IndexedDB 로 옮기고, 지금 홀 사진을 채운다 (화면은 먼저 떠 있다) */
+  /* 웹앱·APK: 옛 localStorage 사진을 IndexedDB 로 옮기고, 지금 홀 사진을 채운다 (화면은 먼저 떠 있다)
+     사진이 뒤늦게 도착해 보는 층이 도면→사진으로 바뀌면, 그 층의 글자·필기도 다시 읽는다
+     (않으면 앱을 열었을 때 사진 위 글자가 안 보이고 도면 글자가 사진 위에 겹친다). */
   mediaInit(function(){
     if(!mediaIsIdb()) return;
     var h=curHole();
-    if(h) loadPhoto(h.n);
+    if(!h) return;
+    var layerBefore=bgMode+'|'+photoSlot;
+    loadPhoto(h.n);
+    if((bgMode+'|'+photoSlot)!==layerBefore){ loadTexts(h.n); loadDraw(h.n); }
   });
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
