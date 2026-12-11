@@ -3,20 +3,22 @@
 <title>스코어표 360px 확인</title>
 <style>
   html,body{margin:0;background:#6b7b70;font-family:sans-serif}
-  .row{display:flex;gap:14px;padding:12px;align-items:flex-start}
+  .row{display:flex;gap:16px;padding:10px;align-items:flex-start}
   .dev{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.35)}
   iframe{border:0;display:block;background:#fff}
-  .cap{color:#fff;font:12px/1.4 sans-serif;padding:6px 4px}
+  .cap{color:#fff;font:12px/1.4 sans-serif;padding:5px 3px}
+  .zoom{width:198px;height:770px;overflow:hidden}
+  .zoom iframe{transform:scale(0.55);transform-origin:top left}
 </style></head>
 <body>
 <div class="row">
   <div>
-    <div class="cap">360 × 1180 (폰 폭)</div>
-    <div class="dev"><iframe id="f360" src="app.html" width="360" height="1180"></iframe></div>
+    <div class="cap">① 360 × 780 (폰 폭, 실제 크기)</div>
+    <div class="dev"><iframe id="fa" src="app.html" width="360" height="780"></iframe></div>
   </div>
   <div>
-    <div class="cap">320 × 1180 (작은 폰)</div>
-    <div class="dev"><iframe id="f320" src="app.html" width="320" height="1180"></iframe></div>
+    <div class="cap">② 360 × 1400 (같은 360px 폭, 0.55배로 줄여 한눈에)</div>
+    <div class="dev zoom"><iframe id="fb" src="app.html" width="360" height="1400"></iframe></div>
   </div>
 </div>
 </body></html>
