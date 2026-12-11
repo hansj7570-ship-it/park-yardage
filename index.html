@@ -587,11 +587,12 @@ body{
 /* 공략법은 최대 5줄 — 줄바꿈을 그대로 살려 칸 높이가 늘어난다 */
 #ydRoot .tablecard tbody td.club{white-space:pre-wrap;word-break:break-word;line-height:1.4}
 /* PAR·거리 숟기기 — 두 번째·세 번째 열(PAR·거리)을 감추고 남은 칸을 넓힌다 */
-#ydRoot .tablecard.hidepd th:nth-child(2),#ydRoot .tablecard.hidepd td:nth-child(2),
-#ydRoot .tablecard.hidepd th:nth-child(3),#ydRoot .tablecard.hidepd td:nth-child(3){display:none}
-#ydRoot .tablecard.hidepd th:nth-child(1),#ydRoot .tablecard.hidepd td:nth-child(1){width:9%}
-#ydRoot .tablecard.hidepd th:nth-child(4),#ydRoot .tablecard.hidepd td:nth-child(4){width:17%;padding-left:4px;padding-right:4px}
-#ydRoot .tablecard.hidepd th:nth-child(5),#ydRoot .tablecard.hidepd td:nth-child(5){width:auto}
+#ydRoot .tablecard.hidepd th:nth-child(1),#ydRoot .tablecard.hidepd td:nth-child(1){width:10%}
+#ydRoot .tablecard.hidepd th:nth-child(2),#ydRoot .tablecard.hidepd td:nth-child(2){width:18%}
+#ydRoot .tablecard.hidepd th:nth-child(3),#ydRoot .tablecard.hidepd td:nth-child(3){width:auto}
+/* 2번째 칸이 이제 공략거리라, PAR 칸에 맞춰 둔 가운데 정렬·작은 글자를 되돌린다 */
+#ydRoot .tablecard.hidepd thead th:nth-child(2),#ydRoot .tablecard.hidepd tbody td:nth-child(2){text-align:right;padding-left:2px;padding-right:2px;font-size:inherit}
+#ydRoot .tablecard.hidepd tbody td.club{padding-left:8px;padding-right:6px}
 #ydRoot .tableact{gap:7px}
 #ydRoot .tablecard tbody td.tdist{padding-right:2px}
 #ydRoot .tablecard tfoot td:nth-child(3){font-size:11px;letter-spacing:-.02em}
@@ -699,7 +700,7 @@ body{
   background:var(--sheet);color:var(--muted);font-size:10.5px;font-weight:800;
 }
 #ydRoot .vp-mini.fit{margin-left:auto;border-color:var(--green);background:var(--green);color:#FFFDF3}
-#ydRoot .vpseg{flex:1 1 auto;display:flex;gap:4px;min-width:0}
+#ydRoot .vpseg{flex:1 1 auto;display:flex;gap:4px;min-width:0;max-width:260px}
 #ydRoot .vpseg button{
   flex:1 1 0;min-width:0;height:26px;border-radius:8px;border:1px solid var(--line);
   background:var(--sheet);color:var(--muted);font-size:11.5px;font-weight:800;
@@ -1635,17 +1636,17 @@ function paintTable(){
     var clubBody=h.club?(clubUsesRuns(h)?clubRunsHTML(clubRunsOf(h)):esc(h.club)):'–';
     return '<tr data-i="'+i+'" class="'+(i===S.hole?'cur':'')+'">'+
       '<td>'+h.n+'</td>'+
-      '<td>'+h.par+'</td>'+
-      '<td>'+h.d+'<em>m</em></td>'+
+      (hidePD?'':'<td>'+h.par+'</td>')+
+      (hidePD?'':'<td>'+h.d+'<em>m</em></td>')+
       '<td class="tdist'+(td?'':' none')+'">'+(td?td+'<em>m</em>':'–')+'</td>'+
       '<td class="club'+(h.club?'':' none')+(h.club&&clubColorKey(h.clubColor)!=='ink'?' cc-'+clubColorKey(h.clubColor):'')+'">'+clubBody+'</td></tr>';
   }).join('');
   els.tableView.innerHTML=
     '<section class="sheetcard tablecard'+(hidePD?' hidepd':'')+'">'+
       '<div class="bar"><span>야디지표</span>'+(LOGO_SRC?'<img class="barlogo" src="'+LOGO_SRC+'" alt="니어4050">':'')+'<i class="barright">'+esc(c.name)+' · '+esc(co.name)+'</i></div>'+
-      '<table><thead><tr><th>홀</th><th>PAR</th><th>거리</th><th>공략거리</th><th>공략법</th></tr></thead>'+
+      '<table><thead><tr><th>홀</th>'+(hidePD?'':'<th>PAR</th><th>거리</th>')+'<th>공략거리</th><th>공략법</th></tr></thead>'+
       '<tbody>'+rows+'</tbody>'+
-      '<tfoot><tr><td>합계</td><td>'+t.p+'</td><td>'+t.d+'m</td><td></td><td></td></tr></tfoot>'+
+      '<tfoot><tr><td>합계</td>'+(hidePD?'':'<td>'+t.p+'</td><td>'+t.d+'m</td>')+'<td></td><td></td></tr></tfoot>'+
       '</table>'+
       '<div class="tableact">'+
         '<button class="dtoggle pd" data-act="toggle-pd" aria-pressed="'+(hidePD?'true':'false')+'">'+
