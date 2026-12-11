@@ -4054,8 +4054,9 @@ function buildTableImage(c,co){
   g.fillStyle='rgba(21,92,54,.10)';g.fillRect(PAD,ty,IW,totalH);
   g.fillStyle=XC.gold;g.fillRect(PAD,ty-2,IW,2);
   g.textBaseline='middle';
-  g.fillStyle=XC.green;g.font='400 23px '+XF_HEAD;g.textAlign='left';
-  g.fillText('합계',PAD+16,ty+totalH/2);
+  var hc0=colOf('hole');
+  g.fillStyle=XC.green;g.font='400 19px '+XF_HEAD;g.textAlign='right';
+  g.fillText('합계',hc0.x+hc0.w-6,ty+totalH/2);
   var tp=colOf('par'),tdc=colOf('dist');
   if(tp){
     g.fillStyle=XC.ink;g.font='600 22px '+XF_NUM;g.textAlign='center';
