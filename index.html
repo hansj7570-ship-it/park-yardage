@@ -132,9 +132,9 @@ body{
 #ydRoot .ig:last-child{border-right:0}
 #ydRoot .ig:nth-child(3n){border-right:0}
 #ydRoot .ig:nth-child(n+4){border-bottom:0}
-/* row 2 split: 공략거리 2/10 (narrow) · 공략법 8/10 (칩 줄은 공략법 칸 아래에 펼쳐진다) */
-#ydRoot .ig.half{grid-column:span 2}
-#ydRoot .ig.half.wide{grid-column:span 8}
+/* row 2 split: 공략거리 3/10 (좁지만 − + 를 넣을 만큼) · 공략법 7/10 (칩 줄은 공략법 칸 아래에 펼쳐진다) */
+#ydRoot .ig.half{grid-column:span 3}
+#ydRoot .ig.half.wide{grid-column:span 7}
 
 /* row 1 — 홀 · PAR · 거리 laid out inline (label beside value) so the row stays low */
 #ydRoot .ig.r1{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:3px 4px}
@@ -180,7 +180,7 @@ body{
 #ydRoot .segpar button.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
 #ydRoot .clubval{padding:0 2px;width:100%;position:relative}
 #ydRoot .clubval textarea{
-  display:block;width:100%;height:42px;min-height:42px;max-height:96px;border:0;background:transparent;resize:none;overflow-y:auto;
+  display:block;width:100%;height:42px;min-height:42px;max-height:190px;border:0;background:transparent;resize:none;overflow-y:auto;
   font-family:var(--f-body);font-size:13.5px;line-height:1.35;color:var(--ink);text-align:left;padding:1px 2px 2px;white-space:pre-wrap;
 }
 #ydRoot .clubval textarea::placeholder{color:var(--muted);opacity:.7}
@@ -197,18 +197,19 @@ body{
 #ydRoot .cc-red{color:#B3342A}
 #ydRoot .cc-blue{color:#1F5FCC}
 #ydRoot .ig.r2 .tdval input{font-size:27px;width:46px;font-weight:700}
-#ydRoot .ig.r2 .tdval .u{font-size:12.5px;padding-right:2px}
+#ydRoot .ig.r2 .tdval .u{font-size:11px;padding-right:0}
+#ydRoot .ig.r2 .tdval{gap:0}
 /* 공략거리 − + — 한 번에 5m씩. 손가락으로 누르는 자리는 24×34, 보이는 알약은 22×30 */
 #ydRoot .tdstep{
-  flex:0 0 auto;width:24px;height:34px;display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;width:22px;height:32px;display:flex;align-items:center;justify-content:center;
   border-radius:8px;border:1px solid var(--gold-line);background:var(--sheet-2);
-  color:var(--green-text);font-size:17px;font-weight:700;line-height:1;padding:0;
+  color:var(--green-text);font-size:15px;font-weight:700;line-height:1;padding:0;
 }
 #ydRoot .tdstep span{display:flex;width:22px;height:30px;align-items:center;justify-content:center}
 #ydRoot .tdstep:active{background:var(--sheet)}
 #ydRoot .tdstep:disabled{opacity:.3}
 #ydRoot .ig.r2 .tdval{gap:2px}
-#ydRoot .ig.r2 .tdval input{font-size:22px;width:42px}
+#ydRoot .ig.r2 .tdval input{flex:0 0 auto;font-size:18px;width:30px}
 
 /* ---------- diagram ---------- */
 #ydRoot .diagram{
@@ -301,7 +302,7 @@ body{
 #ydRoot .te-wrap{position:relative;display:block;width:100%}
 #ydRoot .te-wrap .te-input{line-height:18px;position:relative;z-index:2}
 /* 공략법 적는 칸은 여러 줄 textarea — 엔터로 줄을 바꾸고 최대 5줄까지 늘어난다 */
-#ydRoot textarea.te-input{resize:none;overflow-y:auto;line-height:18px;min-height:56px;max-height:118px}
+#ydRoot textarea.te-input{resize:none;overflow-y:auto;line-height:18px;min-height:56px;max-height:200px}
 #ydRoot textarea.clubtext{padding:9px 11px}
 #ydRoot .te-paint{
   position:absolute;left:0;right:0;top:0;height:auto;z-index:3;pointer-events:none;overflow:hidden;
@@ -1547,23 +1548,35 @@ function tdLabel(h){
   var v=(h&&h.td!==null&&h.td!==undefined)?h.td:null;
   return (v===null||v==='')?'':String(v);
 }
-/* keep the 공략법 box between two and five lines — it grows as lines are added */
+/* keep the 공략법 box growing with what is written — two lines or more, never cut */
 function fitClub(){
   var el=els.clubInput;
   if(!el) return;
-  var n=clubLineList(el.value||'').length;
-  if(n<2) n=2;
-  if(n>CLUB_LINES) n=CLUB_LINES;
-  el.style.height=(Math.ceil(n*18.2)+3)+'px';
+  var minH=Math.ceil(2*18.2)+3,maxH=Math.ceil(10*18.2)+4;
+  var h=0;
+  try{el.style.height='auto';h=el.scrollHeight||0;}catch(e){h=0;}
+  if(!h){
+    var n=clubLineList(el.value||'').length;
+    if(n<2) n=2;
+    if(n>CLUB_LINES) n=CLUB_LINES;
+    h=Math.ceil(n*18.2)+3;
+  }
+  el.style.height=Math.max(minH,Math.min(maxH,h))+'px';
 }
-/* 적는 칸도 같은 높이 규칙 (2~5줄) */
+/* 적는 칸도 같은 높이 규칙 — 적는 대로 늘어난다(최대 다섯 줄 남짓) */
 function fitClubEdit(){
   var el=els.ceInput;
   if(!el) return;
-  var n=clubLineList(el.value||'').length;
-  if(n<2) n=2;
-  if(n>CLUB_LINES) n=CLUB_LINES;
-  el.style.height=(n*18+20)+'px';
+  var minH=2*18+20,maxH=10*18+22;
+  var h=0;
+  try{el.style.height='auto';h=el.scrollHeight||0;}catch(e){h=0;}
+  if(!h){
+    var n=clubLineList(el.value||'').length;
+    if(n<2) n=2;
+    if(n>CLUB_LINES) n=CLUB_LINES;
+    h=n*18+20;
+  }
+  el.style.height=Math.max(minH,Math.min(maxH,h))+'px';
 }
 function paintHole(force){
   var c=current();
