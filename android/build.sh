@@ -20,8 +20,8 @@ fi
 
 BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-34.0.0}"
 PLATFORM_VERSION="${PLATFORM_VERSION:-android-34}"
-VERSION_CODE="${VERSION_CODE:-12}"
-VERSION_NAME="${VERSION_NAME:-1.11}"
+VERSION_CODE="${VERSION_CODE:-15}"
+VERSION_NAME="${VERSION_NAME:-1.14}"
 
 BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 ANDROID_JAR="$SDK/platforms/$PLATFORM_VERSION/android.jar"
@@ -46,6 +46,13 @@ cp "$REPO/index.html" "$ASSETS/index.html"
 cp "$REPO/manifest.webmanifest" "$ASSETS/manifest.webmanifest"
 cp "$REPO/icon-192.png" "$ASSETS/icon-192.png"
 cp "$REPO/icon-512.png" "$ASSETS/icon-512.png"
+# 밀양삼문동 최신 데이터(36홀 메모 + 티박스 사진 36장) — 페이지가 fetch 로 읽는다
+if [ -f "$REPO/seed_miryang.json" ]; then
+  cp "$REPO/seed_miryang.json" "$ASSETS/seed_miryang.json"
+else
+  echo "seed_miryang.json 이 없습니다: $REPO" >&2
+  exit 1
+fi
 # sw.js 는 넣지 않는다: 앱은 자산을 직접 서빙하므로 서비스워커 캐시가 오히려 옛 화면을 붙잡는다.
 
 echo "== 2/7 리소스 컴파일 (aapt2)"

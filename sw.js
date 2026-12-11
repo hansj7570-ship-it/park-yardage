@@ -9,13 +9,14 @@
  */
 'use strict';
 
-var CACHE = 'yardage-v15';
+var CACHE = 'yardage-v16';
 var SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './seed_miryang.json'
 ];
 
 self.addEventListener('install', function (event) {
