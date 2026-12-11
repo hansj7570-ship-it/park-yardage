@@ -871,6 +871,14 @@ public class MainActivity extends Activity {
                     deliverTries = 0;
                     return;
                 }
+                /* 신호가 0 이어도 페이지가 그사이 직접 가져갔을 수 있다(화면이 다시 보인 때).
+                   보류가 이미 비었으면 직접 전달하지 않는다 — 같은 사진이 두 번 들어가는 것을 막는다. */
+                synchronized (photoLock) {
+                    if (pendingPhotoDataUrl == null || !dataUrl.equals(pendingPhotoDataUrl)) {
+                        deliverTries = 0;
+                        return;
+                    }
+                }
                 pushPendingPhoto(dataUrl);
             }
         });

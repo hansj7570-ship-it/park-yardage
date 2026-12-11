@@ -3545,9 +3545,17 @@ function apkPhotoTargetSlot(){
   if(bgMode==='photo'&&photoSlot>=1&&photoSlot<=PHOTO_SLOTS) return photoSlot;
   return firstEmptyPhotoSlot()||photoSlot||1;
 }
+/* APK 가 건네준 마지막 사진 (신호·직접 전달이 겹쳐도 한 번만 넣게) */
+var apkLastPhoto={url:'',t:0};
 window.__apkReceivePhoto=function(dataUrl){
   if(!dataUrl||typeof dataUrl!=='string'||dataUrl.indexOf('data:image/')!==0) return false;
   if(!curHole()) return false;
+  /* 같은 사진이 잠시 뒤 한 번 더 오면(신호와 직접 전달이 겹칠 때) 또 넣지 않는다 —
+     넣었다는 답(true)은 그대로 주어 Java 가 보류를 비우게 한다. */
+  var now=(typeof Date!=='undefined'&&Date.now)?Date.now():0;
+  if(dataUrl===apkLastPhoto.url&&(now-apkLastPhoto.t)<3000) return true;
+  apkLastPhoto.url=dataUrl;
+  apkLastPhoto.t=now;
   if(!photoPickSlot) photoPickSlot=apkPhotoTargetSlot();
   handlePhotoDataUrl(dataUrl);
   return true;
