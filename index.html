@@ -251,11 +251,11 @@ body{
 #ydRoot .textlayer{position:absolute;inset:0;z-index:2;pointer-events:none}
 #ydRoot .textlayer.editing{pointer-events:auto;touch-action:none;cursor:crosshair}
 #ydRoot .tlabel{
-  /* 배경 상자 없이 글자만 — 사진·도면 어느 위에서도 읽히도록 얇은 테두리 그림자만 둔다 */
+  /* 배경도 테두리도 없이 순수 글자만 — 그림자 없이 글자색 그대로 */
   position:absolute;z-index:2;max-width:56%;transform:translate(-50%,-50%);
   padding:1px 3px 2px;border:0;border-radius:0;background:transparent;
   font-family:var(--f-head);font-size:12.5px;letter-spacing:.04em;line-height:1.35;
-  text-shadow:-1px -1px 0 rgba(255,253,244,.92),1px -1px 0 rgba(255,253,244,.92),-1px 1px 0 rgba(255,253,244,.92),1px 1px 0 rgba(255,253,244,.92),0 0 3px rgba(255,253,244,.8),0 1px 2px rgba(10,30,20,.4);
+  text-shadow:none;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-user-select:none;user-select:none;pointer-events:none;
 }
@@ -273,7 +273,7 @@ body{
 @media (prefers-color-scheme: dark){
   #ydRoot .tlabel[data-c="red"]{color:#FF9585}
   #ydRoot .tlabel[data-c="blue"]{color:#8FB8FF}
-  #ydRoot .tlabel{text-shadow:-1px -1px 0 rgba(6,14,9,.92),1px -1px 0 rgba(6,14,9,.92),-1px 1px 0 rgba(6,14,9,.92),1px 1px 0 rgba(6,14,9,.92),0 0 3px rgba(6,14,9,.8),0 1px 2px rgba(0,0,0,.5)}}
+  #ydRoot .tlabel{text-shadow:none}}
 
 /* ---------- text editor ---------- */
 #ydRoot .texteditor{
@@ -3102,12 +3102,14 @@ function openPhotoPicker(slot){
   var s=Number(slot)||0;
   if(!(s>=1&&s<=PHOTO_SLOTS)) s=(bgMode==='photo'&&hasPhotoKey(photoSlot))?photoSlot:(firstEmptyPhotoSlot()||photoSlot||1);
   photoPickSlot=s;
+  /* 카메라 앱을 다녀오는 사이 화면이 다시 열려도 어느 자리였는지 알 수 있게 */
+  rememberPendingPhoto((curHole()||{}).n,s);
   if(els.pcWhere) els.pcWhere.textContent=slotName(s)+' 사진';
   if(els.photoChooser) els.photoChooser.hidden=false;
 }
 function closePhotoChooser(){ if(els.photoChooser) els.photoChooser.hidden=true; }
-function pickPhotoFromCamera(){ closePhotoChooser(); try{els.photoCamInput.click();}catch(e){} }
-function pickPhotoFromAlbum(){ closePhotoChooser(); try{els.photoInput.click();}catch(e){} }
+function pickPhotoFromCamera(){ pendingPhotoSlot=photoPickSlot; closePhotoChooser(); try{els.photoCamInput.click();}catch(e){} }
+function pickPhotoFromAlbum(){ pendingPhotoSlot=photoPickSlot; closePhotoChooser(); try{els.photoInput.click();}catch(e){} }
 function compressImage(img,maxSide,quality){
   var W=img.naturalWidth||img.width||0,H=img.naturalHeight||img.height||0;
   if(!W||!H) return null;
@@ -3150,6 +3152,8 @@ function storePhoto(img){
   if(!ok){toast('사진을 저장할 공간이 부족해요');return;}
   photoData[slot-1]=data;
   photoPickSlot=0;
+  pendingPhotoSlot=0;
+  try{sessionStorage.removeItem('yd_pending_photo');}catch(e){}
   var im=new Image();
   var token=photoKey(h.n,slot);
   im.onload=function(){
@@ -3186,19 +3190,51 @@ function removePhotos(id,key){
   removeHolePrefixes(['yardage_photo_','yardage_photo2_','yardage_photo3_','yardage_bg_','yardage_pview_'],id,key);
   mediaDropPhotos(id,key);   /* 사진 값 — 웹앱·APK 는 IndexedDB */
 }
+/* 사진 값(jpeg data URL)을 그 자리에 넣는다 — 파일로 고른 사진과 APK 가 직접 건네준 사진이
+   같은 길(압축 · 저장 · 화면 갱신)로 들어간다. */
+function handlePhotoDataUrl(dataUrl){
+  if(!dataUrl) return;
+  var img=new Image();
+  img.onload=function(){storePhoto(img);};
+  img.onerror=function(){toast('사진을 읽지 못했어요');};
+  img.src=String(dataUrl);
+}
 function handlePhotoFile(file){
   if(!file) return;
   if(file.type&&!/^image\//.test(file.type)){toast('사진 파일을 골라 주세요');return;}
   var rd=new FileReader();
-  rd.onload=function(){
-    var img=new Image();
-    img.onload=function(){storePhoto(img);};
-    img.onerror=function(){toast('사진을 읽지 못했어요');};
-    img.src=String(rd.result||'');
-  };
+  rd.onload=function(){handlePhotoDataUrl(String(rd.result||''));};
   rd.onerror=function(){toast('사진을 읽지 못했어요');};
   try{rd.readAsDataURL(file);}catch(e){toast('사진을 읽지 못했어요');}
 }
+/* ---------- APK: 카메라로 찍은 사진을 안드로이드가 직접 건네준다 ----------
+   MainActivity 가 찍은 사진을 EXIF 보정 + 긴 변 축소한 jpeg data URL 로 만들어
+   window.__apkReceivePhoto(...) 를 부른다. 파일 선택 콜백이 사진을 싣지 못하는
+   기기·카메라 앱에서도 사진이 들어가게 하는 길이다. */
+var pendingPhotoSlot=0;   /* 찍기·앨범으로 넣기로 한 사진 자리 */
+function rememberPendingPhoto(n,slot){ ssSet('yd_pending_photo',(Number(n)||0)+':'+(Number(slot)||0)); }
+function recallPendingPhoto(n){
+  var p=String(ssGet('yd_pending_photo')||'').split(':');
+  if(p.length!==2||Number(p[0])!==Number(n)) return 0;
+  var s=Number(p[1]);
+  return (s>=1&&s<=PHOTO_SLOTS)?s:0;
+}
+/* 받을 자리: ＋로 고른 칸 → 찍기로 연 칸 → 지금 보는 사진 칸 → 첫 빈 칸 */
+function apkPhotoTargetSlot(){
+  if(photoPickSlot>=1&&photoPickSlot<=PHOTO_SLOTS) return photoPickSlot;
+  if(pendingPhotoSlot>=1&&pendingPhotoSlot<=PHOTO_SLOTS) return pendingPhotoSlot;
+  var seen=recallPendingPhoto((curHole()||{}).n);
+  if(seen) return seen;
+  if(bgMode==='photo'&&photoSlot>=1&&photoSlot<=PHOTO_SLOTS) return photoSlot;
+  return firstEmptyPhotoSlot()||photoSlot||1;
+}
+window.__apkReceivePhoto=function(dataUrl){
+  if(!dataUrl||typeof dataUrl!=='string'||dataUrl.indexOf('data:image/')!==0) return false;
+  if(!curHole()) return false;
+  if(!photoPickSlot) photoPickSlot=apkPhotoTargetSlot();
+  handlePhotoDataUrl(dataUrl);
+  return true;
+};
 
 /* ================= save sheet as image ================= */
 var XC={paper:'#EFEBD8',sheet:'#F8F5E7',sheet2:'#FFFDF4',line:'#DCD5BE',ink:'#16221C',muted:'#6A7A6E',
@@ -3359,7 +3395,7 @@ function drawYardage(g,X,Y,Wd,Hd,hole,pin){
   g.restore();
 }
 function drawLabelsX(g,ix,iy,iw,ih){
-  /* 글자만 얇은 테두리(흰 테두리 + 글자색)로 얹는다 — 뒤에 배경 사각형을 그리지 않는다 */
+  /* 순수 글자만 — 배경 사각형도, 글자 외곽선도 없이 글자색만 채운다 */
   var fs=Math.max(20,Math.round(iw*0.031));
   texts.forEach(function(t){
     g.font='600 '+fs+'px '+XF_HEAD;
@@ -3369,10 +3405,6 @@ function drawLabelsX(g,ix,iy,iw,ih){
     cx=Math.min(ix+iw-pw/2-2,Math.max(ix+pw/2+2,cx));
     cy=Math.min(iy+ih-fs*0.8,Math.max(iy+fs*0.8,cy));
     g.textAlign='center';g.textBaseline='middle';
-    g.lineJoin='round';
-    g.lineWidth=Math.max(3,fs*0.17);
-    g.strokeStyle='rgba(255,253,244,.92)';
-    g.strokeText(t.t,cx,cy+1);
     g.fillStyle=(t.c==='red')?XC.red:((t.c==='blue')?XC.blue:XC.ink);
     g.fillText(t.t,cx,cy+1);
   });

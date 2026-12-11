@@ -9,7 +9,7 @@
  */
 'use strict';
 
-var CACHE = 'yardage-v14';
+var CACHE = 'yardage-v15';
 var SHELL = [
   './',
   './index.html',
