@@ -296,9 +296,11 @@ public class MainActivity extends Activity {
         } catch (android.content.ActivityNotFoundException e) {
             /* 카메라 앱이 없는 폰 — 파일 선택으로 물러난다 */
             cameraOutputUri = null;
+            prefs().edit().remove(PREF_CAPTURE_URI).apply();
             return false;
         } catch (Exception e) {
             cameraOutputUri = null;
+            prefs().edit().remove(PREF_CAPTURE_URI).apply();
             return false;
         }
     }
