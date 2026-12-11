@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.near4050.parkyardage"
-    android:versionCode="16"
-    android:versionName="1.15">
+    android:versionCode="17"
+    android:versionName="1.16">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 스코어표 키패드·타수 단추의 짧은 진동(AndroidBridge.haptic) -->
@@ -40,5 +40,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 카메라가 찍은 사진을 담을 자리 — 앱 캐시 파일을 content:// 로 내준다.
+             카메라 앱에는 Intent 의 임시 허가로만 열리고(exported=false, grantUriPermissions=true),
+             MediaStore 잠금(IS_PENDING)이나 저장 권한 없이 어느 기기에서나 사진이 기록된다. -->
+        <provider
+            android:name=".CaptureProvider"
+            android:authorities="com.near4050.parkyardage.capture"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

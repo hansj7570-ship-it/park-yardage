@@ -6,6 +6,7 @@ import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -39,8 +40,14 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.json.JSONObject;
 
@@ -53,12 +60,13 @@ import org.json.JSONObject;
  * · PNG/JSON 내보내기는 페이지가 blob: <a download> 로 처리하므로,
  *   주입한 스크립트가 blob 을 base64 로 바꿔 AndroidBridge.saveFile 로 넘긴다.
  *   안드로이드 쪽에서는 다운로드 폴더에 실제 파일로 저장한다.
- * · 사진 고르기에서 「사진 찍기」(<input type="file" accept="image/*" capture="environment">)를
- *   고르면 파일 선택 창 대신 카메라(MediaStore.ACTION_IMAGE_CAPTURE)를 바로 연다.
- *   찍은 사진은 우리 앱이 만든 content:// 자리에 저장되고(갤러리 Pictures/파크야디지북),
- *   1.13 부터는 그 파일을 Java 가 직접 읽어 EXIF 회전을 맞추고 긴 변 960px JPEG 로 줄여
- *   window.__apkReceivePhoto(dataUrl) 로 페이지에 넣는다. 파일 선택 콜백이 사진을 싣지
- *   못하는 기기·카메라 앱에서도 사진이 반드시 들어가게 하려는 길이다(콜백도 함께 닫는다).
+ * · 사진 찍기는 두 길로 연다. 페이지가 「사진 찍기」를 누르면 AndroidBridge.openCamera() 를
+ *   직접 부르고(1.16), 그것이 없거나 실패할 때만 <input capture> 의 파일 선택 길로 물러난다.
+ *   1.16 부터 카메라가 채울 자리는 MediaStore 대신 앱 캐시 파일 + CaptureProvider 의
+ *   content:// 주소다 — 갤러리 잠금(IS_PENDING)·저장 권한 없이 어느 기기·카메라 앱에서나 쓰인다.
+ *   찍은 사진은 Java 가 직접 읽어 EXIF 회전을 맞추고 긴 변 960px JPEG 로 줄여
+ *   (1)페이지가 가져갈 수 있게 보류로 두고 짧은 신호만 보내며(consumePendingPhoto),
+ *   (2)갤러리(Pictures/파크야디지북)에도 사본을 남긴다.
  * · 1.11 부터 이 앱은 「파크 야디지북」 하나만 담는다(스코어표는 별도 앱).
  */
 public class MainActivity extends Activity {
@@ -68,7 +76,6 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final int REQ_LEGACY_WRITE = 1002;
     private static final int REQ_CAPTURE = 1003;
-    private static final int REQ_CAPTURE_PERM = 1004;
 
     /* 카메라로 찍은 사진을 페이지에 넣을 때의 크기 */
     private static final int PHOTO_MAX_SIDE = 960;
@@ -78,16 +85,21 @@ public class MainActivity extends Activity {
 
     private static final String PREFS = "yardage_capture";
     private static final String PREF_CAPTURE_URI = "capture_uri";
+    private static final String PREF_CAPTURE_PATH = "capture_path";
     private static final String STATE_CAPTURE_URI = "cameraOutputUri";
+    private static final String STATE_CAPTURE_PATH = "cameraOutputPath";
     private static final String PENDING_PHOTO_FILE = "yardage_pending_photo.txt";
+    /* 하루가 지난 찍기 임시 파일은 지운다 */
+    private static final long CAPTURE_KEEP_MS = 24L * 60 * 60 * 1000;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
-    /* 카메라로 찍은 사진이 저장될 자리 (content://) */
+    /* 카메라로 찍은 사진이 저장될 자리 — CaptureProvider 의 content:// 주소와 그 실제 파일 */
     private Uri cameraOutputUri;
-    /* 권한을 기다리는 동안 「찍기」 요청을 기억한다 */
-    private boolean captureWanted;
-    /* Java 가 만들어 둔 사진 data URL — 페이지가 준비되면 __apkReceivePhoto 로 넘긴다 */
+    private String cameraOutputPath;
+    /* 보류 사진(data URL)은 화면(UI) 스레드와 페이지(JS) 스레드가 함께 만진다 */
+    private final Object photoLock = new Object();
+    /* Java 가 만들어 둔 사진 data URL — 페이지가 준비되면 가져가거나 __apkReceivePhoto 로 넘긴다 */
     private String pendingPhotoDataUrl;
     private boolean pageReady;
     private int deliverTries;   /* 페이지가 아직 준비되지 않았을 때 다시 시도한 횟수 */
@@ -96,6 +108,11 @@ public class MainActivity extends Activity {
     private String pendingName;
     private String pendingMime;
     private byte[] pendingData;
+
+    /** 페이지의 블롭 다운로드를 안드로이드 저장으로 넘기는 스크립트와, 사진 신호 스크립트 */
+    private static final String NOTIFY_JS =
+            "(function(){try{return (window.__apkNotifyPendingPhoto"
+                    + "&&window.__apkNotifyPendingPhoto())?2:0;}catch(e){return 0;}})()";
 
     /* 페이지의 blob:/data: 다운로드를 안드로이드 저장으로 넘기는 스크립트 */
     private static final String SHIM =
@@ -143,23 +160,14 @@ public class MainActivity extends Activity {
 
         /* 카메라 앱을 다녀오는 사이 이 화면이 다시 만들어져도 찍던 자리를 잊지 않는다 */
         if (savedInstanceState != null) {
-            String kept = savedInstanceState.getString(STATE_CAPTURE_URI);
-            if (kept != null && !kept.isEmpty()) {
-                try {
-                    cameraOutputUri = Uri.parse(kept);
-                } catch (Exception ignored) {
-                }
-            }
+            restoreCapture(savedInstanceState.getString(STATE_CAPTURE_URI),
+                    savedInstanceState.getString(STATE_CAPTURE_PATH));
         }
-        if (cameraOutputUri == null) {
-            String kept = prefs().getString(PREF_CAPTURE_URI, null);
-            if (kept != null && !kept.isEmpty()) {
-                try {
-                    cameraOutputUri = Uri.parse(kept);
-                } catch (Exception ignored) {
-                }
-            }
+        if (cameraOutputPath == null && cameraOutputUri == null) {
+            restoreCapture(prefs().getString(PREF_CAPTURE_URI, null),
+                    prefs().getString(PREF_CAPTURE_PATH, null));
         }
+        pruneCaptures();
 
         web = new WebView(this);
         web.setBackgroundColor(0xFFEFEBD8);
@@ -266,110 +274,196 @@ public class MainActivity extends Activity {
         if (cameraOutputUri != null) {
             outState.putString(STATE_CAPTURE_URI, cameraOutputUri.toString());
         }
+        if (cameraOutputPath != null) {
+            outState.putString(STATE_CAPTURE_PATH, cameraOutputPath);
+        }
     }
 
-    /** 카메라를 연다. 사진이 저장될 빈 자리를 먼저 만들어 두고 그 주소를 카메라에 넘긴다. */
-    private boolean launchCamera() {
-        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        /* 안드로이드 9 이하에서는 사진 자리를 만들려면 저장 권한이 필요하다 */
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
-                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED) {
-            captureWanted = true;
-            requestPermissions(
-                    new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    REQ_CAPTURE_PERM);
-            return true;
+    /** 다시 만들어진 화면에서 「찍던 자리」를 되살린다. */
+    private void restoreCapture(String uriText, String path) {
+        if (path != null && !path.isEmpty()) {
+            File f = new File(path);
+            if (f.isAbsolute() && f.getParentFile() != null) {
+                cameraOutputPath = path;
+            }
+        }
+        if (uriText != null && !uriText.isEmpty()) {
+            try {
+                cameraOutputUri = Uri.parse(uriText);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** 찍기 자리를 잊는다(결과를 받았거나 카메라를 열지 못했을 때). */
+    private void forgetCapture() {
+        cameraOutputUri = null;
+        cameraOutputPath = null;
+        try {
+            prefs().edit().remove(PREF_CAPTURE_URI).remove(PREF_CAPTURE_PATH).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 하루 넘게 남은 찍기 임시 파일을 정리한다(디스크를 잡아먹지 않게). */
+    private void pruneCaptures() {
+        try {
+            File dir = new File(getCacheDir(), CaptureProvider.DIR);
+            File[] files = dir.listFiles();
+            if (files == null) {
+                return;
+            }
+            long now = System.currentTimeMillis();
+            for (File f : files) {
+                if (cameraOutputPath != null && cameraOutputPath.equals(f.getAbsolutePath())) {
+                    continue;
+                }
+                if (now - f.lastModified() > CAPTURE_KEEP_MS) {
+                    deleteQuietly(f);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void deleteQuietly(File f) {
+        if (f == null) {
+            return;
         }
         try {
-            cameraOutputUri = createImageUri();
-            if (cameraOutputUri == null) {
-                return false;
+            if (f.exists()) {
+                f.delete();
             }
-            /* 화면이 다시 만들어져도 카메라가 채울 자리를 잃지 않게 저장해 둔다 */
-            prefs().edit().putString(PREF_CAPTURE_URI, cameraOutputUri.toString()).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * 카메라를 연다. 앱 캐시에 빈 사진 파일을 만들고 CaptureProvider 의 content:// 주소를
+     * 카메라에 넘긴다 — MediaStore 잠금도, 저장 권한도 필요 없어 어느 기기에서나 기록된다.
+     */
+    private boolean launchCamera() {
+        Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        File target;
+        try {
+            target = newCaptureFile();
+        } catch (Exception e) {
+            return false;
+        }
+        try {
+            cameraOutputUri = CaptureProvider.uriFor(target);
+            cameraOutputPath = target.getAbsolutePath();
+            /* 화면이 다시 만들어져도 카메라가 채울 자리를 잊지 않게 저장해 둔다 */
+            prefs().edit()
+                    .putString(PREF_CAPTURE_URI, cameraOutputUri.toString())
+                    .putString(PREF_CAPTURE_PATH, cameraOutputPath)
+                    .apply();
             intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraOutputUri);
             intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                     | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            grantCaptureUri(cameraOutputUri);
             startActivityForResult(intent, REQ_CAPTURE);
             return true;
-        } catch (android.content.ActivityNotFoundException e) {
-            /* 카메라 앱이 없는 폰 — 파일 선택으로 물러난다 */
-            cameraOutputUri = null;
-            prefs().edit().remove(PREF_CAPTURE_URI).apply();
-            return false;
         } catch (Exception e) {
-            cameraOutputUri = null;
-            prefs().edit().remove(PREF_CAPTURE_URI).apply();
+            /* 카메라 앱이 없는 폰 — 파일 선택으로 물러난다 */
+            forgetCapture();
+            deleteQuietly(target);
             return false;
         }
     }
 
-    /** 카메라가 채워 넣을 빈 사진 자리 — 갤러리(Pictures/파크야디지북)에 남는다. */
-    private Uri createImageUri() {
-        String name = "yardage_" + System.currentTimeMillis() + ".jpg";
-        ContentValues values = new ContentValues();
-        values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
-        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.put(MediaStore.Images.Media.RELATIVE_PATH,
-                    Environment.DIRECTORY_PICTURES + "/파크야디지북");
-            values.put(MediaStore.Images.Media.IS_PENDING, 1);
+    /** 앱 캐시에 카메라가 채울 빈 사진 파일을 만든다. */
+    private File newCaptureFile() throws IOException {
+        File dir = new File(getCacheDir(), CaptureProvider.DIR);
+        if (!dir.exists() && !dir.mkdirs() && !dir.exists()) {
+            throw new IOException("no capture dir");
         }
-        return getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+        File f = new File(dir, "cap_" + System.currentTimeMillis() + ".jpg");
+        if (!f.exists() && !f.createNewFile() && !f.exists()) {
+            throw new IOException("no capture file");
+        }
+        return f;
+    }
+
+    /** 카메라 앱(과 그 패키지)에 이 주소를 읽고 쓸 수 있는 임시 허가를 준다. */
+    private void grantCaptureUri(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+        try {
+            List<ResolveInfo> list = getPackageManager().queryIntentActivities(
+                    new Intent(MediaStore.ACTION_IMAGE_CAPTURE), PackageManager.MATCH_DEFAULT_ONLY);
+            for (ResolveInfo info : list) {
+                if (info != null && info.activityInfo != null && info.activityInfo.packageName != null) {
+                    try {
+                        grantUriPermission(info.activityInfo.packageName, uri, flags);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_CAPTURE) {
-            Uri shot = cameraOutputUri;
-            cameraOutputUri = null;
-            prefs().edit().remove(PREF_CAPTURE_URI).apply();
-            if (resultCode == Activity.RESULT_OK && shot != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    try {
-                        ContentValues done = new ContentValues();
-                        done.put(MediaStore.Images.Media.IS_PENDING, 0);
-                        getContentResolver().update(shot, done, null, null);
-                    } catch (Exception ignored) {
-                    }
-                }
-                /* 파일 콜백에 기대지 않고, 찍은 사진을 Java 가 직접 읽어 페이지에 넣는다 */
-                String dataUrl = null;
+            Uri shotUri = cameraOutputUri;
+            String shotPath = cameraOutputPath;
+            forgetCapture();
+            File shotFile = null;
+            if (shotPath != null) {
+                shotFile = new File(shotPath);
+            }
+            if (shotFile == null && shotUri != null) {
+                shotFile = CaptureProvider.fileFor(this, shotUri);
+            }
+            if (resultCode == Activity.RESULT_OK) {
+                /* 캐시 파일에서 직접 읽는다 — 파일 선택 콜백(카메라 앱에 따라 사진을 싣지 못함)에 기대지 않는다 */
+                byte[] raw = null;
                 try {
-                    dataUrl = shotDataUrl(shot);
+                    raw = readFile(shotFile);
                 } catch (Exception e) {
-                    dataUrl = null;
+                    raw = null;
+                }
+                String dataUrl = null;
+                if (raw != null && raw.length > 0) {
+                    try {
+                        dataUrl = shotDataUrl(raw);
+                    } catch (Exception e) {
+                        dataUrl = null;
+                    }
+                    /* 갤러리(Pictures/파크야디지북)에도 사본을 남긴다 — 실패해도 앱 저장은 계속 */
+                    copyToGallery(raw);
                 }
                 if (dataUrl != null) {
                     if (fileCallback != null) {
                         fileCallback.onReceiveValue(null);
                         fileCallback = null;
                     }
-                    writePendingPhoto(dataUrl);
+                    setPendingPhoto(dataUrl);
                     deliverTries = 0;
                     deliverPendingPhoto();
+                    deleteQuietly(shotFile);
                     return;
                 }
                 /* Java 가 사진을 읽지 못하면 예전처럼 주소를 그대로 넘긴다 */
-                if (fileCallback != null) {
-                    fileCallback.onReceiveValue(new Uri[]{shot});
+                if (fileCallback != null && shotUri != null) {
+                    fileCallback.onReceiveValue(new Uri[]{shotUri});
                     fileCallback = null;
                     return;
                 }
                 showToast("사진을 받지 못했어요 · 앨범에서 골라 주세요");
+                deleteQuietly(shotFile);
                 return;
             }
-            if (shot != null) {
-                try {
-                    getContentResolver().delete(shot, null, null);
-                } catch (Exception ignored) {
-                }
-            }
+            /* 찍지 않고 돌아옴 */
             if (fileCallback != null) {
                 fileCallback.onReceiveValue(null);
                 fileCallback = null;
             }
+            deleteQuietly(shotFile);
             return;
         }
         if (requestCode == REQ_FILE) {
@@ -398,20 +492,6 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == REQ_CAPTURE_PERM) {
-            boolean granted = captureWanted && results.length > 0
-                    && results[0] == PackageManager.PERMISSION_GRANTED;
-            captureWanted = false;
-            if (granted && launchCamera()) {
-                return;
-            }
-            if (fileCallback != null) {
-                fileCallback.onReceiveValue(null);
-                fileCallback = null;
-            }
-            showToast("카메라를 열지 못했어요 · 앨범에서 골라 주세요");
-            return;
-        }
         if (requestCode == REQ_LEGACY_WRITE) {
             String name = pendingName;
             String mime = pendingMime;
@@ -448,11 +528,10 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * 찍은 사진을 읽어 EXIF 회전을 바로잡고 긴 변을 줄인 JPEG data URL 로 만든다.
+     * 찍은 사진(바이트)을 읽어 EXIF 회전을 바로잡고 긴 변을 줄인 JPEG data URL 로 만든다.
      * 페이지는 이 값을 받아 지금 보고 있는 사진 칸에 넣는다(압축·저장은 페이지가 그대로 한다).
      */
-    private String shotDataUrl(Uri uri) throws IOException {
-        byte[] raw = readAll(uri);
+    private String shotDataUrl(byte[] raw) throws IOException {
         if (raw == null || raw.length == 0) {
             throw new IOException("empty image");
         }
@@ -486,13 +565,14 @@ public class MainActivity extends Activity {
         }
     }
 
-    private byte[] readAll(Uri uri) throws IOException {
-        InputStream in = getContentResolver().openInputStream(uri);
-        if (in == null) {
-            throw new IOException("no stream");
+    /** 카메라가 채운 캐시 파일을 통째로 읽는다. */
+    private static byte[] readFile(File file) throws IOException {
+        if (file == null || !file.exists() || file.length() <= 0) {
+            throw new IOException("no capture file");
         }
+        FileInputStream in = new FileInputStream(file);
         try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream((int) Math.min(file.length(), 4L * 1024 * 1024));
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0) {
@@ -504,6 +584,82 @@ public class MainActivity extends Activity {
                 in.close();
             } catch (IOException ignored) {
             }
+        }
+    }
+
+    /**
+     * 찍은 사진을 갤러리(Pictures/파크야디지북)에도 사본으로 남긴다.
+     * 실패해도 앱 쪽 저장은 그대로 진행한다(사진은 이미 페이지로 건네진다).
+     * 안드로이드 9 이하는 저장 권한이 있어야 공개 폴더에 쓸 수 있다 — 없으면 조용히 건너뛴다.
+     */
+    private void copyToGallery(byte[] raw) {
+        if (raw == null || raw.length == 0) {
+            return;
+        }
+        String name = "파크야디지북_"
+                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.KOREA).format(new Date())
+                + ".jpg";
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                        Environment.DIRECTORY_PICTURES + "/파크야디지북");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri item = getContentResolver().insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (item == null) {
+                    return;
+                }
+                OutputStream out = null;
+                try {
+                    out = getContentResolver().openOutputStream(item);
+                    if (out == null) {
+                        throw new IOException("no stream");
+                    }
+                    out.write(raw);
+                    out.flush();
+                } catch (Exception e) {
+                    try {
+                        getContentResolver().delete(item, null, null);
+                    } catch (Exception ignored) {
+                    }
+                    return;
+                } finally {
+                    if (out != null) {
+                        try {
+                            out.close();
+                        } catch (IOException ignored) {
+                        }
+                    }
+                }
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.Images.Media.IS_PENDING, 0);
+                getContentResolver().update(item, done, null, null);
+                return;
+            }
+            if (checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            File dir = new File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
+                    "파크야디지북");
+            if (!dir.exists() && !dir.mkdirs() && !dir.exists()) {
+                return;
+            }
+            FileOutputStream out = new FileOutputStream(uniqueFile(dir, name));
+            try {
+                out.write(raw);
+                out.flush();
+            } finally {
+                try {
+                    out.close();
+                } catch (IOException ignored) {
+                }
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -577,29 +733,72 @@ public class MainActivity extends Activity {
     }
 
     /** 다음에 열 페이지에도 건네도록 사진을 캐시 파일에 남긴다(화면이 다시 열려도 잃지 않게) */
-    private void writePendingPhoto(String dataUrl) {
-        pendingPhotoDataUrl = dataUrl;
-        File f = pendingPhotoFile();
-        if (dataUrl == null) {
-            try {
-                f.delete();
-            } catch (Exception ignored) {
-            }
-            return;
-        }
-        FileOutputStream out = null;
-        try {
-            out = new FileOutputStream(f);
-            out.write(dataUrl.getBytes("UTF-8"));
-            out.flush();
-        } catch (Exception ignored) {
-        } finally {
-            if (out != null) {
+    private void setPendingPhoto(String dataUrl) {
+        synchronized (photoLock) {
+            pendingPhotoDataUrl = dataUrl;
+            File f = pendingPhotoFile();
+            if (dataUrl == null) {
                 try {
-                    out.close();
-                } catch (IOException ignored) {
+                    if (f.exists()) {
+                        f.delete();
+                    }
+                } catch (Exception ignored) {
+                }
+                return;
+            }
+            FileOutputStream out = null;
+            try {
+                out = new FileOutputStream(f);
+                out.write(dataUrl.getBytes("UTF-8"));
+                out.flush();
+            } catch (Exception ignored) {
+            } finally {
+                if (out != null) {
+                    try {
+                        out.close();
+                    } catch (IOException ignored) {
+                    }
                 }
             }
+        }
+    }
+
+    /** 보류 사진을 비운다(페이지가 가져갔거나 넘겼을 때). */
+    private void clearPendingPhoto() {
+        synchronized (photoLock) {
+            pendingPhotoDataUrl = null;
+            try {
+                File f = pendingPhotoFile();
+                if (f.exists()) {
+                    f.delete();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /**
+     * 페이지가 사진을 가져간다(AndroidBridge.consumePendingPhoto).
+     * 값은 한 번만 나간다 — 신호와 폴링이 겹쳐도 같은 사진이 두 칸에 들어가지 않는다.
+     */
+    private String consumePendingPhoto() {
+        synchronized (photoLock) {
+            String url = pendingPhotoDataUrl;
+            if (url == null) {
+                url = readPendingPhotoFile();
+            }
+            pendingPhotoDataUrl = null;
+            try {
+                File f = pendingPhotoFile();
+                if (f.exists()) {
+                    f.delete();
+                }
+            } catch (Exception ignored) {
+            }
+            if (url != null && !url.startsWith("data:image/")) {
+                return null;
+            }
+            return url;
         }
     }
 
@@ -638,19 +837,51 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** 페이지의 window.__apkReceivePhoto(dataUrl) 로 사진을 넣는다. 페이지가 늦으면 조금 있다 다시. */
+    /**
+     * 찍은 사진을 페이지에 건넨다. 먼저 「준비됐다」는 짧은 신호만 보내고
+     * (페이지가 AndroidBridge.consumePendingPhoto 로 직접 가져간다 — 큰 data URL 을
+     * evaluateJavascript 로 밀어 넣지 않아도 된다), 신호를 받을 페이지가 아니면
+     * 예전처럼 __apkReceivePhoto(dataUrl) 로 직접 넣는다. 페이지가 늦으면 조금 있다 다시.
+     */
     private void deliverPendingPhoto() {
         final WebView view = web;
         if (view == null || !pageReady) {
             return;
         }
-        if (pendingPhotoDataUrl == null) {
-            pendingPhotoDataUrl = readPendingPhotoFile();
+        final String dataUrl;
+        synchronized (photoLock) {
+            if (pendingPhotoDataUrl == null) {
+                pendingPhotoDataUrl = readPendingPhotoFile();
+            }
+            dataUrl = pendingPhotoDataUrl;
         }
-        if (pendingPhotoDataUrl == null) {
+        if (dataUrl == null) {
             return;
         }
-        final String dataUrl = pendingPhotoDataUrl;
+        view.evaluateJavascript(NOTIFY_JS, new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                if ("2".equals(value)) {
+                    /* 페이지가 직접 가져갔다 */
+                    synchronized (photoLock) {
+                        if (dataUrl.equals(pendingPhotoDataUrl)) {
+                            clearPendingPhoto();
+                        }
+                    }
+                    deliverTries = 0;
+                    return;
+                }
+                pushPendingPhoto(dataUrl);
+            }
+        });
+    }
+
+    /** 신호를 이해하는 페이지가 아닐 때 — data URL 을 직접 넣는 예전 길. */
+    private void pushPendingPhoto(final String dataUrl) {
+        final WebView view = web;
+        if (view == null || !pageReady || dataUrl == null) {
+            return;
+        }
         String js;
         try {
             js = "(window.__apkReceivePhoto&&window.__apkReceivePhoto("
@@ -663,23 +894,30 @@ public class MainActivity extends Activity {
             public void onReceiveValue(String value) {
                 if ("1".equals(value)) {
                     /* 페이지가 받았다 — 보류분과 캐시 파일을 비운다 */
-                    if (dataUrl.equals(pendingPhotoDataUrl)) {
-                        writePendingPhoto(null);
+                    synchronized (photoLock) {
+                        if (dataUrl.equals(pendingPhotoDataUrl)) {
+                            clearPendingPhoto();
+                        }
                     }
+                    deliverTries = 0;
                     return;
                 }
-                /* 페이지가 아직 준비되지 않았거나 받지 못했다 — 잠시 뒤 다시 */
-                if (deliverTries < 12) {
-                    deliverTries++;
-                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            deliverPendingPhoto();
-                        }
-                    }, 400);
-                }
+                retryDeliverLater();
             }
         });
+    }
+
+    /** 페이지가 아직 준비되지 않았거나 받지 못했다 — 잠시 뒤 다시. */
+    private void retryDeliverLater() {
+        if (deliverTries < 12) {
+            deliverTries++;
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    deliverPendingPhoto();
+                }
+            }, 400);
+        }
     }
 
     /* ---------------- 앱 번들 자산 → https 응답 ---------------- */
@@ -730,6 +968,66 @@ public class MainActivity extends Activity {
     /* ---------------- 페이지 ↔ 안드로이드 ---------------- */
 
     public class Bridge {
+        /**
+         * 「사진 찍기」 — 페이지가 곤바로 카메라를 열게 한다.
+         * input(capture) 만으로는 기기·WebView 에 따라 capture 가 무시되어 앨범이 열리거나,
+         * 카메라가 사진을 돌려주지 못하는 경우가 있어 페이지가 이 길을 먼저 부른다.
+         * 열지 못하면 false — 페이지는 예전처럼 input 을 누른다.
+         */
+        @JavascriptInterface
+        public boolean openCamera() {
+            final boolean[] result = new boolean[]{false};
+            Runnable job = new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        /* 이 길로 들어왔으면 파일 선택 콜백은 더 쓰지 않는다 */
+                        if (fileCallback != null) {
+                            fileCallback.onReceiveValue(null);
+                            fileCallback = null;
+                        }
+                        result[0] = launchCamera();
+                    } catch (Exception e) {
+                        result[0] = false;
+                    }
+                }
+            };
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                job.run();
+                return result[0];
+            }
+            /* JS 스레드에서 불렸다 — 화면 스레드에서 열고 답이 올 때까지 잠깐 기다린다 */
+            final CountDownLatch latch = new CountDownLatch(1);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        job.run();
+                    } finally {
+                        latch.countDown();
+                    }
+                }
+            });
+            try {
+                latch.await(8, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+            return result[0];
+        }
+
+        /**
+         * 찍은 사진을 가져간다(pull). Java 가 만들어 둔 JPEG data URL 을 돌려주고
+         * 준비된 값을 비운다 — 같은 사진이 두 번 들어가지 않는다. 없으면 null.
+         */
+        @JavascriptInterface
+        public String consumePendingPhoto() {
+            try {
+                return MainActivity.this.consumePendingPhoto();
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
         /**
          * 스코어표 키패드를 누를 때의 짧은 진동.
          * 페이지의 navigator.vibrate 는 VIBRATE 권한이 있어야 하므로, 둘을 함께 두어

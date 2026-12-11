@@ -4,10 +4,35 @@
 플레이스토어를 거치지 않고 APK 파일을 폰에 직접 설치해 씁니다.
 
 - 앱 이름: **파크 야디지북**
-- 버전: 1.15 (versionCode 16) — 1.0~1.14 으로 설치한 앱 위에 그대로 덮어 설치됩니다
+- 버전: 1.16 (versionCode 17) — 1.0~1.15 으로 설치한 앱 위에 그대로 덮어 설치됩니다
   (1.11 부터는 「파크 야디지북」 하나만 담습니다 — 스코어표는 별도 앱)
 - 패키지: `com.near4050.parkyardage`
 - 최소 안드로이드: 7.0(API 24) / 대상: 14(API 34)
+
+## 카메라 사진 저장을 근본부터 고침 (1.16)
+
+「사진 찍기」 후 사진이 앱에 들어가지 않던 문제를 **카메라가 쓰는 자리부터** 바꿔 고쳤습니다.
+1.13 은 MediaStore 에 빈 사진 자리(`IS_PENDING=1`)를 만들어 그 `content://` 주소를 카메라에
+넘겼는데, 삼성 등 일부 기기·카메라 앱이 그 자리에 쓰기를 거부하거나 빈 파일로 돌아왔습니다.
+
+- **앱 전용 `CaptureProvider` 추가** — 앱 캐시(`captures/cap_<시각>.jpg`)의 빈 파일을
+  `content://com.near4050.parkyardage.capture/...` 로 내줍니다(외부 라이브러리 없이 순수 SDK).
+  `exported="false"` + `grantUriPermissions="true"` 이고, 카메라 앱에는 Intent 의
+  `FLAG_GRANT_WRITE_URI_PERMISSION | FLAG_GRANT_READ_URI_PERMISSION` 과 패키지별
+  `grantUriPermission` 으로만 열립니다. MediaStore 잠금도 `WRITE_EXTERNAL_STORAGE` 도 필요 없어
+  안드로이드 9~15 어느 기기·카메라 앱에서나 사진이 그대로 기록됩니다.
+- **사진은 갤러리에도 사본** — 찍힌 캐시 파일에서 읽어 EXIF 회전 보정 + 긴 변 960px JPEG 로
+  만든 뒤, 갤러리 `Pictures/파크야디지북/파크야디지북_<날짜>_<시각>.jpg` 로도 남깁니다(실패해도 앱 저장은 계속).
+  하루가 지난 캐시 임시 파일은 앱을 열 때 정리합니다.
+- **페이지가 직접 가져가는 길(pull)** — `MainActivity` 는 `onActivityResult`·`onPageFinished` 에서
+  `window.__apkNotifyPendingPhoto()` 라는 짧은 신호만 보내고, 페이지가
+  `AndroidBridge.consumePendingPhoto()` 로 값을 가져갑니다. 수십만 자짜리 data URL 을
+  `evaluateJavascript` 로 밀어 넣지 않아도 되고, 값은 한 번만 나가 같은 사진이 두 칸에 들어가지 않습니다.
+  신호를 놓쳐도 `DOMContentLoaded`·`visibilitychange`·`focus` 때 한 번 더 확인합니다.
+  신호를 이해하지 못하는 페이지면 예전처럼 `__apkReceivePhoto(dataUrl)` 직접 전달로 물러납니다.
+- **`AndroidBridge.openCamera()` 직접 호출** — 「사진 찍기」는 `isCaptureEnabled()` 에 기대지 않고
+  카메라를 바로 엽니다(카메라가 없거나 열지 못할 때만 `<input capture>` 파일 선택으로 물러남).
+- 사진을 읽지 못하면 토스트로 알립니다(「사진을 받지 못했어요 · 앨범에서 골라 주세요」).
 
 ## 공략법 5줄 · 화면 맨 아래 홀 이동 · 표 PAR·거리 토글 · 공략거리 ±5m (1.15)
 
@@ -76,13 +101,16 @@
 찾도록 매니페스트에 `<queries><intent><action android:name="android.media.action.IMAGE_CAPTURE"/>`
 를 두었습니다(카메라 권한은 선언하지 않습니다 — 카메라 앱이 자기 권한으로 찍습니다).
 1.13 부터는 그 주소를 거치지 않고 Java 가 사진을 직접 읽어 페이지에 넣습니다.
+1.16 부터는 그 자리도 MediaStore 가 아니라 **CaptureProvider(앱 캐시 파일)** 이고, 찍은 사진을
+페이지가 `AndroidBridge.consumePendingPhoto()` 로 직접 가져갑니다(위 1.16 설명).
 
 ## 구조
 
 ```
 android/
-  AndroidManifest.xml                    앱 이름·아이콘·권한·MainActivity
+  AndroidManifest.xml                    앱 이름·아이콘·권한·MainActivity·CaptureProvider
   src/com/near4050/parkyardage/MainActivity.java
+  src/com/near4050/parkyardage/CaptureProvider.java   카메라가 채울 앱 캐시 사진 자리(content://)
   res/                                   아이콘(mipmap), 색·테마
   tools/make_icons.py                    루트 icon-512.png → 런처 아이콘 생성
   build.sh                               APK 빌드 (aapt2 → javac → d8 → zipalign → apksigner)

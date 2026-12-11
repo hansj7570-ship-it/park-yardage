@@ -3411,7 +3411,21 @@ function openPhotoPicker(slot){
   if(els.photoChooser) els.photoChooser.hidden=false;
 }
 function closePhotoChooser(){ if(els.photoChooser) els.photoChooser.hidden=true; }
-function pickPhotoFromCamera(){ pendingPhotoSlot=photoPickSlot; closePhotoChooser(); try{els.photoCamInput.click();}catch(e){} }
+/* 「사진 찍기」 — APK(안드로이드 껍데기)에서는 카메라 앱을 곧바로 연다.
+   input(capture) 만 믿으면 기기·WebView 에 따라 capture 가 무시되거나 카메라 앱이
+   사진을 돌려주지 못하는 경우가 있어, AndroidBridge.openCamera() 를 먼저 부르고
+   그것이 없거나 카메라를 열지 못할 때만 예전처럼 input 을 누른다. */
+function pickPhotoFromCamera(){
+  pendingPhotoSlot=photoPickSlot;
+  rememberPendingPhoto((curHole()||{}).n,pendingPhotoSlot);
+  closePhotoChooser();
+  try{
+    if(window.AndroidBridge&&typeof window.AndroidBridge.openCamera==='function'){
+      if(window.AndroidBridge.openCamera()) return;
+    }
+  }catch(e){}
+  try{els.photoCamInput.click();}catch(e){}
+}
 function pickPhotoFromAlbum(){ pendingPhotoSlot=photoPickSlot; closePhotoChooser(); try{els.photoInput.click();}catch(e){} }
 function compressImage(img,maxSide,quality){
   var W=img.naturalWidth||img.width||0,H=img.naturalHeight||img.height||0;
@@ -3538,6 +3552,26 @@ window.__apkReceivePhoto=function(dataUrl){
   handlePhotoDataUrl(dataUrl);
   return true;
 };
+/* APK 는 찍은 사진을 Java 쪽에 두고 「준비됐다」는 짧은 신호만 보낸다.
+   페이지가 직접 가져가면(consumePendingPhoto) 수십만 자짜리 data URL 을
+   evaluateJavascript 로 밀어 넣지 않아도 되어 큰 사진도 안전하다.
+   신호를 놓친 경우를 위해 화면이 다시 보일 때·포커스를 받을 때도 확인한다. */
+function apkPullPhoto(){
+  try{
+    if(!window.AndroidBridge||typeof window.AndroidBridge.consumePendingPhoto!=='function') return false;
+    if(!document||document.readyState==='loading') return false;
+    var h=null;
+    try{h=curHole();}catch(e){h=null;}
+    /* 아직 구장을 읽기 전이면 건드리지 않는다 — 받을 자리가 없어 사진을 잃는다 */
+    if(!h) return false;
+    var url=window.AndroidBridge.consumePendingPhoto();
+    if(!url||typeof url!=='string'||url.indexOf('data:image/')!==0) return false;
+    return !!window.__apkReceivePhoto(url);
+  }catch(e){ return false; }
+}
+window.__apkNotifyPendingPhoto=function(){ return apkPullPhoto(); };
+/* 신호를 놓쳤을 때 화면이 다시 보일 때 부르는 것과 같은 함수 (검사·진단용으로도 쓴다) */
+window.__apkPullPhoto=apkPullPhoto;
 
 /* ================= save sheet as image ================= */
 var XC={paper:'#EFEBD8',sheet:'#F8F5E7',sheet2:'#FFFDF4',line:'#DCD5BE',ink:'#16221C',muted:'#6A7A6E',
@@ -5413,9 +5447,15 @@ function init(){
     loadPhoto(h.n);
     if((bgMode+'|'+photoSlot)!==layerBefore){ loadTexts(h.n); loadDraw(h.n); }
   });
+  /* APK 가 카메라로 찍어 두고 간 사진이 있으면 여기서 가져온다 */
+  apkPullPhoto();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else init();
+/* APK 사진 — 신호를 놓쳐도 화면이 다시 보이거나 포커스를 받을 때 한 번 더 확인한다 */
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) apkPullPhoto(); });
+if(window.addEventListener) window.addEventListener('focus',function(){ apkPullPhoto(); });
+setTimeout(apkPullPhoto,300);
 /* 검사·진단용 — 지금 사진을 어디에 담고 있는지 (화면에는 쓰지 않는다) */
 if(typeof window!=='undefined') window.__ydMedia={
   backend:function(){return mediaBackend;},
