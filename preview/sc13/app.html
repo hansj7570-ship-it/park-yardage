@@ -430,11 +430,17 @@ table.vt tbody td{border-top:1px solid var(--line)}
   background:var(--paper);border:1px solid var(--line);font-size:12px
 }
 .teamrow .x:active{background:var(--gold-soft)}
-.ranktable{width:100%;border-collapse:collapse;margin-top:4px;font-size:12px}
-.ranktable th,.ranktable td{padding:4px 3px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.ranktable{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:4px;font-size:12px}
+.ranktable th,.ranktable td{padding:4px 2px;border-bottom:1px solid var(--line);text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ranktable th{font-size:10.5px;font-weight:700;color:var(--muted)}
-.ranktable td.nm{text-align:left;max-width:78px;overflow:hidden;text-overflow:ellipsis}
-.ranktable td.tm{font-size:10.5px;color:var(--muted);max-width:64px;overflow:hidden;text-overflow:ellipsis}
+.ranktable th:nth-child(1){width:24px}
+.ranktable th:nth-child(2){width:25%}
+.ranktable th:nth-child(3){width:15%}
+.ranktable th:nth-last-child(2){width:11%}
+.ranktable th:last-child{width:12%}
+.ranktable td.nm{text-align:left}
+.ranktable td.tm{font-size:10.5px;color:var(--muted)}
 .ranktable td.rk{font-family:var(--f-num);font-weight:700;color:var(--gold)}
 .ranktable td.tt{font-family:var(--f-num);font-weight:700}
 .ranktable td.df{font-family:var(--f-num);color:var(--green)}
