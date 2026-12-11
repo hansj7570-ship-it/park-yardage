@@ -180,8 +180,8 @@ body{
 #ydRoot .segpar button.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
 #ydRoot .clubval{padding:0 2px;width:100%;position:relative}
 #ydRoot .clubval textarea{
-  display:block;width:100%;height:42px;min-height:42px;border:0;background:transparent;resize:none;overflow-y:auto;
-  font-family:var(--f-body);font-size:13.5px;line-height:1.35;color:var(--ink);text-align:left;padding:1px 2px 2px;
+  display:block;width:100%;height:42px;min-height:42px;max-height:96px;border:0;background:transparent;resize:none;overflow-y:auto;
+  font-family:var(--f-body);font-size:13.5px;line-height:1.35;color:var(--ink);text-align:left;padding:1px 2px 2px;white-space:pre-wrap;
 }
 #ydRoot .clubval textarea::placeholder{color:var(--muted);opacity:.7}
 /* 공략법 색색별 보임 — 칸 위에 같은 글자를 구간 색으로 얹고, 칸의 글자는 투명하게 둔다 */
@@ -198,6 +198,17 @@ body{
 #ydRoot .cc-blue{color:#1F5FCC}
 #ydRoot .ig.r2 .tdval input{font-size:27px;width:46px;font-weight:700}
 #ydRoot .ig.r2 .tdval .u{font-size:12.5px;padding-right:2px}
+/* 공략거리 − + — 한 번에 5m씩. 손가락으로 누르는 자리는 24×34, 보이는 알약은 22×30 */
+#ydRoot .tdstep{
+  flex:0 0 auto;width:24px;height:34px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;border:1px solid var(--gold-line);background:var(--sheet-2);
+  color:var(--green-text);font-size:17px;font-weight:700;line-height:1;padding:0;
+}
+#ydRoot .tdstep span{display:flex;width:22px;height:30px;align-items:center;justify-content:center}
+#ydRoot .tdstep:active{background:var(--sheet)}
+#ydRoot .tdstep:disabled{opacity:.3}
+#ydRoot .ig.r2 .tdval{gap:2px}
+#ydRoot .ig.r2 .tdval input{font-size:22px;width:42px}
 
 /* ---------- diagram ---------- */
 #ydRoot .diagram{
@@ -289,12 +300,17 @@ body{
 /* 적는 칸 위에 같은 글자를 색으로 얹는다 — 한글 조합·지우기는 원래 칸이 그대로 받고, 보이는 색만 이 층이 낸다 */
 #ydRoot .te-wrap{position:relative;display:block;width:100%}
 #ydRoot .te-wrap .te-input{line-height:18px;position:relative;z-index:2}
+/* 공략법 적는 칸은 여러 줄 textarea — 엔터로 줄을 바꾸고 최대 5줄까지 늘어난다 */
+#ydRoot textarea.te-input{resize:none;overflow-y:auto;line-height:18px;min-height:56px;max-height:118px}
+#ydRoot textarea.clubtext{padding:9px 11px}
 #ydRoot .te-paint{
   position:absolute;left:0;right:0;top:0;height:auto;z-index:3;pointer-events:none;overflow:hidden;
   padding:9px 11px;border:1px solid transparent;border-radius:9px;
   font-family:inherit;font-size:15px;line-height:18px;color:var(--ink);white-space:pre;
 }
 #ydRoot .te-wrap.runs .te-input{color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
+/* 적는 칸(공략법)의 색 충도 줄바꿈을 그대로 — 칸과 같은 자리에 겹친다 */
+#ydRoot #cePaint{white-space:pre-wrap;word-break:break-word}
 #ydRoot .te-row{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
 #ydRoot .te-lab{font-family:var(--f-num);font-size:10px;letter-spacing:.15em;color:var(--muted);margin-right:1px}
 #ydRoot .te-color{
@@ -567,6 +583,15 @@ body{
 #ydRoot .tablecard tbody td:nth-child(2){font-size:11px}
 #ydRoot .tablecard tfoot td:nth-child(2){text-align:center;padding-left:5px;padding-right:5px}
 #ydRoot .tablecard tbody td.club{padding-left:6px;padding-right:4px}
+/* 공략법은 최대 5줄 — 줄바꿈을 그대로 살려 칸 높이가 늘어난다 */
+#ydRoot .tablecard tbody td.club{white-space:pre-wrap;word-break:break-word;line-height:1.4}
+/* PAR·거리 숟기기 — 두 번째·세 번째 열(PAR·거리)을 감추고 남은 칸을 넓힌다 */
+#ydRoot .tablecard.hidepd th:nth-child(2),#ydRoot .tablecard.hidepd td:nth-child(2),
+#ydRoot .tablecard.hidepd th:nth-child(3),#ydRoot .tablecard.hidepd td:nth-child(3){display:none}
+#ydRoot .tablecard.hidepd th:nth-child(1),#ydRoot .tablecard.hidepd td:nth-child(1){width:9%}
+#ydRoot .tablecard.hidepd th:nth-child(4),#ydRoot .tablecard.hidepd td:nth-child(4){width:17%;padding-left:4px;padding-right:4px}
+#ydRoot .tablecard.hidepd th:nth-child(5),#ydRoot .tablecard.hidepd td:nth-child(5){width:auto}
+#ydRoot .tableact{gap:7px}
 #ydRoot .tablecard tbody td.tdist{padding-right:2px}
 #ydRoot .tablecard tfoot td:nth-child(3){font-size:11px;letter-spacing:-.02em}
 #ydRoot tbody td.tdist.none{font-weight:500;color:var(--muted)}
@@ -679,6 +704,29 @@ body{
   background:var(--sheet);color:var(--muted);font-size:11.5px;font-weight:800;
 }
 #ydRoot .vpseg button.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+/* 도면 높이 옆의 표 표시 토글 — 360px 폭에서도 한 줄에 들어가게 폭을 잡는다 */
+#ydRoot .vp-lab.pd-lab{width:auto;margin-left:2px}
+#ydRoot .vpseg.pdseg{flex:0 0 auto;width:auto}
+#ydRoot .vpseg.pdseg button{flex:0 0 auto;padding:0 7px;font-size:10.5px;letter-spacing:-.01em}
+
+/* ---------- 화면 맨 아래 홀 이동 ---------- */
+#ydRoot .holenav{
+  display:flex;align-items:center;gap:3px;margin:12px 0 0;padding:7px 8px 9px;
+  border:1px solid var(--gold-line);border-radius:12px;background:var(--sheet-2);box-shadow:var(--shadow);
+  padding-bottom:calc(9px + env(safe-area-inset-bottom));
+}
+#ydRoot .hnarrow{
+  flex:0 0 auto;width:30px;height:34px;display:flex;align-items:center;justify-content:center;
+  border-radius:9px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font-size:19px;line-height:1;padding:0;
+}
+#ydRoot .hnarrow:disabled{opacity:.24}
+#ydRoot .hnchips{flex:1 1 auto;display:flex;gap:2px;min-width:0}
+#ydRoot .hnchip{
+  flex:1 1 0;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);
+  font-family:var(--f-num);font-size:14px;font-weight:700;color:var(--muted);padding:0;
+}
+#ydRoot .hnchip.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .hnchip.done{color:var(--green-text);border-color:var(--gold-line)}
 
 @media (min-width:900px){
   #ydRoot .navrow,#ydRoot .stripwrap,#ydRoot main{max-width:1000px;margin-left:auto;margin-right:auto}
@@ -730,6 +778,11 @@ body{
       <button data-dh="normal" class="on">보통</button>
       <button data-dh="large">크게</button>
     </div>
+    <span class="vp-lab pd-lab">표</span>
+    <div class="vpseg pdseg" id="pdSeg" role="group" aria-label="표의 PAR·거리 보이기">
+      <button data-pd="show" class="on">PAR·거리</button>
+      <button data-pd="hide">숨김</button>
+    </div>
   </div>
 </section>
 
@@ -767,8 +820,10 @@ body{
         <div class="ig half r2">
           <span class="igl">공략거리</span>
           <div class="igv tdval">
+            <button class="tdstep" id="tdMinus" type="button" aria-label="공략거리 5m 줄이기">−</button>
             <input id="tdInput" type="text" inputmode="numeric" maxlength="3" aria-label="공략거리(미터)" placeholder="—">
             <span class="u">m</span>
+            <button class="tdstep" id="tdPlus" type="button" aria-label="공략거리 5m 늘리기">+</button>
           </div>
         </div>
         <div class="ig half wide r2" id="clubCell">
@@ -786,7 +841,7 @@ body{
           <div class="igv clubval" id="clubVal">
             <div class="clubwrap">
               <div class="clubpaint" id="clubPaint" aria-hidden="true"></div>
-              <textarea id="clubInput" rows="2" maxlength="24" aria-label="공략법" placeholder="예: 7번 아이언" enterkeyhint="done" readonly></textarea>
+              <textarea id="clubInput" rows="2" maxlength="120" aria-label="공략법" placeholder="예: 7번 아이언" readonly></textarea>
             </div>
           </div>
         </div>
@@ -797,7 +852,7 @@ body{
         <div class="te-head"><b id="ceTitle">공략법</b><span class="te-pos" id="cePos"></span></div>
         <div class="te-wrap" id="ceWrap">
           <div class="te-paint" id="cePaint" aria-hidden="true"></div>
-          <input class="te-input" id="ceInput" type="text" maxlength="24" placeholder="예: 7번 아이언 12시" aria-label="공략법 적기" autocomplete="off" enterkeyhint="done">
+          <textarea class="te-input clubtext" id="ceInput" rows="2" maxlength="120" placeholder="예: 7번 아이언 12시 (엔터로 다음 줄, 최대 5줄)" aria-label="공략법 적기" autocomplete="off"></textarea>
         </div>
         <div class="te-row" id="ceColors">
           <span class="te-lab">색</span>
@@ -956,6 +1011,12 @@ body{
         <div class="notesquick" id="noteQuick"></div>
       </section>
     </div>
+  </div>
+  <!-- 화면 맨 아래 홀 이동 — 메모·표를 보다가도 위로 올라가지 않고 바로 다른 홀로 -->
+  <div class="holenav" id="holeNav" role="group" aria-label="홀 이동">
+    <button class="hnarrow" id="hnPrev" type="button" aria-label="이전 홀">‹</button>
+    <div class="hnchips" id="hnChips"></div>
+    <button class="hnarrow" id="hnNext" type="button" aria-label="다음 홀">›</button>
   </div>
 </main>
 
@@ -1417,7 +1478,7 @@ function totals(co){
 /* ================= elements ================= */
 var els={};
 ['courseName','courseBtn','courseTabs','holeStrip','stripWrap','holeView','tableView','empty','emptyAdd',
- 'hNo','hPrev','hNext','distInput','tdInput','clubInput','parSeg','memo','notesMeta',
+ 'hNo','hPrev','hNext','distInput','tdInput','tdMinus','tdPlus','clubInput','parSeg','memo','notesMeta',
  'scoreVal','scoreDiff','scoreMinus','scorePlus','scoreClear','canvas','savedFlash',
  'dgmSvg','cupCircle','cupHit',
  'drawToggle','swatches','eraserBtn','undoBtn','clearBtn','drawHint','drawHintText','diagram','bhLogo',
@@ -1427,7 +1488,8 @@ var els={};
  'noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
  'photoLayer','photoInput','photoCamInput','photoSeg','photoPick','photoDel','photoDelBtn','photoEmpty','photoChips','saveImgBtn','zoomReset',
  'photoChooser','pcWhere','pcCamera','pcAlbum','pcCancel','hlBtn',
- 'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg',
+ 'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg','pdSeg',
+ 'holeNav','hnChips','hnPrev','hnNext',
  'panel','panelBody','panelClose','backdrop','toast'].forEach(function(id){els[id]=$(id);});
 
 /* ================= render ================= */
@@ -1456,6 +1518,23 @@ function paintStrip(){
     var target=el.offsetLeft-els.holeStrip.offsetLeft-(els.holeStrip.clientWidth-el.offsetWidth)/2;
     els.holeStrip.scrollLeft=Math.max(0,target);
   }
+  paintHoleNav();
+}
+/* 화면 맨 아래 홀 이동 줄 — 위 홀 줄과 같은 홀을 가리킨다 */
+function paintHoleNav(){
+  var co=currentCourse();
+  if(!els.hnChips) return;
+  if(!co){
+    els.hnChips.innerHTML='';
+    if(els.hnPrev) els.hnPrev.disabled=true;
+    if(els.hnNext) els.hnNext.disabled=true;
+    return;
+  }
+  els.hnChips.innerHTML=co.holes.map(function(h,i){
+    return '<button class="hnchip'+(i===S.hole?' on':(i<S.hole?' done':''))+'" type="button" data-i="'+i+'" aria-current="'+(i===S.hole?'true':'false')+'" aria-label="'+h.n+'번 홀">'+h.n+'</button>';
+  }).join('');
+  if(els.hnPrev) els.hnPrev.disabled=(S.hole===0);
+  if(els.hnNext) els.hnNext.disabled=(S.hole===co.holes.length-1);
 }
 function paintScore(h){
   els.scoreVal.textContent=(h.s===null||h.s===undefined)?'–':String(h.s);
@@ -1468,11 +1547,23 @@ function tdLabel(h){
   var v=(h&&h.td!==null&&h.td!==undefined)?h.td:null;
   return (v===null||v==='')?'':String(v);
 }
-/* keep the 공략법 box exactly two lines tall — no growing past it */
+/* keep the 공략법 box between two and five lines — it grows as lines are added */
 function fitClub(){
   var el=els.clubInput;
   if(!el) return;
-  el.style.height='42px';
+  var n=clubLineList(el.value||'').length;
+  if(n<2) n=2;
+  if(n>CLUB_LINES) n=CLUB_LINES;
+  el.style.height=(Math.ceil(n*18.2)+3)+'px';
+}
+/* 적는 칸도 같은 높이 규칙 (2~5줄) */
+function fitClubEdit(){
+  var el=els.ceInput;
+  if(!el) return;
+  var n=clubLineList(el.value||'').length;
+  if(n<2) n=2;
+  if(n>CLUB_LINES) n=CLUB_LINES;
+  el.style.height=(n*18+20)+'px';
 }
 function paintHole(force){
   var c=current();
@@ -1495,6 +1586,7 @@ function paintHole(force){
   if(force||document.activeElement!==els.memo) els.memo.value=h.memo;
   if(force||document.activeElement!==els.clubInput) els.clubInput.value=h.club;
   if(force||document.activeElement!==els.tdInput) els.tdInput.value=tdLabel(h);
+  paintTdStep();
   fitClub();
   els.notesMeta.textContent=co.name+' · '+pad2(h.n)+'번 홀';
   paintScore(h);
@@ -1517,6 +1609,7 @@ function paintAll(){
   paintTabs();
   paintStrip();
   paintHole(true);
+  paintPdState();
   if(S.mode==='table') paintTable();
 }
 function paintTable(){
@@ -1535,13 +1628,17 @@ function paintTable(){
       '<td class="club'+(h.club?'':' none')+(h.club&&clubColorKey(h.clubColor)!=='ink'?' cc-'+clubColorKey(h.clubColor):'')+'">'+clubBody+'</td></tr>';
   }).join('');
   els.tableView.innerHTML=
-    '<section class="sheetcard tablecard">'+
+    '<section class="sheetcard tablecard'+(hidePD?' hidepd':'')+'">'+
       '<div class="bar"><span>야디지표</span>'+(LOGO_SRC?'<img class="barlogo" src="'+LOGO_SRC+'" alt="니어4050">':'')+'<i class="barright">'+esc(c.name)+' · '+esc(co.name)+'</i></div>'+
       '<table><thead><tr><th>홀</th><th>PAR</th><th>거리</th><th>공략거리</th><th>공략법</th></tr></thead>'+
       '<tbody>'+rows+'</tbody>'+
       '<tfoot><tr><td>합계</td><td>'+t.p+'</td><td>'+t.d+'m</td><td></td><td></td></tr></tfoot>'+
       '</table>'+
       '<div class="tableact">'+
+        '<button class="dtoggle pd" data-act="toggle-pd" aria-pressed="'+(hidePD?'true':'false')+'">'+
+          '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M5 3l0 2M11 7l0 2M7 11l0 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'+
+          '<span>'+(hidePD?'PAR·거리 보이기':'PAR·거리 숨기기')+'</span>'+
+        '</button>'+
         '<button class="dtoggle save" data-act="save-table">'+
           '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v7m0 0l-3-3m3 3l3-3M3 11.5v1.2c0 .7.5 1.3 1.2 1.3h7.6c.7 0 1.2-.6 1.2-1.3v-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
           '<span>표 이미지 저장</span>'+
@@ -1549,6 +1646,7 @@ function paintTable(){
       '</div>'+
       '<div class="tablefoot">홀을 누르면 그 홀 야디지로 이동해요.</div>'+
     '</section>';
+  paintPdState();
 }
 
 /* ================= 화면 크기 · 도면 높이 ================= */
@@ -1575,6 +1673,37 @@ function saveViewPrefs(){
   }catch(e){}
 }
 function zoomScale(){return viewZoom/100;}
+/* ================= 표의 PAR·거리 숨기기 =================
+   코스 전체 표에서 PAR·거리 두 열을 감추면 공략법이 넓게 보인다. 값은
+   yardage_hide_pardist('1') 에 남기고, 화면과 표 PNG 가 같은 설정을 쓴다. */
+var KEY_HIDEPD='yardage_hide_pardist';
+var hidePD=false;
+function readTablePrefs(){
+  try{hidePD=(localStorage.getItem(KEY_HIDEPD)==='1');}catch(e){hidePD=false;}
+}
+function saveTablePrefs(){
+  try{
+    if(hidePD) localStorage.setItem(KEY_HIDEPD,'1');
+    else localStorage.removeItem(KEY_HIDEPD);
+  }catch(e){}
+}
+function paintPdState(){
+  if(els.pdSeg){
+    Array.prototype.forEach.call(els.pdSeg.querySelectorAll('button'),function(b){
+      var on=(b.getAttribute('data-pd')==='hide')===hidePD;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  var tb=els.tableView?els.tableView.querySelector('[data-act="toggle-pd"]'):null;
+  if(tb) tb.setAttribute('aria-pressed',hidePD?'true':'false');
+}
+function setHidePD(on){
+  hidePD=!!on;
+  saveTablePrefs();
+  paintPdState();
+  if(S.mode==='table') paintTable();
+}
 /* transform 으로 줄인 만큼 아래의 빈자리를 당긴다(키운 만큼은 더 띄운다) */
 function syncViewSpace(){
   var wrap=els.scaleWrap;
@@ -2161,7 +2290,30 @@ var clubInk='ink',clubEditText='',clubCols=[];
 /* 공략법 글자 색 — 도면 「텍스트」와 같은 세 가지(검정·빨강·파랑).
    홀마다 clubColor 에 남고, 홀 화면 칸·야디지표·표 PNG·홀 PNG 가 모두 이 색으로 그린다. */
 var CLUB_COLORS=['ink','red','blue'];
-var CLUB_MAX=24;   /* 공략법 글자 수 상한 — 예전 칸의 maxlength 와 같다 */
+/* 공략법 — 엔터로 최대 5줄까지. 한 줄 24자, 모두 해서 120자까지 적는다. */
+var CLUB_MAX=120;
+var CLUB_LINES=5;
+var CLUB_LINE_MAX=24;
+function clubLineList(v){return String(v===null||v===undefined?'':v).replace(/\r\n?/g,'\n').split('\n');}
+/* 적는 동안에는 줄 수·줄 길이·전체 길이만 넘지 않게 자른다 — 커서가 튀지 않게 앞뒤 공백은 그대로 */
+function clubLimit(v){
+  var lines=clubLineList(v),out=[],i,cut=false;
+  if(lines.length>CLUB_LINES){lines=lines.slice(0,CLUB_LINES);cut=true;}
+  for(i=0;i<lines.length;i++){
+    if(lines[i].length>CLUB_LINE_MAX){lines[i]=lines[i].slice(0,CLUB_LINE_MAX);cut=true;}
+    out.push(lines[i]);
+  }
+  var t=out.join('\n');
+  if(t.length>CLUB_MAX){t=t.slice(0,CLUB_MAX);cut=true;}
+  return cut?t:String(v===null||v===undefined?'':v).replace(/\r\n?/g,'\n');
+}
+/* 저장·표시할 때 — 줄마다 앞뒤 공백을 다듬고 끝의 빈 줄은 지우며 5줄을 넘지 않게 */
+function clubNormalize(v){
+  var lines=clubLineList(clubLimit(v)).slice(0,CLUB_LINES),out=[],i;
+  for(i=0;i<lines.length;i++) out.push(lines[i].replace(/^[ \t]+|[ \t]+$/g,'').slice(0,CLUB_LINE_MAX));
+  while(out.length>1&&!out[out.length-1]) out.pop();
+  return out.join('\n').slice(0,CLUB_MAX);
+}
 function clubColorKey(v){return (v==='red'||v==='blue')?v:'ink';}
 function clubInkColor(k){
   k=clubColorKey(k);
@@ -2289,12 +2441,13 @@ function paintClubEditPaint(){
 /* 적는 칸에 들어온 글자 — 앞뒤가 같은 부분은 그대로 두고 새 글자만 지금 색으로 */
 function clubApplyInput(){
   var el=els.ceInput;if(!el) return;
-  var raw=String(el.value||'').replace(/\s*\n\s*/g,' ');
-  var nt=raw.slice(0,CLUB_MAX);
-  if(raw!==nt) el.value=nt;
+  var raw=String(el.value||'');
+  var nt=clubLimit(raw);
+  if(raw!==nt){el.value=nt;try{el.setSelectionRange(nt.length,nt.length);}catch(e){}}
   clubCols=clubColsAfterEdit(clubEditText,clubCols,nt,clubInk);
   clubEditText=nt;
   paintClubEditPaint();
+  fitClubEdit();
   saveClubText();
 }
 
@@ -2334,7 +2487,7 @@ function paintClubChipState(){
    칸에 적는 대로 그 홀 club 에 저장되고(도중에 닫아도 남는다), 완료를 누르면 틀을 닫는다. */
 function clubText(){
   var v=(clubEditOpen&&els.ceInput)?els.ceInput.value:(els.clubInput?els.clubInput.value:'');
-  return String(v||'').replace(/\s*\n\s*/g,' ').slice(0,24);
+  return clubLimit(v);
 }
 function openClubEditor(){
   var h=curHole();if(!h) return;
@@ -2362,6 +2515,7 @@ function openClubEditor(){
     els.ceInput.classList.remove('err');
   }
   if(els.clubInput) els.clubInput.value=clubEditText;
+  fitClubEdit();
   if(els.clubChipBtn){
     els.clubChipBtn.classList.add('on');
     els.clubChipBtn.setAttribute('aria-expanded','true');
@@ -2396,13 +2550,17 @@ function paintClubEditorHead(){
 }
 function saveClubText(){
   var h=curHole();if(!h) return;
-  var v=clubEditOpen?String(clubEditText||'').slice(0,CLUB_MAX):clubText();
+  var v=clubLimit(clubEditOpen?String(clubEditText||''):clubText());
+  if(clubCols.length!==v.length){
+    var b0=clubColorKey(h.clubColor);clubCols=[];
+    for(var k=0;k<v.length;k++) clubCols.push(b0);
+  }
   h.club=v;
   /* 한 색이고 그 색이 홀 색과 같으면 구간을 두지 않는다 — 옛 홀과 똑같이 읽힌다 */
   var runs=clubRunsFromCols(v,clubCols);
   var one=(!runs.length)||(runs.length===1&&runs[0].c===clubColorKey(h.clubColor));
   h.clubRuns=one?null:runs;
-  if(els.clubInput){els.clubInput.value=v;paintClubText();}
+  if(els.clubInput){els.clubInput.value=v;fitClub();paintClubText();}
   paintClubChipState();
   schedulePersist();
 }
@@ -2410,6 +2568,14 @@ function commitClub(){
   if(!clubEditOpen) return;
   var h=curHole();
   if(!h){setClubEditorClosed();return;}
+  /* 마무리할 때는 줄마다 앞뒤 공백을 다듬고 끝의 빈 줄을 지운다 */
+  var v=clubNormalize(clubEditText);
+  if(v!==clubEditText){
+    clubCols=clubColsAfterEdit(clubEditText,clubCols,v,clubInk);
+    clubEditText=v;
+    if(els.ceInput) els.ceInput.value=v;
+    paintClubEditPaint();
+  }
   saveClubText();
   persist();
   setClubEditorClosed();
@@ -2482,8 +2648,8 @@ function insertClubText(txt){
   var before=v.slice(0,s),after=v.slice(s);
   var add=(before&&!/[\s,\/·]$/.test(before))?' ':'';
   var tail=(after&&!/^[\s,\/·]/.test(after))?' ':'';
-  if(before.length+add.length+txt.length>24){toast('공략법이 가득 찼어요 · 조금 지우고 넣어 주세요');return;}
-  var nv=(before+add+txt+tail+after).slice(0,CLUB_MAX);
+  if(before.length+add.length+txt.length>CLUB_MAX){toast('공략법이 가득 찼어요 · 조금 지우고 넣어 주세요');return;}
+  var nv=clubLimit(before+add+txt+tail+after);
   el.value=nv;
   var caret=Math.min(nv.length,before.length+add.length+txt.length);
   try{el.setSelectionRange(caret,caret);}catch(e){}
@@ -3447,10 +3613,11 @@ function drawClubRunsX(g,runs,x,y,maxW){
   }
   drawClubCharsX(g,chars,x,y);
 }
-/* 두 줄까지 접어 그릴 때 — 줄마다 같은 색 조각 배열로 돌려준다 */
+/* 여러 줄까지 접어 그릴 때 — 엔터로 나눈 줄도 그대로 지키고, 줄마다 같은 색 조각 배열로 돌려준다 */
 function wrapClubRunsX(g,runs,maxW,maxLines){
   var chars=clubCharsX(runs),lines=[],line=[],w=0,i;
   for(i=0;i<chars.length;i++){
+    if(chars[i].ch==='\n'){lines.push(line);line=[];w=0;continue;}
     var cw=g.measureText(chars[i].ch).width;
     if(line.length&&w+cw>maxW){lines.push(line);line=[];w=0;}
     line.push(chars[i]);w+=cw;
@@ -3473,6 +3640,14 @@ function wrapClubRunsX(g,runs,maxW,maxLines){
     if(cur) segs.push(cur);
     return segs;
   });
+}
+/* 한 홀의 공략법을 캔버스에 그릴 줄(색 조각) 배열로 만든다 — 도면 PNG·표 PNG 공통, 최대 5줄 */
+function clubCanvasLines(g,h,maxW,maxLines){
+  var lim=maxLines||CLUB_LINES;
+  if(!h||!h.club) return [];
+  if(clubUsesRuns(h)) return wrapClubRunsX(g,clubRunsOf(h),maxW,lim);
+  var ink=clubColorKey(h.clubColor);
+  return xwrap(g,h.club,maxW,lim).map(function(line){return line?[{t:line,c:ink}]:[];});
 }
 function drawClubSegsX(g,segs,x,y){
   g.textAlign='left';
@@ -3612,7 +3787,12 @@ function buildSheet(c,co,h){
   g.font='500 22px '+XF_BODY;
   var noteLines=note?xwrap(g,note,IW-4,8):[];
   var noteH=noteLines.length?(26+noteLines.length*32+8):0;
-  var headH=128,r1H=56,r2H=90,infoH=r1H+r2H,footH=52;
+  /* 공략법 칸은 최대 5줄 — 줄 수에 맞춰 정보 칸과 그림 높이가 늘어난다 */
+  var w2=[Math.round(IW*0.28)];w2.push(IW-w2[0]);
+  var CLUB_LH=26;
+  g.font='700 19px '+XF_BODY;
+  var clubLines=clubCanvasLines(g,h,w2[1]-34,CLUB_LINES);
+  var headH=128,r1H=56,r2H=Math.max(90,44+Math.max(1,clubLines.length)*CLUB_LH+12),infoH=r1H+r2H,footH=52;
   var H=headH+3+14+infoH+16+IH+16+noteH+footH;
   cv.width=W;cv.height=Math.round(H);
   g=cv.getContext('2d');
@@ -3659,7 +3839,6 @@ function buildSheet(c,co,h){
   });
   g.strokeStyle=XC.line;g.lineWidth=1.5;
   g.beginPath();g.moveTo(PAD+2,iy+r1H);g.lineTo(PAD+IW-2,iy+r1H);g.stroke();
-  var w2=[Math.round(IW*0.28)];w2.push(IW-w2[0]);
   g.strokeStyle=XC.line;g.lineWidth=1.5;
   g.beginPath();g.moveTo(PAD+w2[0],iy+r1H+8);g.lineTo(PAD+w2[0],iy+infoH-8);g.stroke();
   g.textAlign='center';g.fillStyle=XC.muted;g.font='700 11px '+XF_NUM;
@@ -3669,14 +3848,13 @@ function buildSheet(c,co,h){
   g.textAlign='left';g.fillStyle=XC.muted;g.font='700 11px '+XF_NUM;
   g.fillText('공략법',PAD+w2[0]+16,iy+r1H+22);
   g.fillStyle=clubInkColor(h.clubColor);g.font='700 19px '+XF_BODY;
-  if(clubUsesRuns(h)){
-    var clubSegs=wrapClubRunsX(g,clubRunsOf(h),w2[1]-34,2);
-    var cyS=iy+r1H+(clubSegs.length>1?50:60);
-    clubSegs.forEach(function(segs,i){drawClubSegsX(g,segs,PAD+w2[0]+16,cyS+i*26);});
+  if(!clubLines.length){
+    g.fillText('–',PAD+w2[0]+16,iy+r1H+60);
   }else{
-    var clubLines=xwrap(g,h.club||'–',w2[1]-34,2);
-    var cy0=iy+r1H+(clubLines.length>1?50:60);
-    clubLines.forEach(function(line,i){g.fillText(line,PAD+w2[0]+16,cy0+i*26);});
+    var cyS=iy+r1H+Math.round((r2H-clubLines.length*CLUB_LH)/2)+18;
+    clubLines.forEach(function(segs,i){
+      if(segs&&segs.length) drawClubSegsX(g,segs,PAD+w2[0]+16,cyS+i*CLUB_LH);
+    });
   }
   // image area
   var ix=PAD,iy2=iy+infoH+16;
@@ -3735,19 +3913,41 @@ function buildTableImage(c,co){
   var t=totals(co);
   var W=760,PAD=28,IW=W-PAD*2;
   var titleH=100,headH=42,baseRowH=46,totalH=52,noteH=40;
-  /* columns: 홀 · PAR · 거리 · 공략거리 · 공략법 — 앞 네 칸은 세 자리까지라 좁게, 공략법이 나머지를 가진다 */
-  var cw=[Math.round(IW*0.06),Math.round(IW*0.07),Math.round(IW*0.105),Math.round(IW*0.13),0];
-  cw[4]=IW-cw[0]-cw[1]-cw[2]-cw[3];
-  var xs=[PAD];
-  for(var ci=1;ci<5;ci++) xs.push(xs[ci-1]+cw[ci-1]);
-  /* 공략법 칸에는 입력한 글자만 그린다 — 특성 칩은 표에서 빠졌으므로 행 높이가 같다 */
-  var rowsH=co.holes.length*baseRowH;
+  var CLUB_LH=21;   /* 공략법 한 줄 높이 (17px 글자) */
+  /* 열 — PAR·거리를 숨기면 그 두 열을 빼고 홀·공략거리·공략법만 남겨 공략법이 넓어진다 */
+  var cols=hidePD
+    ? [{k:'hole',w:Math.round(IW*0.09)},{k:'td',w:Math.round(IW*0.17)},{k:'club',w:0}]
+    : [{k:'hole',w:Math.round(IW*0.06)},{k:'par',w:Math.round(IW*0.07)},{k:'dist',w:Math.round(IW*0.105)},{k:'td',w:Math.round(IW*0.13)},{k:'club',w:0}];
+  var usedW=0;
+  cols.forEach(function(o){usedW+=o.w;});
+  cols[cols.length-1].w=IW-usedW;
+  var xs=[],acc=PAD;
+  cols.forEach(function(o){xs.push(acc);acc+=o.w;});
+  function colOf(k){
+    for(var i=0;i<cols.length;i++) if(cols[i].k===k) return {i:i,x:xs[i],w:cols[i].w};
+    return null;
+  }
+  var cv=document.createElement('canvas');
+  var g=cv.getContext('2d');
+  if(!g) return;
+  /* 공략법 칸의 줄 수를 먼저 재서 홀마다 행 높이를 정한다 — 최대 5줄, 잘리지 않는다 */
+  var clubCol=colOf('club');
+  var clubW=clubCol.w-24;
+  var clubCells=co.holes.map(function(h){
+    g.font=(h.club?'600 17px ':'500 17px ')+XF_BODY;
+    if(!h.club) return {lines:[],empty:true};
+    return {lines:clubCanvasLines(g,h,clubW,CLUB_LINES)};
+  });
+  var rowHs=clubCells.map(function(cc){
+    var L=Math.max(1,cc.lines.length);
+    return Math.max(baseRowH,12+L*CLUB_LH+10);
+  });
+  var rowsH=rowHs.reduce(function(a,b){return a+b;},0);
   var tableTop=titleH+3+18;
   var tableH=headH+rowsH+totalH;
   var H=tableTop+tableH+noteH;
-  var cv=document.createElement('canvas');
   cv.width=W;cv.height=Math.round(H);
-  var g=cv.getContext('2d');
+  g=cv.getContext('2d');
   if(!g) return;
   g.fillStyle=XC.sheet;g.fillRect(0,0,W,H);
   /* title band */
@@ -3773,54 +3973,68 @@ function buildTableImage(c,co){
   g.fillText(t.d+'m',tR,72);
   g.fillStyle='rgba(255,253,243,.76)';g.font='600 15px '+XF_NUM;
   g.fillText('PAR '+t.p,tR,96);
-  var n=co.holes.length;
-  /* rows — 모든 홀의 높이가 같다 */
+  /* rows — 홀마다 공략법 줄 수에 맞춰 높이가 다르다 */
   var ry=tableTop+headH;
-  for(var i=0;i<n;i++){
-    if(i%2===1){g.fillStyle='rgba(21,92,54,.05)';g.fillRect(PAD,ry,IW,baseRowH);}
-    ry+=baseRowH;
-  }
+  co.holes.forEach(function(h,i){
+    if(i%2===1){g.fillStyle='rgba(21,92,54,.05)';g.fillRect(PAD,ry,IW,rowHs[i]);}
+    ry+=rowHs[i];
+  });
   g.fillStyle=XC.sheet2;g.fillRect(PAD,tableTop,IW,headH);
   /* header text */
+  var HEAD_LABEL={hole:'홀',par:'PAR',dist:'거리',td:'공략거리',club:'공략법'};
   g.fillStyle=XC.muted;g.font='600 14px '+XF_NUM;g.textBaseline='middle';
-  ['홀','PAR','거리','공략거리','공략법'].forEach(function(h,i){
-    if(i===0){g.textAlign='right';g.fillText(h,xs[0]+cw[0]-8,tableTop+headH/2);}
-    else if(i===1){g.textAlign='center';g.fillText(h,xs[1]+cw[1]/2,tableTop+headH/2);}
-    else if(i===2){g.textAlign='right';g.fillText(h,xs[2]+cw[2]-16,tableTop+headH/2);}
-    else if(i===3){g.textAlign='right';g.fillText(h,xs[3]+cw[3]-16,tableTop+headH/2);}
-    else {g.textAlign='left';g.fillText(h,xs[4]+14,tableTop+headH/2);}
+  cols.forEach(function(o,i){
+    var x=xs[i],w=o.w,hy=tableTop+headH/2,lab=HEAD_LABEL[o.k];
+    if(o.k==='hole'){g.textAlign='right';g.fillText(lab,x+w-8,hy);}
+    else if(o.k==='par'){g.textAlign='center';g.fillText(lab,x+w/2,hy);}
+    else if(o.k==='dist'||o.k==='td'){g.textAlign='right';g.fillText(lab,x+w-16,hy);}
+    else {g.textAlign='left';g.fillText(lab,x+14,hy);}
   });
   g.fillStyle=XC.gold;g.fillRect(PAD,tableTop+headH-2,IW,2);
   /* row text */
   ry=tableTop+headH;
   co.holes.forEach(function(h,i){
-    var rowH=baseRowH,cy=ry+rowH/2;
+    var rowH=rowHs[i],cy=ry+rowH/2;
     var td=tdLabel(h);
+    var cHole=colOf('hole'),cPar=colOf('par'),cDist=colOf('dist'),cTd=colOf('td'),cClub=colOf('club');
     g.textBaseline='middle';
     g.fillStyle=XC.ink;g.font='600 26px '+XF_NUM;g.textAlign='right';
-    g.fillText(pad2(h.n),xs[0]+cw[0]-8,cy);
-    g.fillStyle=XC.ink;g.font='600 18px '+XF_NUM;g.textAlign='center';
-    g.fillText(String(h.par),xs[1]+cw[1]/2,cy);
-    g.fillStyle=XC.ink;g.font='600 24px '+XF_NUM;g.textAlign='right';
-    g.fillText(String(h.d),xs[2]+cw[2]-28,cy);
-    g.fillStyle=XC.muted;g.font='600 13px '+XF_NUM;g.textAlign='left';
-    g.fillText('m',xs[2]+cw[2]-24,cy+1);
+    g.fillText(pad2(h.n),cHole.x+cHole.w-8,cy);
+    if(cPar){
+      g.fillStyle=XC.ink;g.font='600 18px '+XF_NUM;g.textAlign='center';
+      g.fillText(String(h.par),cPar.x+cPar.w/2,cy);
+    }
+    if(cDist){
+      g.fillStyle=XC.ink;g.font='600 24px '+XF_NUM;g.textAlign='right';
+      g.fillText(String(h.d),cDist.x+cDist.w-28,cy);
+      g.fillStyle=XC.muted;g.font='600 13px '+XF_NUM;g.textAlign='left';
+      g.fillText('m',cDist.x+cDist.w-24,cy+1);
+    }
     g.fillStyle=td?XC.ink:XC.muted;g.font='600 21px '+XF_NUM;g.textAlign='right';
-    g.fillText(td?String(td):'–',xs[3]+cw[3]-(td?28:16),cy);
+    g.fillText(td?String(td):'–',cTd.x+cTd.w-(td?28:16),cy);
     if(td){
       g.fillStyle=XC.muted;g.font='600 13px '+XF_NUM;g.textAlign='left';
-      g.fillText('m',xs[3]+cw[3]-24,cy+1);
+      g.fillText('m',cTd.x+cTd.w-24,cy+1);
     }
-    g.font=(h.club?'600 17px ':'500 17px ')+XF_BODY;g.textAlign='left';
-    if(!h.club){g.fillStyle=XC.muted;g.fillText('–',xs[4]+12,cy);}
-    else if(clubUsesRuns(h)){drawClubRunsX(g,clubRunsOf(h),xs[4]+12,cy,cw[4]-22);}
-    else {g.fillStyle=clubInkColor(h.clubColor);g.fillText(xfit(g,h.club,cw[4]-22),xs[4]+12,cy);}
+    var cc=clubCells[i];
+    if(!cc||!cc.lines.length){
+      g.fillStyle=XC.muted;g.font='500 17px '+XF_BODY;g.textAlign='left';g.textBaseline='middle';
+      g.fillText('–',cClub.x+12,cy);
+    }else{
+      var blockH=cc.lines.length*CLUB_LH;
+      var y0=ry+(rowH-blockH)/2+16;
+      g.textBaseline='alphabetic';
+      cc.lines.forEach(function(segs,k){
+        if(segs&&segs.length) drawClubSegsX(g,segs,cClub.x+12,y0+k*CLUB_LH);
+      });
+      g.textBaseline='middle';
+    }
     g.fillStyle=XC.line;g.fillRect(PAD,ry+rowH-1,IW,1);
     ry+=rowH;
   });
   /* column lines */
   g.fillStyle='rgba(220,213,190,.75)';
-  [1,2,3,4].forEach(function(k){g.fillRect(xs[k],tableTop,1,tableH);});
+  for(var ci=1;ci<cols.length;ci++) g.fillRect(xs[ci],tableTop,1,tableH);
   /* totals row */
   var ty=tableTop+headH+rowsH;
   g.fillStyle='rgba(21,92,54,.10)';g.fillRect(PAD,ty,IW,totalH);
@@ -3828,9 +4042,19 @@ function buildTableImage(c,co){
   g.textBaseline='middle';
   g.fillStyle=XC.green;g.font='400 23px '+XF_HEAD;g.textAlign='left';
   g.fillText('합계',PAD+16,ty+totalH/2);
-  g.fillStyle=XC.ink;g.font='600 22px '+XF_NUM;g.textAlign='center';
-  g.fillText(String(t.p),xs[1]+cw[1]/2,ty+totalH/2);
-  g.textAlign='right';g.fillText(t.d+'m',xs[2]+cw[2]-8,ty+totalH/2);
+  var tp=colOf('par'),tdc=colOf('dist');
+  if(tp){
+    g.fillStyle=XC.ink;g.font='600 22px '+XF_NUM;g.textAlign='center';
+    g.fillText(String(t.p),tp.x+tp.w/2,ty+totalH/2);
+  }
+  if(tdc){
+    g.fillStyle=XC.ink;g.font='600 22px '+XF_NUM;g.textAlign='right';
+    g.fillText(t.d+'m',tdc.x+tdc.w-8,ty+totalH/2);
+  }
+  if(!tp&&!tdc){
+    g.fillStyle=XC.muted;g.font='600 14px '+XF_NUM;g.textAlign='left';
+    g.fillText('PAR '+t.p+' · '+t.d+'m',PAD+90,ty+totalH/2);
+  }
   /* frame */
   g.strokeStyle=XC.gold;g.lineWidth=3;
   g.strokeRect(PAD,tableTop,IW,tableH);
@@ -3843,7 +4067,6 @@ function buildTableImage(c,co){
   var fname=xfile(c.name)+'_'+xcourse(co.name)+'_야디지표.png';
   pngDownload(cv,fname,'표 저장했어요');
 }
-
 /* ================= text labels ================= */
 var textMode=false,texts=[],te=null,tDrag=null,delArm=false,delTimer=null;
 
@@ -4452,6 +4675,13 @@ function bind(){
     if(!b) return;
     setViewDH(b.getAttribute('data-dh'));
   });
+  /* 표의 PAR·거리 보이기/숨기기 — 도면 높이 옆 토글과 표 아래 단추가 같은 값을 쓴다 */
+  if(els.pdSeg) els.pdSeg.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button[data-pd]'):null;
+    if(!b) return;
+    setHidePD(b.getAttribute('data-pd')==='hide');
+    toast(hidePD?'표에서 PAR·거리를 숨겼어요':'표에 PAR·거리를 다시 보여요');
+  });
 
   els.courseTabs.addEventListener('click',function(e){
     var b=e.target.closest('.ctab');
@@ -4484,6 +4714,14 @@ function bind(){
   });
   els.hPrev.addEventListener('click',function(){setHole(S.hole-1);});
   els.hNext.addEventListener('click',function(){setHole(S.hole+1);});
+  /* 화면 맨 아래 홀 이동 — 위 홀 줄·이전/다음과 같은 자리로 간다 */
+  if(els.hnPrev) els.hnPrev.addEventListener('click',function(){setHole(S.hole-1);});
+  if(els.hnNext) els.hnNext.addEventListener('click',function(){setHole(S.hole+1);});
+  if(els.hnChips) els.hnChips.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.hnchip'):null;
+    if(!b) return;
+    setHole(Number(b.getAttribute('data-i')));
+  });
 
   /* info grid */
   els.parSeg.addEventListener('click',function(e){
@@ -4520,16 +4758,19 @@ function bind(){
   });
   els.tdInput.addEventListener('blur',function(){commitTd();});
   els.tdInput.addEventListener('keydown',function(e){if(e.key==='Enter'){els.tdInput.blur();}});
+  if(els.tdMinus) els.tdMinus.addEventListener('click',function(){stepTd(-TD_STEP);});
+  if(els.tdPlus) els.tdPlus.addEventListener('click',function(){stepTd(TD_STEP);});
 
   els.clubInput.addEventListener('input',function(){
     var h=curHole();if(!h) return;
     /* 이 칸은 보여 주기만 하지만(옛 판·시험에서 직접 적으면) 글자에 맞춰 구간 색을 다시 맞춘다 */
-    var raw=String(els.clubInput.value||'').replace(/\s*\n\s*/g,' ');
+    var raw=clubLimit(els.clubInput.value||'');
+    if(els.clubInput.value!==raw) els.clubInput.value=raw;
     var old=String(h.club||'');
     var base=clubColorKey(h.clubColor);
     var cols=clubColsOf(clubRunsOf(h));
     if(cols.length!==old.length){cols=[];for(var i=0;i<old.length;i++) cols.push(base);}
-    var nt=raw.slice(0,CLUB_MAX);
+    var nt=raw;
     cols=clubColsAfterEdit(old,cols,nt,base);
     h.club=nt;
     clubEditText=nt;clubCols=cols;
@@ -4552,7 +4793,8 @@ function bind(){
       clubApplyInput();
     });
     els.ceInput.addEventListener('keydown',function(e){
-      if(e.key==='Enter'){e.preventDefault();commitClub();}
+      /* 엔터는 줄바꿈(최대 5줄). Ctrl/⌘+엔터로 바로 저장하고 닫는다 */
+      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();commitClub();}
       else if(e.key==='Escape'){e.preventDefault();closeClubEditor();}
     });
   }
@@ -4973,6 +5215,8 @@ function bind(){
 
   /* table rows */
   els.tableView.addEventListener('click',function(e){
+    var pd=e.target.closest('[data-act="toggle-pd"]');
+    if(pd){setHidePD(!hidePD);return;}
     var save=e.target.closest('[data-act="save-table"]');
     if(save){exportTable();return;}
     var tr=e.target.closest('tr[data-i]');
@@ -5070,7 +5314,34 @@ function commitTd(){
   var n=parseInt(String(els.tdInput.value).replace(/[^0-9]/g,''),10);
   if(!isFinite(n)||n<=0){h.td=null;els.tdInput.value='';}
   else{n=Math.max(1,Math.min(250,n));h.td=n;els.tdInput.value=n;}
+  paintTdStep();
   persist();
+}
+/* 공략거리 칸 옆 − + — 한 번에 5m씩. 비어 있으면 실제 거리(d)를 기준으로 삼고
+   1m 밑으로는 내리지 않는다. 누르는 대로 저장하고 표도 다시 그린다. */
+var TD_STEP=5;
+function tdNow(h){
+  h=h||curHole();
+  if(!h) return 0;
+  if(h.td!==null&&h.td!==undefined&&isFinite(Number(h.td))&&Number(h.td)>0) return Math.round(Number(h.td));
+  var d=isFinite(Number(h.d))?Math.round(Number(h.d)):0;
+  return d>0?d:0;
+}
+function paintTdStep(){
+  var v=tdNow();
+  if(els.tdMinus) els.tdMinus.disabled=(v<=1);
+  if(els.tdPlus) els.tdPlus.disabled=(v>=250);
+}
+function stepTd(delta){
+  var h=curHole();if(!h) return;
+  var base=tdNow(h);
+  if(base<=0) base=60;
+  var n=Math.max(1,Math.min(250,base+delta));
+  h.td=n;
+  if(els.tdInput) els.tdInput.value=String(n);
+  paintTdStep();
+  if(S.mode==='table') paintTable();
+  schedulePersist();
 }
 function setHole(i){
   var co=currentCourse();
@@ -5101,6 +5372,7 @@ function init(){
   loadClubChips();
   loadQuickTexts();
   readViewPrefs();
+  readTablePrefs();
   boot();
   renderClubChips();
   renderQuickChips();
