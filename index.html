@@ -585,11 +585,11 @@ body{
   white-space:pre-wrap;word-break:break-word;color:var(--ink);
 }
 #ydRoot .notes.runs .mpaint{display:block}
-#ydRoot .notes.runs textarea{color:transparent;-webkit-text-fill-color:transparent}
+#ydRoot .notes.runs textarea{color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
 /* 누르면 그 칸에서 적는다 — 평소에는 보여 주기만 */
 #ydRoot .notes textarea[readonly]{cursor:pointer}
-#ydRoot .notes.edit textarea{min-height:126px;max-height:260px;color:var(--ink);-webkit-text-fill-color:currentColor}
-#ydRoot .notes.edit.runs textarea{color:transparent;-webkit-text-fill-color:transparent}
+#ydRoot .notes.edit textarea{min-height:126px;max-height:360px;color:var(--ink);-webkit-text-fill-color:currentColor}
+#ydRoot .notes.edit.runs textarea{color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
 #ydRoot .notes .memocolors{margin:0;padding:5px 10px 0}
 #ydRoot .notes .memoedit{margin:6px 9px 0}
 #ydRoot .notes .memobtns{padding:0 10px;margin:7px 0 9px}
@@ -2970,7 +2970,21 @@ function memoApplyInput(){
   memoCols=clubColsAfterEdit(memoEditText,memoCols,nt,memoInk);
   memoEditText=nt;
   paintMemoEditPaint();
+  fitMemoEdit();
   saveMemoText();
+}
+/* 적는 칸이 글 길이만큼 늘어난다 — 색 층(.mpaint)이 칸과 같은 높이로 겹쳐 어긌나지 않게 */
+function fitMemoEdit(){
+  var el=els.memo;if(!el) return;
+  if(!memoEditOpen){el.style.height='';return;}
+  var minH=4*23+16;
+  var vh=(typeof window!=='undefined'&&window&&window.innerHeight)?window.innerHeight:800;
+  var maxH=Math.min(360,Math.round(vh*0.5));
+  if(maxH<minH) maxH=minH;
+  var h=0;
+  try{el.style.height='auto';h=el.scrollHeight||0;}catch(e){h=0;}
+  if(!h) h=minH;
+  el.style.height=Math.max(minH,Math.min(maxH,h))+'px';
 }
 function saveMemoText(){
   var h=curHole();if(!h) return;
@@ -3001,6 +3015,7 @@ function openMemoEditor(){
   if(els.memo) els.memo.value=memoEditText;
   paintMemoColor();
   paintMemoEditPaint();
+  fitMemoEdit();
   resetMemoClArm();
   toggleMemoChipEditor(false);
   try{els.memo.focus();}catch(e){}
@@ -3014,6 +3029,7 @@ function setMemoEditorClosed(){
   if(els.noteChipEditBtn) els.noteChipEditBtn.hidden=true;
   if(els.memo){
     els.memo.setAttribute('readonly','');
+    try{els.memo.style.height='';}catch(e){}
     try{els.memo.blur();}catch(e){}
   }
   toggleMemoChipEditor(false);
@@ -3052,6 +3068,7 @@ function clearMemo(){
   h.memo='';h.memoRuns=null;
   paintMemoEditPaint();
   paintMemoText();
+  fitMemoEdit();
   persist();
   toast('기타사항을 지웠어요');
   try{if(els.memo) els.memo.focus();}catch(e){}
@@ -3090,6 +3107,7 @@ function insertMemo(txt){
   memoCols=clubColsAfterEdit(memoEditText,memoCols,nv,memoInk);
   memoEditText=nv;
   paintMemoEditPaint();
+  fitMemoEdit();
   saveMemoText();
   toast('기타사항에 넣었어요');
   try{el.focus();}catch(e){}
