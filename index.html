@@ -219,6 +219,9 @@ body{
   position:relative;width:100%;max-width:100%;margin:0 auto;aspect-ratio:300/306;
   border:2px solid var(--gold);border-radius:12px;background:var(--sheet);overflow:hidden;
   box-shadow:var(--shadow),inset 0 0 0 1px rgba(0,0,0,.05);
+  /* 세로로 밀면 화면이 그대로 스크롤되고, 가로로 밀면 브라우저가 가로채지 않고
+     앱이 받는다(가로채면 pointercancel 이 와서 좌우 넘기기가 끊긴다). */
+  touch-action:pan-y;
 }
 #ydRoot .diagram svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ydRoot #canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;touch-action:auto}
@@ -264,9 +267,11 @@ body{
 #ydRoot .zoomreset:active{background:var(--gold-soft)}
 @media (prefers-color-scheme: dark){
   #ydRoot .zoomreset{background:rgba(14,26,18,.9);color:var(--gold)}}
-/* 사진을 볼 때는 두 손가락 확대를 앱이 직접 받는다(브라우저 확대는 끈다).
+/* 사진을 볼 때도 두 손가락 확대는 앱이 직접 받는다(브라우저 확대는 끈다).
+   pan-y 라서 세로 스크롤은 되고, 가로 한 손가락 밀기는 브라우저가 가져가지 않는다
+   — 사진 칸에서도 좌우 넘기기가 pointercancel 없이 이어진다.
    확대해 둔 동안에는 한 손가락 끌기를 사진 옮기기로 써야 해서 스크롤을 잠근다. */
-#ydRoot .diagram.photomode{touch-action:pan-x pan-y}
+#ydRoot .diagram.photomode{touch-action:pan-y}
 #ydRoot .diagram.zoomed{touch-action:none}
 
 /* ---------- text labels ---------- */
@@ -326,17 +331,8 @@ body{
 #ydRoot #cePaint{white-space:pre-wrap;word-break:break-word}
 #ydRoot #tePaint{white-space:pre-wrap;word-break:break-word;text-align:left}
 #ydRoot textarea.texttext{min-height:56px;max-height:120px}
-/* 공략법 칸 안에서 열리는 입력 틀 — 따로 떨어진 창이 아니라 그 칸이 커진 것처럼 보이게 */
-#ydRoot .clubval .clubeditor{margin:3px 0 0;padding:6px 7px 7px;border-width:1.5px;border-radius:9px;box-shadow:none}
-#ydRoot .clubval .clubeditor .te-head{margin-bottom:4px}
-#ydRoot .clubval .clubeditor .te-head b{font-size:12px}
-#ydRoot .clubval .clubeditor .te-pos{font-size:9.5px}
-#ydRoot .clubval .clubeditor .te-row{margin-top:6px}
-#ydRoot .clubval .clubeditor .te-btns{margin-top:7px}
-#ydRoot .clubval .clubeditor .te-btns button{padding:7px 11px;font-size:12px}
-#ydRoot .clubval .clubeditor .te-color{width:24px;height:24px;font-size:12px}
-#ydRoot .clubval .clubeditor .te-qedit{height:24px}
-#ydRoot .clubval.editing .clubwrap{display:none}
+/* 공략법 입력 틀(#clubEditor)은 공략법 칸 아래에 따로 열리는 창이다 — 칸(#clubVal)은
+   보기 그대로 두고, 차림은 도면의 「텍스트」 틀(.texteditor)과 같다. */
 #ydRoot .te-row{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
 #ydRoot .te-lab{font-family:var(--f-num);font-size:10px;letter-spacing:.15em;color:var(--muted);margin-right:1px}
 #ydRoot .te-color{
@@ -906,42 +902,43 @@ body{
               <div class="clubpaint" id="clubPaint" aria-hidden="true"></div>
               <textarea id="clubInput" rows="2" maxlength="120" aria-label="공략법" placeholder="예: 7번 아이언" readonly></textarea>
             </div>
-            <!-- 공략법 글 입력 틀 — 따로 떨어진 창이 아니라 공략법 칸(#clubVal) 안에서 그 칸이 커지며 열린다.
-                 도면의 「텍스트」(#textEditor)와 같은 차림·같은 방식(색색별·칩·지움·완료)이다. -->
-            <div class="texteditor clubeditor" id="clubEditor" hidden>
-              <div class="te-head"><b id="ceTitle">공략법</b><span class="te-pos" id="cePos"></span></div>
-              <div class="te-wrap" id="ceWrap">
-                <div class="te-paint" id="cePaint" aria-hidden="true"></div>
-                <textarea class="te-input clubtext" id="ceInput" rows="2" maxlength="120" placeholder="예: 7번 아이언 12시 (엔터로 다음 줄, 최대 5줄)" aria-label="공략법 적기" autocomplete="off"></textarea>
-              </div>
-              <div class="te-row" id="ceColors">
-                <span class="te-lab">색</span>
-                <button class="te-color" data-c="ink" aria-label="검정">가</button>
-                <button class="te-color" data-c="red" aria-label="빨강">가</button>
-                <button class="te-color" data-c="blue" aria-label="파랑">가</button>
-              </div>
-              <div class="te-row">
-                <div class="te-chips" id="clubChipRow"></div>
-                <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
-              </div>
-              <div class="chipedit" id="clubChipEditor" hidden>
-                <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
-                <div class="ce-list" id="ccList"></div>
-                <div class="ce-add">
-                  <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
-                  <button id="ccAdd">추가</button>
-                </div>
-                <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
-              </div>
-              <div class="te-btns">
-                <button id="clubCancel">닫기</button>
-                <button id="clubClear" class="del" aria-label="공략법 지우기">지움</button>
-                <button id="clubOk" class="ok">완료</button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
+
+      <!-- 공략법 글 입력 틀 — 칸 아래에 따로 열리는 창(#clubEditor). 도면의 「텍스트」(#textEditor)와
+           같은 차림·같은 방식(색색별·칩·지움·완료)이다. 틀이 열려도 칸(#clubVal)은 보기 그대로다. -->
+      <div class="texteditor clubeditor" id="clubEditor" hidden>
+        <div class="te-head"><b id="ceTitle">공략법</b><span class="te-pos" id="cePos"></span></div>
+        <div class="te-wrap" id="ceWrap">
+          <div class="te-paint" id="cePaint" aria-hidden="true"></div>
+          <textarea class="te-input clubtext" id="ceInput" rows="2" maxlength="120" placeholder="예: 7번 아이언 12시 (엔터로 다음 줄, 최대 5줄)" aria-label="공략법 적기" autocomplete="off"></textarea>
+        </div>
+        <div class="te-row" id="ceColors">
+          <span class="te-lab">색</span>
+          <button class="te-color" data-c="ink" aria-label="검정">가</button>
+          <button class="te-color" data-c="red" aria-label="빨강">가</button>
+          <button class="te-color" data-c="blue" aria-label="파랑">가</button>
+        </div>
+        <div class="te-row">
+          <div class="te-chips" id="clubChipRow"></div>
+          <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
+        </div>
+        <div class="chipedit" id="clubChipEditor" hidden>
+          <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
+          <div class="ce-list" id="ccList"></div>
+          <div class="ce-add">
+            <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
+            <button id="ccAdd">추가</button>
+          </div>
+          <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
+        </div>
+        <div class="te-btns">
+          <button id="clubCancel">닫기</button>
+          <button id="clubClear" class="del" aria-label="공략법 지우기">지움</button>
+          <button id="clubOk" class="ok">완료</button>
+        </div>
+      </div>
 
       <div class="diagram" id="diagram">
         <svg id="dgmSvg" viewBox="0 0 300 306" preserveAspectRatio="none" aria-hidden="true">
@@ -2647,8 +2644,7 @@ function openClubEditor(){
   }
   clubEditOpen=true;
   els.clubEditor.hidden=false;
-  /* 칸 자체가 커지는 인라인 편집 — 보여 주던 층은 감춘다 */
-  if(els.clubVal) els.clubVal.classList.add('editing');
+  /* 칸(#clubVal)은 보기 그대로 두고, 그 칸 아래에 입력 틀이 따로 열린다 */
   /* 지금 보이는 글자와 그 색을 적기 상태로 옮긴다 — 옛 홀은 한 색(_clubColor_)으로 통째로 */
   var runs0=clubRunsOf(h);
   clubEditText=String(h.club||'').slice(0,CLUB_MAX);
@@ -2681,7 +2677,6 @@ function setClubEditorClosed(){
   /* 홀을 바꾸거나 화면을 옮길 때 — 적던 글자는 이미 그 홀에 저장돼 있다 */
   clubEditOpen=false;
   if(els.clubEditor) els.clubEditor.hidden=true;
-  if(els.clubVal) els.clubVal.classList.remove('editing');
   if(els.ceInput){try{els.ceInput.blur();}catch(e){}}
   if(els.clubChipBtn){
     els.clubChipBtn.classList.remove('on');
@@ -5513,7 +5508,12 @@ function bind(){
   });
   els.photoEmpty.addEventListener('click',function(){openPhotoPicker(bgMode==='photo'?photoSlot:0);});
   /* 좌우로 넘기기 — 사진이 있는 홀에서만. 그리기·글자·홀컵을 만질 때는 가만히 둔다.
-     사진을 확대해 둔 동안에는 한 손가락 끌기가 넘기기가 아니라 사진 옮기기가 된다. */
+     사진을 확대해 둔 동안에는 한 손가락 끌기가 넘기기가 아니라 사진 옮기기가 된다.
+     .diagram 은 touch-action:pan-y 라서 가로로 미는 동안 브라우저가 pointercancel 로
+     끊지 않는다. 그래도 세로로 밀다 스크롤이 시작되면 pointercancel 이 오는데, 그때도
+     마지막으로 본 자리에서 가로로 충분히 움직였으면 넘긴다(마지막 좌표가 0 으로 오는
+     브라우저가 있어 취소일 때는 움직이며 기억해 둔 자리를 쓴다). */
+  var SWIPE_MIN_X=22, SWIPE_SLOPE=1.15;   /* 가로 22px 넘고, 세로보다 1.15배 넘게 */
   sw=null;
   function zoomChipTarget(t){
     var n=t;
@@ -5531,26 +5531,31 @@ function bind(){
       if(drawMode||textMode||cupDrag) return;
       if(!photoSlotList().length) return;
       if(e.target&&e.target.closest&&e.target.closest('[data-v],.photoempty')) return;
-      sw={x:e.clientX,y:e.clientY,id:e.pointerId,swiped:false};
+      sw={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId};
     });
     els.diagram.addEventListener('pointermove',function(e){
       if(!sw) return;
       if(sw.id!==undefined&&e.pointerId!==undefined&&e.pointerId!==sw.id) return;
-      var dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-      if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)*1.4) sw.swiped=true;
+      sw.lx=e.clientX; sw.ly=e.clientY;
     });
-    var endSwipe=function(e){
+    var endSwipe=function(e,usePoint){
       if(!sw) return;
       var d=sw;sw=null;
-      if(!d.swiped){
+      var ex=d.lx, ey=d.ly;
+      if(usePoint&&e&&typeof e.clientX==='number'&&e.clientX===e.clientX&&e.clientY===e.clientY){
+        ex=e.clientX; ey=e.clientY;
+      }
+      var dx=ex-d.x, dy=ey-d.y;
+      if(!(Math.abs(dx)>SWIPE_MIN_X&&Math.abs(dx)>Math.abs(dy)*SWIPE_SLOPE)){
         /* 확대해 둔 사진을 한 손가락으로 두 번 톡 누르면 1배로 (옮기지는 않는다) */
-        if(photoZoomed()&&e&&typeof e.clientX==='number'&&tapZoomToggle(e)) return;
+        if(usePoint&&photoZoomed()&&e&&typeof e.clientX==='number'&&tapZoomToggle(e)) return;
         return;
       }
-      stepPhotoView(((e.clientX-d.x)<0)?1:-1);
+      stepPhotoView(dx<0?1:-1);
     };
-    els.diagram.addEventListener('pointerup',endSwipe);
-    els.diagram.addEventListener('pointercancel',function(){sw=null;});
+    els.diagram.addEventListener('pointerup',function(e){endSwipe(e,true);});
+    /* 가로로 밀다 끊긴 경우(pointercancel)도 이미 충분히 움직였으면 넘긴다 */
+    els.diagram.addEventListener('pointercancel',function(e){endSwipe(e,false);});
     /* 두 손가락 핀치 — 확대·축소·두 손가락 이동 */
     els.diagram.addEventListener('touchstart',function(e){
       if(photoTouchPoints(e).length>=2&&pinchBegin(e)){
