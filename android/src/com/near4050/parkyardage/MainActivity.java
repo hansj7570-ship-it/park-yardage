@@ -181,8 +181,12 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
-        s.setSupportZoom(false);
-        s.setBuiltInZoomControls(false);
+        /* 두 손가락 확대·축소 — 표든 어디든 앱 전체 화면을 손가락으로 키우고 줄일 수 있다.
+           내장 확대 단추(+/−)는 숨기고(setDisplayZoomControls(false)) 핀치만 쓴다.
+           도면·사진 칸만은 페이지가 직접 핀치(1~4배)를 받으므로 그 칸에서만 화면 확대가 멈춘다
+           (.diagram 의 touch-action:pan-y — 그 칸은 사진 확대·좌우 넘기기를 앱이 맡는다). */
+        s.setSupportZoom(true);
+        s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         /* 기기 설정의 글씨 크기(글꼴 확대)를 따라가지 않는다.
            따라가면 화면 배율과 어긋나 표·도면이 틀어지므로 100% 로 고정한다. */

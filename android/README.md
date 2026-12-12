@@ -4,10 +4,22 @@
 플레이스토어를 거치지 않고 APK 파일을 폰에 직접 설치해 씁니다.
 
 - 앱 이름: **파크 야디지북**
-- 버전: 1.19 (versionCode 20) — 1.0~1.18 로 설치한 앱 위에 그대로 덮어 설치됩니다
+- 버전: 1.20 (versionCode 21) — 1.0~1.19 로 설치한 앱 위에 그대로 덮어 설치됩니다
   (1.11 부터는 「파크 야디지북」 하나만 담습니다 — 스코어표는 별도 앱)
 - 패키지: `com.near4050.parkyardage`
 - 최소 안드로이드: 7.0(API 24) / 대상: 14(API 34)
+
+## 두 손가락으로 앱 화면 확대·축소 (1.20)
+
+- **표든 어디든 두 손가락으로 화면 전체를 키우고 줄일 수 있습니다.** 그동안 APK 안의
+  WebView 가 `setSupportZoom(false)` · `setBuiltInZoomControls(false)` 로 줌을 꺼 두어
+  **APK 로 열면 핀치가 안 먹고**(브라우저·웹앱에서는 되고) 안 되는 것이었습니다.
+  이제 `setSupportZoom(true)` · `setBuiltInZoomControls(true)` 로 켜고, `setDisplayZoomControls(false)`
+  로 화면 위의 `+`/`−` 확대 단추는 숨겨 **두 손가락 핀치만** 쓰게 했습니다.
+- 페이지(`index.html`)의 viewport 는 원래 `width=device-width, initial-scale=1, viewport-fit=cover`
+  로 확대를 막는 `maximum-scale=1`·`user-scalable=no` 가 없어 그대로 두었습니다.
+- **도면·사진 칸만은 예전처럼** 앱이 직접 핀치(1~4배)를 받습니다(`.diagram` 의 `touch-action:pan-y`).
+  그 칸에서는 사진 확대가 되고, 나머지 표·글자 화면에서는 화면 전체가 확대됩니다.
 
 ## 좌우 넘기기 수정 · 공략법 입력 창 복원 (1.19)
 
