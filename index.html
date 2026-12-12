@@ -234,10 +234,17 @@ body{
   opacity:0;transform:translateY(4px);transition:opacity .22s,transform .22s;pointer-events:none;
 }
 #ydRoot .savedflash.on{opacity:1;transform:none}
-/* 보고 있는 사진을 지우는 단추 — 사진 위에 겹쳐 띄우지 않고 그리기 도구 줄 맨 오른쪽 끝에 둔다.
-   사진이 있는 칸을 보고 있을 때만 나오고, 도면·빈 칸에서는 숨는다. */
+/* 사진 도구 두 개(잠금·지우기) — 도구 줄 맨 오른쪽에 붙여 둔다. */
+#ydRoot .dtools.drawrow .photomods{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:3px}
+#ydRoot .dtools.drawrow .photolockbtn{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:27px;height:26px;padding:0;border-radius:9px;font-size:11px;line-height:1;
+  border:1px solid var(--gold-line);background:var(--sheet-2);color:var(--green-text);
+}
+#ydRoot .dtools.drawrow .photolockbtn.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .dtools.drawrow .photolockbtn:active{background:var(--gold-soft)}
 #ydRoot .dtools.drawrow .photodelbtn{
-  flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   width:27px;height:26px;padding:0;border-radius:9px;
   border:1px solid rgba(179,52,42,.42);background:rgba(179,52,42,.10);color:var(--red);
 }
@@ -280,6 +287,8 @@ body{
 #ydRoot .textlayer.editing .tlabel{pointer-events:auto;touch-action:none;cursor:grab}
 #ydRoot .textlayer.editing .tlabel.drag{cursor:grabbing;opacity:.94;z-index:4}
 #ydRoot .tlabel.sel{outline:2px solid var(--gold);outline-offset:2px}
+/* 구간 색이 섞인 글자 — 줄바꿈을 그대로 살리고 색은 조각마다 다르게 */
+#ydRoot .tlabel[data-runs="1"]{white-space:pre-line;overflow:visible;text-overflow:clip;text-align:center}
 #ydRoot .tpin{
   position:absolute;z-index:3;width:15px;height:15px;transform:translate(-50%,-50%);
   border:2px dashed var(--red);border-radius:50%;pointer-events:none;animation:pulse 1.3s infinite;
@@ -315,6 +324,19 @@ body{
 #ydRoot .te-wrap.runs .te-input{color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
 /* 적는 칸(공략법)의 색 충도 줄바꿈을 그대로 — 칸과 같은 자리에 겹친다 */
 #ydRoot #cePaint{white-space:pre-wrap;word-break:break-word}
+#ydRoot #tePaint{white-space:pre-wrap;word-break:break-word;text-align:left}
+#ydRoot textarea.texttext{min-height:56px;max-height:120px}
+/* 공략법 칸 안에서 열리는 입력 틀 — 따로 떨어진 창이 아니라 그 칸이 커진 것처럼 보이게 */
+#ydRoot .clubval .clubeditor{margin:3px 0 0;padding:6px 7px 7px;border-width:1.5px;border-radius:9px;box-shadow:none}
+#ydRoot .clubval .clubeditor .te-head{margin-bottom:4px}
+#ydRoot .clubval .clubeditor .te-head b{font-size:12px}
+#ydRoot .clubval .clubeditor .te-pos{font-size:9.5px}
+#ydRoot .clubval .clubeditor .te-row{margin-top:6px}
+#ydRoot .clubval .clubeditor .te-btns{margin-top:7px}
+#ydRoot .clubval .clubeditor .te-btns button{padding:7px 11px;font-size:12px}
+#ydRoot .clubval .clubeditor .te-color{width:24px;height:24px;font-size:12px}
+#ydRoot .clubval .clubeditor .te-qedit{height:24px}
+#ydRoot .clubval.editing .clubwrap{display:none}
 #ydRoot .te-row{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
 #ydRoot .te-lab{font-family:var(--f-num);font-size:10px;letter-spacing:.15em;color:var(--muted);margin-right:1px}
 #ydRoot .te-color{
@@ -386,7 +408,8 @@ body{
   #ydRoot .dtools.drawrow .dtoggle svg{display:none}
   #ydRoot .dtools.drawrow .swatches{gap:2px}
   #ydRoot .dtools.drawrow .sw{width:20px;height:20px}
-  #ydRoot .dtools.drawrow .photodelbtn{width:25px;height:25px}}
+  #ydRoot .dtools.drawrow .photodelbtn{width:25px;height:25px}
+  #ydRoot .dtools.drawrow .photolockbtn{width:25px;height:25px;font-size:10.5px}}
 @media (min-width:400px){
   #ydRoot .dtools.drawrow{gap:5px}
   #ydRoot .dtools.drawrow .dtoggle{padding:0 7px;font-size:11px}
@@ -546,7 +569,7 @@ body{
 #ydRoot .barright{margin-left:auto;font-family:var(--f-body);font-size:11px;font-weight:600;letter-spacing:0;opacity:.8;text-shadow:none;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}
 #ydRoot .barlogo{flex:0 0 auto;display:block;height:20px;width:auto;background:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.38))}
-#ydRoot .notes{background:var(--sheet)}
+#ydRoot .notes{background:var(--sheet);position:relative}
 #ydRoot .notes textarea{
   display:block;width:100%;min-height:72px;border:0;resize:none;padding:8px 11px;background:transparent;
   font-size:14px;line-height:23px;color:var(--ink);
@@ -554,6 +577,25 @@ body{
   background-attachment:local;
 }
 #ydRoot .notes textarea::placeholder{color:var(--muted);opacity:.7}
+/* 기타사항 색색별 — 공략법 칸과 같은 방식(칸 위에 같은 글자를 색으로 얹고, 칸의 글자는 투명) */
+#ydRoot .mwrap{position:relative;display:block;width:100%}
+#ydRoot .mpaint{
+  display:none;position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;pointer-events:none;overflow:hidden;
+  font-family:var(--f-body);font-size:14px;line-height:23px;text-align:left;padding:8px 11px;
+  white-space:pre-wrap;word-break:break-word;color:var(--ink);
+}
+#ydRoot .notes.runs .mpaint{display:block}
+#ydRoot .notes.runs textarea{color:transparent;-webkit-text-fill-color:transparent}
+/* 누르면 그 칸에서 적는다 — 평소에는 보여 주기만 */
+#ydRoot .notes textarea[readonly]{cursor:pointer}
+#ydRoot .notes.edit textarea{min-height:126px;max-height:260px;color:var(--ink);-webkit-text-fill-color:currentColor}
+#ydRoot .notes.edit.runs textarea{color:transparent;-webkit-text-fill-color:transparent}
+#ydRoot .notes .memocolors{margin:0;padding:5px 10px 0}
+#ydRoot .notes .memoedit{margin:6px 9px 0}
+#ydRoot .notes .memobtns{padding:0 10px;margin:7px 0 9px}
+#ydRoot .nqrow{display:flex;align-items:center;gap:5px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+#ydRoot .nqrow::-webkit-scrollbar{display:none}
+#ydRoot .notesquick .te-qedit{flex:0 0 auto;height:23px;padding:0 7px;font-size:10.5px}
 
 /* ---------- score ---------- */
 #ydRoot .scorecard{display:flex;align-items:center;gap:8px;padding:6px 9px;border:2px solid var(--gold);border-radius:12px;background:var(--sheet-2);box-shadow:var(--shadow)}
@@ -860,46 +902,46 @@ body{
             </button>
           </div>
           <div class="igv clubval" id="clubVal">
-            <div class="clubwrap">
+            <div class="clubwrap" id="clubWrap">
               <div class="clubpaint" id="clubPaint" aria-hidden="true"></div>
               <textarea id="clubInput" rows="2" maxlength="120" aria-label="공략법" placeholder="예: 7번 아이언" readonly></textarea>
+            </div>
+            <!-- 공략법 글 입력 틀 — 따로 떨어진 창이 아니라 공략법 칸(#clubVal) 안에서 그 칸이 커지며 열린다.
+                 도면의 「텍스트」(#textEditor)와 같은 차림·같은 방식(색색별·칩·지움·완료)이다. -->
+            <div class="texteditor clubeditor" id="clubEditor" hidden>
+              <div class="te-head"><b id="ceTitle">공략법</b><span class="te-pos" id="cePos"></span></div>
+              <div class="te-wrap" id="ceWrap">
+                <div class="te-paint" id="cePaint" aria-hidden="true"></div>
+                <textarea class="te-input clubtext" id="ceInput" rows="2" maxlength="120" placeholder="예: 7번 아이언 12시 (엔터로 다음 줄, 최대 5줄)" aria-label="공략법 적기" autocomplete="off"></textarea>
+              </div>
+              <div class="te-row" id="ceColors">
+                <span class="te-lab">색</span>
+                <button class="te-color" data-c="ink" aria-label="검정">가</button>
+                <button class="te-color" data-c="red" aria-label="빨강">가</button>
+                <button class="te-color" data-c="blue" aria-label="파랑">가</button>
+              </div>
+              <div class="te-row">
+                <div class="te-chips" id="clubChipRow"></div>
+                <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
+              </div>
+              <div class="chipedit" id="clubChipEditor" hidden>
+                <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
+                <div class="ce-list" id="ccList"></div>
+                <div class="ce-add">
+                  <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
+                  <button id="ccAdd">추가</button>
+                </div>
+                <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
+              </div>
+              <div class="te-btns">
+                <button id="clubCancel">닫기</button>
+                <button id="clubClear" class="del" aria-label="공략법 지우기">지움</button>
+                <button id="clubOk" class="ok">완료</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
-
-      <!-- 공략법 글 입력 틀 — 도면의 「텍스트」와 같은 차림(#textEditor). 색 고르기만 없앴다. -->
-      <div class="texteditor clubeditor" id="clubEditor" hidden>
-        <div class="te-head"><b id="ceTitle">공략법</b><span class="te-pos" id="cePos"></span></div>
-        <div class="te-wrap" id="ceWrap">
-          <div class="te-paint" id="cePaint" aria-hidden="true"></div>
-          <textarea class="te-input clubtext" id="ceInput" rows="2" maxlength="120" placeholder="예: 7번 아이언 12시 (엔터로 다음 줄, 최대 5줄)" aria-label="공략법 적기" autocomplete="off"></textarea>
-        </div>
-        <div class="te-row" id="ceColors">
-          <span class="te-lab">색</span>
-          <button class="te-color" data-c="ink" aria-label="검정">가</button>
-          <button class="te-color" data-c="red" aria-label="빨강">가</button>
-          <button class="te-color" data-c="blue" aria-label="파랑">가</button>
-        </div>
-        <div class="te-row">
-          <div class="te-chips" id="clubChipRow"></div>
-          <button class="te-qedit" id="clubChipEditBtn" aria-expanded="false" aria-label="공략 칩 편집">＋</button>
-        </div>
-        <div class="chipedit" id="clubChipEditor" hidden>
-          <div class="ce-head"><b>공략 칩</b><span>CLUB</span><button class="ce-done" data-cc="done">완료</button></div>
-          <div class="ce-list" id="ccList"></div>
-          <div class="ce-add">
-            <input id="ccNew" type="text" maxlength="12" placeholder="새 칩 (예: 12시)" autocomplete="off">
-            <button id="ccAdd">추가</button>
-          </div>
-          <p class="ce-hint">칩을 누르면 공략법에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
-        </div>
-        <div class="te-btns">
-          <button id="clubCancel">닫기</button>
-          <button id="clubClear" class="del" aria-label="공략법 지우기">지움</button>
-          <button id="clubOk" class="ok">완료</button>
-        </div>
-      </div>
 
       <div class="diagram" id="diagram">
         <svg id="dgmSvg" viewBox="0 0 300 306" preserveAspectRatio="none" aria-hidden="true">
@@ -965,10 +1007,15 @@ body{
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.6l1.1-3.2 6.2-6.2 2.1 2.1-6.2 6.2-3.2 1.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.4 14.3h11.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span>형광</span>
         </button>
-        <!-- 지금 보는 사진 지우기 — 사진 위를 가리지 않도록 도구 줄 맨 오른쪽 끝에 둔다 -->
-        <button class="photodelbtn" id="photoDelBtn" hidden disabled aria-label="사진 삭제" title="보고 있는 사진 지우기">
-          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 4.6h9.6M6.4 4.6V3.3h3.2v1.3M4.4 4.6l.6 8.1h6l.6-8.1M6.6 6.9v3.7M9.4 6.9v3.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <!-- 도구 줄 맨 오른쪽 끝 — 사진 잠금과 지우기가 나란히 선다.
+             잠그면 그 사진은 지워지지도, 바뀌지도, 크기·위치가 변하지도 않는다
+             (그리기·글자·좌우 넘김은 그대로 된다). -->
+        <div class="photomods">
+          <button class="photolockbtn" id="photoLockBtn" type="button" hidden disabled aria-label="사진 잠금" title="사진 잠금 — 잠그면 지우기·바꾸기·확대가 안 됩니다" aria-pressed="false">🔒</button>
+          <button class="photodelbtn" id="photoDelBtn" type="button" hidden disabled aria-label="사진 삭제" title="보고 있는 사진 지우기">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 4.6h9.6M6.4 4.6V3.3h3.2v1.3M4.4 4.6l.6 8.1h6l.6-8.1M6.6 6.9v3.7M9.4 6.9v3.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
       <div class="dtools">
         <div class="toolgroup">
@@ -986,7 +1033,11 @@ body{
 
       <div class="texteditor" id="textEditor" hidden>
         <div class="te-head"><b id="teTitle">텍스트</b><span class="te-pos" id="tePos"></span></div>
-        <input class="te-input" id="teInput" type="text" maxlength="20" placeholder="예: 50m, OB, 나무, 우측경사" aria-label="도면에 적을 글자" autocomplete="off" enterkeyhint="done">
+        <!-- 공략법과 같은 방식으로 적는다 — 적는 칸 안에서 글자마다 색이 보이고, 엔터로 줄을 바꾼다 -->
+        <div class="te-wrap" id="teWrap">
+          <div class="te-paint" id="tePaint" aria-hidden="true"></div>
+          <textarea class="te-input texttext" id="teInput" rows="2" maxlength="60" placeholder="예: 50m, OB, 나무, 우측경사 (엔터로 다음 줄)" aria-label="도면에 적을 글자" autocomplete="off"></textarea>
+        </div>
         <div class="te-row" id="teColors">
           <span class="te-lab">색</span>
           <button class="te-color" data-c="ink" aria-label="검정">가</button>
@@ -1024,12 +1075,40 @@ body{
         <button class="clearbtn" id="scoreClear" hidden>지움</button>
       </div>
 
-      <section class="sheetcard">
+      <section class="sheetcard" id="notesCard">
         <div class="bar"><span>기타사항</span><i class="barright" id="notesMeta"></i></div>
-        <div class="notes">
-          <textarea id="memo" rows="3" placeholder="티샷 지점, 그린 경사, 바람, 주의할 곳…"></textarea>
+        <!-- 기타사항도 공략법과 같은 방식 — 칸을 누르면 이 칸이 그 자리에서 커지며
+             색색별로 적고, 빠른 문구 칩·지움·완료를 그 안에서 쓴다. -->
+        <div class="notes" id="notesBox">
+          <div class="mwrap" id="memoWrap">
+            <div class="mpaint" id="memoPaint" aria-hidden="true"></div>
+            <textarea id="memo" rows="3" readonly aria-label="기타사항" placeholder="티샷 지점, 그린 경사, 바람, 주의할 곳…"></textarea>
+          </div>
+          <div class="te-row memocolors" id="memoColors" hidden>
+            <span class="te-lab">색</span>
+            <button class="te-color" data-c="ink" aria-label="검정">가</button>
+            <button class="te-color" data-c="red" aria-label="빨강">가</button>
+            <button class="te-color" data-c="blue" aria-label="파랑">가</button>
+          </div>
+          <div class="chipedit memoedit" id="memoChipEditor" hidden>
+            <div class="ce-head"><b>빠른 문구</b><span>QUICK</span><button class="ce-done" data-mc="done">완료</button></div>
+            <div class="ce-list" id="mcList"></div>
+            <div class="ce-add">
+              <input id="mcNew" type="text" maxlength="20" placeholder="새 문구 (예: 그린 앞 20m)" autocomplete="off">
+              <button id="mcAdd">추가</button>
+            </div>
+            <p class="ce-hint">문구를 누르면 기타사항에 바로 들어가요. ✕는 한 번 더 누르면 지워져요.</p>
+          </div>
+          <div class="te-btns memobtns" id="memoBtns" hidden>
+            <button id="memoCancel">닫기</button>
+            <button id="memoClear" class="del" aria-label="기타사항 지우기">지움</button>
+            <button id="memoOk" class="ok">완료</button>
+          </div>
         </div>
-        <div class="notesquick" id="noteQuick"></div>
+        <div class="notesquick" id="noteQuickRow">
+          <div class="nqrow" id="noteQuick"></div>
+          <button class="te-qedit" id="noteChipEditBtn" hidden aria-expanded="false" aria-label="빠른 문구 편집">＋</button>
+        </div>
       </section>
     </div>
   </div>
@@ -1407,7 +1486,13 @@ function normalizeCourse(co,i){
     var rawRuns=clubRunsNorm(h.clubRuns);
     if(!club&&rawRuns&&rawRuns.length) club=clubPlainOf(rawRuns);
     var runs=clubRunsFit(club,rawRuns);
-    holes.push({n:j+1,par:par,d:d,td:td,club:club,clubColor:clubColor,clubRuns:(runs&&runs.length?runs:null),tags:tags,memo:(typeof h.memo==='string'?h.memo:''),s:s});
+    /* 기타사항 — memo(평문)는 그대로 두고, 구간 색(memoRuns)이 있으면 함께 지닌다.
+       옛 홀은 memo 만 있고, 새 홀은 memo + memoRuns(공략법 clubRuns 와 같은 모양)다. */
+    var memo=(typeof h.memo==='string')?h.memo:'';
+    var rawMemo=clubRunsNorm(h.memoRuns);
+    if(!memo&&rawMemo&&rawMemo.length) memo=clubPlainOf(rawMemo);
+    var memoRuns=clubRunsFit(memo,rawMemo);
+    holes.push({n:j+1,par:par,d:d,td:td,club:club,clubColor:clubColor,clubRuns:(runs&&runs.length?runs:null),tags:tags,memo:memo,memoRuns:(memoRuns&&memoRuns.length?memoRuns:null),s:s});
   }
   var key=(co&&co.key)?co.key:letter(i);
   return {key:key,name:(co&&co.name)?co.name:(key+'코스'),holes:holes};
@@ -1517,7 +1602,10 @@ var els={};
  'drawToggle','swatches','eraserBtn','undoBtn','clearBtn','drawHint','drawHintText','diagram','bhLogo',
  'textToggle','textLayer','tpin','textEditor','teTitle','tePos','teInput','teColors','teChips','teCancel','teDel','teOk','textHint','textHintText',
  'clubCell','clubEditor','ceInput','cePos','ceColors','clubChipRow','clubChipBtn','clubChipEditBtn','clubClear','clubOk','clubCancel','clubChipEditor','ccList','ccNew','ccAdd',
- 'clubVal','clubPaint','ceWrap','cePaint',
+ 'clubVal','clubWrap','clubPaint','ceWrap','cePaint',
+ 'notesCard','notesBox','memoWrap','memoPaint','memoColors','memoChipEditor','mcList','mcNew','mcAdd','memoBtns','memoCancel','memoClear','memoOk','noteChipEditBtn',
+ 'teWrap','tePaint',
+ 'photoLockBtn',
  'noteQuick','qeEditBtn','quickEditor','qeList','qeNew','qeAdd',
  'photoLayer','photoInput','photoCamInput','photoSeg','photoPick','photoDel','photoDelBtn','photoEmpty','photoChips','saveImgBtn','zoomReset',
  'photoChooser','pcWhere','pcCamera','pcAlbum','pcCancel','hlBtn',
@@ -1629,7 +1717,9 @@ function paintHole(force){
   setClubEditorClosed();
   paintClubColor();
   paintClubText();
+  setMemoEditorClosed();
   if(force||document.activeElement!==els.memo) els.memo.value=h.memo;
+  paintMemoText();
   if(force||document.activeElement!==els.clubInput) els.clubInput.value=h.club;
   if(force||document.activeElement!==els.tdInput) els.tdInput.value=tdLabel(h);
   paintTdStep();
@@ -2462,6 +2552,9 @@ function setClubColor(c){
   var h=curHole();if(!h) return;
   var k=clubColorKey(c);
   clubInk=k;
+  /* 골라 둔 글자가 있으면 그 글자도 바로 칠한다 — 단어마다 색을 섞을 때 */
+  var painted=(clubEditOpen&&recolSel(els.ceInput,clubCols,k));
+  if(painted){paintClubEditPaint();saveClubText();}
   var changed=clubColorKey(h.clubColor)!==k;
   h.clubColor=k;
   paintClubColor();
@@ -2472,6 +2565,15 @@ function setClubColor(c){
   }
 }
 /* 홀 화면 공략법 칸 — 구간 색이 있으면 칸 위 층에 색으로 그리고 칸의 글자는 감춘다 */
+/* 색 단추 — 새로 적는 글자의 색을 바꾸고, 골라 둔 글자(선택)가 있으면 그 글자도 바로 칠한다.
+   공략법·기타사항·도면 글자가 모두 이 한 곳을 지나간다(글자/단어마다 색 바꾸기). */
+function recolSel(input,cols,color){
+  if(!input||!cols) return false;
+  var s=input.selectionStart,e=input.selectionEnd;
+  if(typeof s!=='number'||typeof e!=='number'||e<=s) return false;
+  for(var i=s;i<e&&i<cols.length;i++) cols[i]=clubColorKey(color);
+  return true;
+}
 function paintClubText(){
   var h=curHole(),use=!!(h&&clubUsesRuns(h));
   if(els.clubPaint) els.clubPaint.innerHTML=use?clubRunsHTML(clubRunsOf(h)):'';
@@ -2545,6 +2647,8 @@ function openClubEditor(){
   }
   clubEditOpen=true;
   els.clubEditor.hidden=false;
+  /* 칸 자체가 커지는 인라인 편집 — 보여 주던 층은 감춘다 */
+  if(els.clubVal) els.clubVal.classList.add('editing');
   /* 지금 보이는 글자와 그 색을 적기 상태로 옮긴다 — 옛 홀은 한 색(_clubColor_)으로 통째로 */
   var runs0=clubRunsOf(h);
   clubEditText=String(h.club||'').slice(0,CLUB_MAX);
@@ -2577,6 +2681,7 @@ function setClubEditorClosed(){
   /* 홀을 바꾸거나 화면을 옮길 때 — 적던 글자는 이미 그 홀에 저장돼 있다 */
   clubEditOpen=false;
   if(els.clubEditor) els.clubEditor.hidden=true;
+  if(els.clubVal) els.clubVal.classList.remove('editing');
   if(els.ceInput){try{els.ceInput.blur();}catch(e){}}
   if(els.clubChipBtn){
     els.clubChipBtn.classList.remove('on');
@@ -2742,17 +2847,23 @@ function renderQuickChips(){
   });
   els.teChips.innerHTML=out;
 }
-function renderQuickEditor(){
+/* 빠른 문구 목록 — 도면 글자 틀(QUICK)과 기타사항 칩 편집이 같은 줄 모양을 쓴다.
+   attr 은 그 틀의 표식(data-qe / data-mc)이다. */
+function quickRowsHTML(attr){
   var out='';
   quickTexts.forEach(function(q,i){
     var armed=(qeArm===i);
     out+='<div class="ce-row">'+
-      '<input type="text" maxlength="20" value="'+esc(q)+'" data-qe="name" data-i="'+i+'" aria-label="자주 적는 글">'+
-      '<button class="ce-x'+(armed?' arm':'')+'" data-qe="del" data-i="'+i+'" aria-label="'+esc(q)+' 지우기">'+(armed?'정말?':'✕')+'</button>'+
+      '<input type="text" maxlength="20" value="'+esc(q)+'" data-'+attr+'="name" data-i="'+i+'" aria-label="빠른 문구">'+
+      '<button class="ce-x'+(armed?' arm':'')+'" data-'+attr+'="del" data-i="'+i+'" aria-label="'+esc(q)+' 지우기">'+(armed?'정말?':'✕')+'</button>'+
     '</div>';
   });
   if(!quickTexts.length) out='<p class="ce-hint">아직 문구가 없어요. 아래에서 추가해 보세요.</p>';
-  els.qeList.innerHTML=out;
+  return out;
+}
+function renderQuickEditor(){
+  if(!els.qeList) return;
+  els.qeList.innerHTML=quickRowsHTML('qe');
 }
 function toggleQuickEditor(on){
   var open=(on===undefined)?els.quickEditor.hidden:!!on;
@@ -2768,7 +2879,7 @@ function addQuickText(raw){
   if(!v){toast('문구를 적어 주세요');return;}
   if(quickTexts.indexOf(v)>=0){toast('이미 있는 문구예요');return;}
   quickTexts.push(v);
-  saveQuickTexts();renderQuickChips();renderQuickEditor();renderNoteQuick();syncChips();
+  saveQuickTexts();renderQuickChips();renderQuickEditor();renderMemoChipEditor();renderNoteQuick();syncChips();
   if(els.qeNew) els.qeNew.value='';
   toast('문구를 추가했어요');
 }
@@ -2778,7 +2889,7 @@ function renameQuickText(i,raw){
   if(quickTexts[i]===v) return;
   if(quickTexts.indexOf(v)>=0){toast('이미 있는 문구예요');renderQuickEditor();return;}
   quickTexts[i]=v;
-  saveQuickTexts();renderQuickChips();renderNoteQuick();syncChips();
+  saveQuickTexts();renderQuickChips();renderQuickEditor();renderMemoChipEditor();renderNoteQuick();syncChips();
   toast('문구를 고쳤어요');
 }
 function removeQuickText(i){
@@ -2793,28 +2904,195 @@ function removeQuickText(i){
   }
   qeArm=null;
   quickTexts.splice(i,1);
-  saveQuickTexts();renderQuickChips();renderQuickEditor();renderNoteQuick();syncChips();
+  saveQuickTexts();renderQuickChips();renderQuickEditor();renderMemoChipEditor();renderNoteQuick();syncChips();
   toast('문구를 지웠어요');
 }
 
 function renderNoteQuick(){
-  var out='<span class="ql">QUICK</span>';
+  if(!els.noteQuick) return;
+  var out='';
   quickTexts.forEach(function(q){out+='<button class="nq" data-q="'+esc(q)+'">'+esc(q)+'</button>';});
   els.noteQuick.innerHTML=out;
 }
+
+/* ================= 기타사항 — 인라인 확장 편집 =================
+   공략법(#clubEditor)과 같은 방식이다.
+   · 평소: hole.memo(평문) / hole.memoRuns(구간 색)를 칸에 색색별로 보여 준다.
+   · 칸을 누르면: 그 칸이 그 자리에서 커지며 그 안에서 바로 색색별로 적는다(글자/단어마다
+     색 바꾸기 · 빠른 문구 칩 + 칩 편집 · 지움(두 번) · 완료/닫기).
+   · 적는 대로 그 홀 memo 에 저장되고(도중에 닫아도 남는다), 완료/닫기에서 보기 크기로 접힌다.
+   · 기존 데이터는 100% 호환: memo(평문)는 언제나 함께 맞춰 두고, 한 색뿐이면 memoRuns 를 두지 않는다. */
+var memoEditOpen=false,memoEditText='',memoCols=[],memoInk='ink',memoClArm=false,memoClTimer=null;
+function memoRunsNorm(list){ return clubRunsNorm(list); }
+function memoRunsOf(h){
+  var t=(h&&typeof h.memo==='string')?h.memo:'';
+  var rr=clubRunsFit(t,h&&h.memoRuns);
+  return rr||(t?[{t:t,c:'ink'}]:[]);
+}
+function memoUsesRuns(h){ return !!clubRunsFit((h&&h.memo)||'',h&&h.memoRuns); }
+function memoColsSeed(h){
+  var t=(h&&typeof h.memo==='string')?h.memo:'';
+  var cols=clubColsOf(memoRunsOf(h));
+  if(cols.length!==t.length){cols=[];for(var i=0;i<t.length;i++) cols.push('ink');}
+  return cols;
+}
+/* 보기 층 — 구간 색이 있을 때만 칸 위에 색으로 얹고 칸의 글자는 감춘다 */
+function paintMemoText(){
+  var h=curHole(),use=!!(h&&memoUsesRuns(h));
+  if(els.memoPaint&&!memoEditOpen) els.memoPaint.innerHTML=use?clubRunsHTML(memoRunsOf(h)):'';
+  if(els.notesBox&&!memoEditOpen) els.notesBox.classList.toggle('runs',use);
+}
+/* 적는 층 — 적는 글자도 색색별로 보이게 (칸의 글자는 투명, 위 층이 색을 낸다) */
+function paintMemoEditPaint(){
+  if(!els.memoPaint||!els.memoWrap) return;
+  var txt=String(memoEditText||'');
+  els.memoPaint.innerHTML=txt?clubRunsHTML(clubRunsFromCols(txt,memoCols)):'';
+  els.memoWrap.classList.toggle('runs',!!txt);
+  if(els.notesBox) els.notesBox.classList.toggle('runs',!!txt);
+}
+function paintMemoColor(){
+  var k=clubColorKey(memoInk);
+  if(els.memo) els.memo.setAttribute('data-cc',k);
+  if(els.memoColors){
+    Array.prototype.forEach.call(els.memoColors.querySelectorAll('.te-color'),function(b){
+      b.classList.toggle('on',clubColorKey(b.getAttribute('data-c'))===k);
+    });
+  }
+}
+function setMemoColor(c){
+  memoInk=clubColorKey(c);
+  if(memoEditOpen&&recolSel(els.memo,memoCols,memoInk)){paintMemoEditPaint();saveMemoText();}
+  paintMemoColor();
+}
+function memoApplyInput(){
+  var el=els.memo;if(!el) return;
+  var nt=String(el.value||'');
+  memoCols=clubColsAfterEdit(memoEditText,memoCols,nt,memoInk);
+  memoEditText=nt;
+  paintMemoEditPaint();
+  saveMemoText();
+}
+function saveMemoText(){
+  var h=curHole();if(!h) return;
+  var v=String(memoEditOpen?memoEditText:(els.memo?els.memo.value:''));
+  if(memoCols.length!==v.length){
+    memoCols=[];for(var k=0;k<v.length;k++) memoCols.push('ink');
+  }
+  h.memo=v;
+  var runs=clubRunsFromCols(v,memoCols);
+  /* 한 색(검정)뿐이면 구간을 두지 않는다 — 옛 홀과 똑같이 읽힌다 */
+  var one=(!runs.length)||(runs.length===1&&runs[0].c==='ink');
+  h.memoRuns=one?null:runs;
+  paintMemoText();
+  schedulePersist();
+}
+function openMemoEditor(){
+  var h=curHole();if(!h) return;
+  if(memoEditOpen){try{els.memo.focus();}catch(e){}return;}
+  memoEditOpen=true;
+  if(els.notesBox) els.notesBox.classList.add('edit');
+  if(els.memoColors) els.memoColors.hidden=false;
+  if(els.memoBtns) els.memoBtns.hidden=false;
+  if(els.noteChipEditBtn) els.noteChipEditBtn.hidden=false;
+  if(els.memo) els.memo.removeAttribute('readonly');
+  memoEditText=String(h.memo||'');
+  memoCols=memoColsSeed(h);
+  memoInk='ink';
+  if(els.memo) els.memo.value=memoEditText;
+  paintMemoColor();
+  paintMemoEditPaint();
+  resetMemoClArm();
+  toggleMemoChipEditor(false);
+  try{els.memo.focus();}catch(e){}
+}
+function setMemoEditorClosed(){
+  /* 홀을 바꾸거나 화면을 옮길 때 — 적던 글자는 이미 그 홀에 저장돼 있다 */
+  memoEditOpen=false;
+  if(els.notesBox) els.notesBox.classList.remove('edit');
+  if(els.memoColors) els.memoColors.hidden=true;
+  if(els.memoBtns) els.memoBtns.hidden=true;
+  if(els.noteChipEditBtn) els.noteChipEditBtn.hidden=true;
+  if(els.memo){
+    els.memo.setAttribute('readonly','');
+    try{els.memo.blur();}catch(e){}
+  }
+  toggleMemoChipEditor(false);
+  resetMemoClArm();
+  if(els.memoWrap) els.memoWrap.classList.remove('runs');
+  paintMemoText();
+}
+function closeMemoEditor(){
+  if(memoEditOpen) saveMemoText();
+  setMemoEditorClosed();
+}
+function commitMemo(){
+  if(!memoEditOpen) return;
+  saveMemoText();
+  persist();
+  setMemoEditorClosed();
+  toast('기타사항을 저장했어요');
+}
+function resetMemoClArm(){
+  memoClArm=false;
+  if(memoClTimer){clearTimeout(memoClTimer);memoClTimer=null;}
+  if(els.memoClear){els.memoClear.classList.remove('arm');els.memoClear.textContent='지움';}
+}
+function clearMemo(){
+  var h=curHole();if(!h) return;
+  if(!String((els.memo?els.memo.value:'')||'').trim()){resetMemoClArm();return;}
+  if(!memoClArm){
+    memoClArm=true;
+    if(els.memoClear){els.memoClear.classList.add('arm');els.memoClear.textContent='정말 지움';}
+    memoClTimer=setTimeout(resetMemoClArm,2600);
+    return;
+  }
+  resetMemoClArm();
+  if(els.memo) els.memo.value='';
+  memoEditText='';memoCols=[];
+  h.memo='';h.memoRuns=null;
+  paintMemoEditPaint();
+  paintMemoText();
+  persist();
+  toast('기타사항을 지웠어요');
+  try{if(els.memo) els.memo.focus();}catch(e){}
+}
+function toggleMemoChipEditor(on){
+  if(!els.memoChipEditor) return;
+  var open=(on===undefined)?els.memoChipEditor.hidden:!!on;
+  els.memoChipEditor.hidden=!open;
+  if(els.noteChipEditBtn){
+    els.noteChipEditBtn.classList.toggle('on',open);
+    els.noteChipEditBtn.textContent=open?'×':'＋';
+    els.noteChipEditBtn.setAttribute('aria-expanded',open?'true':'false');
+  }
+  qeArm=null;
+  if(open) renderMemoChipEditor();
+}
+function renderMemoChipEditor(){
+  if(!els.mcList) return;
+  els.mcList.innerHTML=quickRowsHTML('mc');
+}
+/* 빠른 문구 칩 — 누르면 기타사항에 커서 자리로 들어간다(그 자리에서 색이 정해진다) */
 function insertMemo(txt){
   var h=curHole();if(!h||!txt) return;
-  var el=els.memo,v=el.value||'';
-  var s=(typeof el.selectionStart==='number'&&el.selectionStart>=0)?el.selectionStart:v.length;
+  if(!memoEditOpen) openMemoEditor();
+  var el=els.memo;if(!el) return;
+  var v=el.value||'';
+  var s=(typeof el.selectionStart==='number'&&el.selectionStart>=0&&el.selectionStart<=v.length)?el.selectionStart:v.length;
   var before=v.slice(0,s),after=v.slice(s);
   var add='';
   if(before&&!/[\s\n]$/.test(before)) add=' ';
-  var nv=before+add+txt+after;
-  el.value=nv;h.memo=nv;
+  var tail=(after&&!/^[\s\n]/.test(after))?' ':'';
+  var nv=before+add+txt+tail+after;
+  el.value=nv;
   var caret=s+add.length+txt.length;
-  try{el.selectionStart=caret;el.selectionEnd=caret;}catch(e){}
-  schedulePersist();
+  try{el.setSelectionRange(caret,caret);}catch(e){}
+  memoCols=clubColsAfterEdit(memoEditText,memoCols,nv,memoInk);
+  memoEditText=nv;
+  paintMemoEditPaint();
+  saveMemoText();
   toast('기타사항에 넣었어요');
+  try{el.focus();}catch(e){}
 }
 
 /* ================= 사진 저장소 — 웹앱·APK 는 IndexedDB =================
@@ -3166,7 +3444,9 @@ function applyBg(){
   var canDel=!!(show&&hasPhotoKey(photoSlot));
   if(els.photoPick) els.photoPick.hidden=onPhoto;
   if(els.photoDel) els.photoDel.hidden=!onPhoto;
-  if(els.photoDelBtn){els.photoDelBtn.hidden=!canDel;els.photoDelBtn.disabled=!canDel;}
+  if(els.photoDelBtn) els.photoDelBtn.hidden=!canDel;
+  if(els.photoLockBtn) els.photoLockBtn.hidden=!canDel;
+  paintPhotoLockBtn();
   paintPhotoNav();
   applyPhotoZoom();
   restorePhotoView();
@@ -3250,24 +3530,76 @@ function readPviewMap(n){
   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};
 }
 function photoViewOf(n,slot){
-  var o=readPviewMap(n)[String(slot)];
-  if(!o||typeof o!=='object') return null;
+  var o=pviewOf(n,slot);
+  if(!o) return null;
   var s=Number(o.s),x=Number(o.x),y=Number(o.y);
   if(!(s>PHOTO_ZOOM_ON)) return null;
   return {s:Math.min(PHOTO_ZOOM_MAX,s),x:isFinite(x)?x:0,y:isFinite(y)?y:0};
 }
-/* 배율이 1배를 넘을 때만 담고, 1배면 그 자리 기록을 지운다(빈 칸이면 키 자체를 지운다) */
-function writePhotoView(n,slot,s,x,y){
+/* 홀·자리 하나의 기록(배율·위치·잠금) — 한 겍체에 담되 없는 항목은 지운다.
+   잠금[locked]은 배율·위치와 같은 곳에 남겨 다시 열거나 홀을 오가도 그대로다. */
+function pviewOf(n,slot){
+  var o=readPviewMap(n)[String(slot)];
+  return (o&&typeof o==='object'&&!Array.isArray(o))?o:null;
+}
+function writePviewMap(n,m){
   try{
-    var m=readPviewMap(n),k=String(slot);
-    if(s>PHOTO_ZOOM_ON){
-      m[k]={s:Math.round(s*1000)/1000,x:Math.round(x*10)/10,y:Math.round(y*10)/10};
-    }else delete m[k];
-    if(Object.keys(m).length) localStorage.setItem(pviewKey(n),JSON.stringify(m));
+    if(m&&Object.keys(m).length) localStorage.setItem(pviewKey(n),JSON.stringify(m));
     else localStorage.removeItem(pviewKey(n));
   }catch(e){}
 }
+function photoLocked(n,slot){ var o=pviewOf(n,slot); return !!(o&&o.locked); }
+function setPhotoLock(n,slot,on){
+  var m=readPviewMap(n),k=String(slot),o=m[k]||{};
+  if(on) o.locked=1; else delete o.locked;
+  if(Object.keys(o).length) m[k]=o; else delete m[k];
+  writePviewMap(n,m);
+}
+/* 배율이 1배를 넘을 때만 담고, 1배면 그 자리 기록을 지운다 — 잠금은 그대로 둔다 */
+function writePhotoView(n,slot,s,x,y){
+  try{
+    var m=readPviewMap(n),k=String(slot),o=m[k]||{};
+    if(s>PHOTO_ZOOM_ON){
+      o.s=Math.round(s*1000)/1000;o.x=Math.round(x*10)/10;o.y=Math.round(y*10)/10;
+    }else{delete o.s;delete o.x;delete o.y;}
+    if(Object.keys(o).length) m[k]=o; else delete m[k];
+    writePviewMap(n,m);
+  }catch(e){}
+}
 function clearPhotoView(n,slot){writePhotoView(n,slot,1,0,0);}
+/* ===== 사진 잠금 =====
+   자물쇠를 채우면 그 사진은 지워지지도 않고, 다른 사진으로 바뀌지도 않고,
+   크기·위치(핀치·1x·더블톡)가 변하지도 않는다.
+   사진 위 그리기·글자 넣기·좌우 슬롯 넘김은 사진 자체를 건드리지 않으므로 그대로 된다. */
+function photoLockNow(){
+  var h=curHole();
+  return !!(h&&bgMode==='photo'&&hasPhotoKey(photoSlot)&&photoLocked(h.n,photoSlot));
+}
+function paintPhotoLockBtn(){
+  var on=!!(bgMode==='photo'&&curHole()&&hasPhotoKey(photoSlot));
+  var locked=on&&photoLockNow();
+  if(els.photoLockBtn){
+    els.photoLockBtn.hidden=!on;
+    els.photoLockBtn.disabled=!on;
+    els.photoLockBtn.classList.toggle('on',locked);
+    els.photoLockBtn.textContent=locked?'🔒':'🔓';
+    els.photoLockBtn.setAttribute('aria-pressed',locked?'true':'false');
+    els.photoLockBtn.setAttribute('aria-label',locked?'사진 잠금 풀기':'사진 잠금');
+    els.photoLockBtn.setAttribute('title',locked?'사진이 잠겨 있습니다 — 눌러서 잠금 풀기':'사진 잠금 — 잠그면 지우기·바꾸기·확대가 안 됩니다');
+  }
+  if(els.photoDelBtn) els.photoDelBtn.disabled=!on||locked;
+  if(els.photoDel) els.photoDel.disabled=locked;
+}
+function togglePhotoLock(){
+  var h=curHole();if(!h) return;
+  if(bgMode!=='photo'||!hasPhotoKey(photoSlot)) return;
+  var on=!photoLocked(h.n,photoSlot);
+  if(on) persistPhotoView();   /* 지금 보이는 배율·위치에서 그대로 굳힌다 */
+  setPhotoLock(h.n,photoSlot,on);
+  paintPhotoLockBtn();
+  applyPhotoZoom();
+  toast(on?'사진을 잠갔어요 · 지우기·바꾸기·확대가 안 됩니다':'사진 잠금을 풀었어요');
+}
 /* 지금 보고 있는 사진의 배율·위치를 그 자리에 저장한다 (핀치·끌기를 마칠 때) */
 function persistPhotoView(){
   var h=curHole();
@@ -3320,7 +3652,7 @@ function applyPhotoZoom(){
     els.diagram.classList.toggle('photomode',!!live);
     els.diagram.classList.toggle('zoomed',!!show);
   }
-  if(els.zoomReset) els.zoomReset.hidden=!show;
+  if(els.zoomReset) els.zoomReset.hidden=!(show&&!photoLockNow());
 }
 function resetPhotoZoom(){
   pinch=null;tapZoom=null;
@@ -3344,6 +3676,7 @@ function pinchBegin(e){
   var p=photoTouchPoints(e);
   if(p.length<2) return false;
   if(bgMode!=='photo'||!curPhotoReady()) return false;
+  if(photoLockNow()) return false;   /* 잠긴 사진은 크기·위치가 변하지 않는다 */
   var d=touchSpan(p[0],p[1]);
   if(!(d>10)) return false;
   /* 핀치가 시작되면 그리던 선·직선 시작점·점·좌우 넘기기는 모두 물린다 */
@@ -3388,6 +3721,7 @@ function pinchEnd(e){
 }
 /* 두 번 톡 누르면 1배로 (확대해 둔 사진에서만) */
 function tapZoomToggle(e){
+  if(photoLockNow()) return false;   /* 잠긴 사진은 두 번 톡으로도 1배가 되지 않는다 */
   var now=Date.now();
   if(tapZoom&&now-tapZoom.t<340&&Math.abs(e.clientX-tapZoom.x)<30&&Math.abs(e.clientY-tapZoom.y)<30){
     tapZoom=null;
@@ -3436,6 +3770,9 @@ function stepPhotoView(dir){
 function openPhotoPicker(slot){
   var s=Number(slot)||0;
   if(!(s>=1&&s<=PHOTO_SLOTS)) s=(bgMode==='photo'&&hasPhotoKey(photoSlot))?photoSlot:(firstEmptyPhotoSlot()||photoSlot||1);
+  /* 잠긴 사진은 바뀌지 않는다 — 고르기 창도 열지 않는다 */
+  var hlock=curHole();
+  if(hlock&&hasPhotoKey(s)&&photoLocked(hlock.n,s)){toast('사진이 잠겨 있어요 · 잠금을 먼저 풀어 주세요');return;}
   photoPickSlot=s;
   /* 카메라 앱을 다녀오는 사이 화면이 다시 열려도 어느 자리였는지 알 수 있게 */
   rememberPendingPhoto((curHole()||{}).n,s);
@@ -3450,6 +3787,7 @@ function askRemovePhoto(slot){
   var s=Number(slot)||(bgMode==='photo'?photoSlot:1);
   if(!(s>=1&&s<=PHOTO_SLOTS)||!hasPhotoKey(s)) return;
   var h=curHole();if(!h) return;
+  if(photoLocked(h.n,s)){toast('사진이 잠겨 있습니다 · 잠금을 풀고 지워 주세요');return;}
   delAskSlot=s;delAskHole=h.n;
   if(els.pdWhere) els.pdWhere.textContent=slotName(s)+' 사진';
   if(els.photoDelAsk) els.photoDelAsk.hidden=false;
@@ -3509,6 +3847,13 @@ function storePhoto(img){
   var h=curHole();if(!h) return;
   var slot=photoPickSlot||photoSlot||1;
   if(!(slot>=1&&slot<=PHOTO_SLOTS)) slot=1;
+  /* 잠긴 사진은 새 사진으로 바뀌지 않는다 */
+  if(photoLocked(h.n,slot)&&hasPhotoKey(slot)){
+    photoPickSlot=0;pendingPhotoSlot=0;
+    try{sessionStorage.removeItem('yd_pending_photo');}catch(e){}
+    toast('사진이 잠겨 있어 바꿀 수 없어요 · 잠금을 먼저 풀어 주세요');
+    return;
+  }
   var was=hasPhotoKey(slot);
   var data=compressImage(img,900,0.78);
   if(!data){toast('사진을 읽지 못했어요');return;}
@@ -3768,6 +4113,14 @@ function drawClubSegsX(g,segs,x,y){
     cx+=g.measureText(segs[i].t).width;
   }
 }
+/* 한 홀의 기타사항을 캔버스에 그릴 줄(색 조각) 배열로 만든다 — 홀 PNG, 최대 8줄.
+   구간 색이 없으면 예전처럼 한 색으로, 있으면 공략법과 같은 방식으로 색을 섞어 그린다. */
+function memoCanvasLines(g,h,maxW,maxLines){
+  var t=(h&&typeof h.memo==='string')?h.memo:'';
+  if(!t.replace(/\s/g,'')) return [];
+  if(memoUsesRuns(h)) return wrapClubRunsX(g,memoRunsOf(h),maxW,maxLines);
+  return xwrap(g,t,maxW,maxLines).map(function(line){return line?[{t:line,c:'ink'}]:[];});
+}
 function drawYardage(g,X,Y,Wd,Hd,hole,pin){
   g.save();
   g.fillStyle=XC.sheet;g.fillRect(X,Y,Wd,Hd);
@@ -3803,19 +4156,47 @@ function drawYardage(g,X,Y,Wd,Hd,hole,pin){
   g.restore();
 }
 function drawLabelsX(g,ix,iy,iw,ih){
-  /* 순수 글자만 — 배경 사각형도, 글자 외곽선도 없이 글자색만 채운다 */
+  /* 순수 글자만 — 배경 사각형도, 글자 외곽선도 없이 글자색만 채운다.
+     한 색이면 예전처럼 한 번에, 색이 섞인 글자는 조각마다 색을 바꿔 그리고,
+     엔터로 나눈 줄은 화면과 같이 여러 줄로 그린다. */
   var fs=Math.max(20,Math.round(iw*0.031));
+  g.textBaseline='middle';
   texts.forEach(function(t){
     g.font='600 '+fs+'px '+XF_HEAD;
-    var tw=g.measureText(t.t).width;
-    var pw=tw+fs*0.5;
+    var runs=teRunsOf(t);
+    var lines=[],line=[];
+    for(var i=0;i<runs.length;i++){
+      var parts=String(runs[i].t).split('\n');
+      for(var j=0;j<parts.length;j++){
+        if(j){lines.push(line);line=[];}
+        if(parts[j]) line.push({t:parts[j],c:runs[i].c});
+      }
+    }
+    lines.push(line);
+    var lh=fs*1.3,widest=0;
+    lines.forEach(function(segs){
+      var w=0;
+      segs.forEach(function(s){w+=g.measureText(s.t).width;});
+      if(w>widest) widest=w;
+    });
     var cx=ix+iw*t.x/100,cy=iy+ih*t.y/100;
-    cx=Math.min(ix+iw-pw/2-2,Math.max(ix+pw/2+2,cx));
-    cy=Math.min(iy+ih-fs*0.8,Math.max(iy+fs*0.8,cy));
-    g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle=(t.c==='red')?XC.red:((t.c==='blue')?XC.blue:XC.ink);
-    g.fillText(t.t,cx,cy+1);
+    var half=widest/2+2;
+    cx=Math.min(ix+iw-half,Math.max(ix+half,cx));
+    var top=cy-(lines.length-1)*lh/2;
+    top=Math.min(iy+ih-fs*0.8,Math.max(iy+fs*0.8,top));
+    g.textAlign='left';
+    lines.forEach(function(segs,k){
+      var w=0;
+      segs.forEach(function(s){w+=g.measureText(s.t).width;});
+      var x=cx-w/2,y=top+k*lh+1;
+      segs.forEach(function(s){
+        g.fillStyle=clubInkColor(s.c);
+        g.fillText(s.t,x,y);
+        x+=g.measureText(s.t).width;
+      });
+    });
   });
+  g.textAlign='center';
   g.textBaseline='alphabetic';
 }
 function xfile(s){return String(s||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_').slice(0,24)||'야디지';}
@@ -3893,9 +4274,7 @@ function buildSheet(c,co,h){
   var cv=document.createElement('canvas');
   var g=cv.getContext('2d');
   if(!g) return;
-  var note=h.memo?String(h.memo).trim():'';
-  g.font='500 22px '+XF_BODY;
-  var noteLines=note?xwrap(g,note,IW-4,8):[];
+  var noteLines=memoCanvasLines(g,h,IW-4,8);
   var noteH=noteLines.length?(26+noteLines.length*32+8):0;
   /* 공략법 칸은 최대 5줄 — 줄 수에 맞춰 정보 칸과 그림 높이가 늘어난다 */
   var w2=[Math.round(IW*0.28)];w2.push(IW-w2[0]);
@@ -4003,7 +4382,7 @@ function buildSheet(c,co,h){
     g.fillStyle=XC.muted;g.font='700 13px '+XF_NUM;
     g.fillText('기타사항',PAD,y+18);
     g.fillStyle=XC.ink;g.font='500 22px '+XF_BODY;
-    noteLines.forEach(function(line,i){g.fillText(line,PAD,y+48+i*32);});
+    noteLines.forEach(function(segs,i){if(segs&&segs.length) drawClubSegsX(g,segs,PAD,y+48+i*32);});
   }
   // footer
   g.fillStyle=XC.muted;g.font='600 13px '+XF_BODY;
@@ -4178,11 +4557,57 @@ function buildTableImage(c,co){
   var fname=xfile(c.name)+'_'+xcourse(co.name)+'_야디지표.png';
   pngDownload(cv,fname,'표 저장했어요');
 }
-/* ================= text labels ================= */
+/* ================= text labels =================
+   도면·사진 위 글자도 공략법과 같은 방식으로 적는다.
+   · label.t 는 평문(옛 판과 그대로 호환), label.c 는 한 색일 때의 색,
+     색이 섞이면 label.runs=[{t:'OB',c:'red'},{t:' 라인',c:'ink'}] 에 구간 색을 담는다.
+   · 화면(.tlabel)과 PNG(drawLabelsX) 모두 구간 색·줄바꿈을 그대로 그린다. */
 var textMode=false,texts=[],te=null,tDrag=null,delArm=false,delTimer=null;
+var TE_MAX=60,teCols=[],teEditText='',teInk='ink';
 
 function clampNum(v,a,b){return Math.min(b,Math.max(a,v));}
 function newTid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+/* 글자 limits — 앞뒤 빈 줄을 지우고 줄 끝 공백만 다듬는다(줄바꿈은 살린다) */
+function teLimit(v){
+  return String(v===undefined||v===null?'':v).replace(/\r/g,'').replace(/[ \t]+$/gm,'').replace(/^\n+/,'').slice(0,TE_MAX);
+}
+function teRunsOf(t){
+  var s=(t&&typeof t.t==='string')?t.t:'';
+  var rr=clubRunsFit(s,t&&t.runs);
+  return rr||(s?[{t:s,c:clubColorKey(t&&t.c)}]:[]);
+}
+function teUsesRuns(t){ return !!clubRunsFit((t&&t.t)||'',t&&t.runs); }
+function teColsSeed(t){
+  var s=(t&&typeof t.t==='string')?t.t:'';
+  var cols=clubColsOf(teRunsOf(t));
+  if(cols.length!==s.length){cols=[];var b=clubColorKey(t&&t.c);for(var i=0;i<s.length;i++) cols.push(b);}
+  return cols;
+}
+/* 적는 칸 위에 같은 글자를 색으로 얹는다 — 한글 조합·지우기는 원래 칸이 그대로 받고, 보이는 색만 이 층이 낸다 */
+function paintTeEdit(){
+  if(!els.tePaint||!els.teWrap) return;
+  var txt=String(teEditText||'');
+  els.tePaint.innerHTML=txt?clubRunsHTML(clubRunsFromCols(txt,teCols)):'';
+  els.teWrap.classList.toggle('runs',!!txt);
+}
+function paintTeColor(){
+  if(els.teColors){
+    Array.prototype.forEach.call(els.teColors.querySelectorAll('.te-color'),function(b){
+      b.classList.toggle('on',clubColorKey(b.getAttribute('data-c'))===clubColorKey(teInk));
+    });
+  }
+}
+function teApplyInput(){
+  var el=els.teInput;if(!el) return;
+  var raw=String(el.value||'');
+  var nt=teLimit(raw);
+  if(raw!==nt){el.value=nt;try{el.setSelectionRange(nt.length,nt.length);}catch(e){}}
+  teCols=clubColsAfterEdit(teEditText,teCols,nt,teInk);
+  teEditText=nt;
+  paintTeEdit();
+  if(els.teOk) els.teOk.disabled=!nt.trim();
+  syncChips();
+}
 function textKey(n){return bgMode==='photo'?photoTextPre(photoSlot)+S.activeId+'_'+S.courseKey+'_'+n:KEY_TEXT(S.activeId,S.courseKey,n);}
 /* 예전 도면 기준의 세로 위치(%)를 새 306 도면에 맞춰 다시 계산한다.
    g=2는 346 높이에서 저장한 값, 그 밖(g 없음·g=1)은 맨 처음 370 높이에서 저장한 값이다. */
@@ -4209,10 +4634,13 @@ function loadTexts(n){
           if(!isFinite(x)||!isFinite(y)) return;
           var gy=clampNum(y,0,100);
           if(t.g!==GEO_VER) gy=liftY(gy,(t.g===2)?2:1);
+          var tt=String(t.t).slice(0,TE_MAX);
+          var rr=clubRunsFit(tt,clubRunsNorm(t.runs));
           texts.push({
             id:(t.id?String(t.id).replace(/[^A-Za-z0-9_-]/g,''):'')||newTid(),
-            t:t.t.slice(0,20),
-            c:(t.c==='red'||t.c==='blue')?t.c:'ink',
+            t:tt,
+            c:(rr&&rr.length)?rr[0].c:clubColorKey(t.c),
+            runs:(rr&&rr.length>1)?rr:null,
             x:clampNum(x,0,100),g:GEO_VER,y:gy
           });
         });
@@ -4236,7 +4664,10 @@ function renderTexts(){
   var lay=els.textLayer;if(!lay) return;
   var out='';
   texts.forEach(function(t){
-    out+='<span class="tlabel'+(te&&te.id===t.id?' sel':'')+'" data-id="'+esc(t.id)+'" data-c="'+t.c+'" style="left:'+t.x.toFixed(1)+'%;top:'+t.y.toFixed(1)+'%">'+esc(t.t)+'</span>';
+    var use=teUsesRuns(t);
+    out+='<span class="tlabel'+(te&&te.id===t.id?' sel':'')+'" data-id="'+esc(t.id)+'" data-c="'+t.c+'"'+
+      (use?' data-runs="1"':'')+' style="left:'+t.x.toFixed(1)+'%;top:'+t.y.toFixed(1)+'%">'+
+      (use?clubRunsHTML(teRunsOf(t)):esc(t.t))+'</span>';
   });
   lay.innerHTML=out;
 }
@@ -4294,10 +4725,11 @@ function resetDelArm(){
 }
 function setTeColor(c){
   if(!te) return;
-  te.c=(c==='red'||c==='blue')?c:'ink';
-  Array.prototype.forEach.call(els.teColors.querySelectorAll('.te-color'),function(b){
-    b.classList.toggle('on',b.getAttribute('data-c')===te.c);
-  });
+  teInk=clubColorKey(c);
+  te.c=teInk;   /* 이어 적는 글자의 색이자 한 색짜리 글자의 색 */
+  /* 골라 둔 글자가 있으면 그 글자도 바로 칠한다 — 단어마다 색 섞기 */
+  if(recolSel(els.teInput,teCols,teInk)) paintTeEdit();
+  paintTeColor();
 }
 function syncChips(){
   var v=String(els.teInput.value||'').trim();
@@ -4305,14 +4737,38 @@ function syncChips(){
     b.classList.toggle('on',b.getAttribute('data-q')===v);
   });
 }
+/* 칩은 커서 자리에 들어간다 — 키보드로 고치거나 지우는 것은 그대로 */
+function insertTeText(txt){
+  if(!te||!txt) return;
+  var el=els.teInput;if(!el) return;
+  var v=el.value||'';
+  var s=(typeof el.selectionStart==='number'&&el.selectionStart>=0&&el.selectionStart<=v.length)?el.selectionStart:v.length;
+  var before=v.slice(0,s),after=v.slice(s);
+  var add=(before&&!/[\s,\/·]$/.test(before))?' ':'';
+  var tail=(after&&!/^[\s,\/·]/.test(after))?' ':'';
+  var nv=teLimit(before+add+txt+tail+after);
+  el.value=nv;
+  var caret=Math.min(nv.length,before.length+add.length+txt.length);
+  try{el.setSelectionRange(caret,caret);}catch(e){}
+  teCols=clubColsAfterEdit(teEditText,teCols,nv,teInk);
+  teEditText=nv;
+  paintTeEdit();
+  els.teOk.disabled=!String(nv||'').trim();
+  syncChips();
+  try{el.focus();}catch(e){}
+}
 function openTextEditor(st){
   te=st;
   els.textEditor.hidden=false;
   els.teTitle.textContent=st.id?'텍스트 수정':'텍스트 넣기';
-  els.teInput.value=st.t||'';
+  teEditText=teLimit(st.t||'');
+  teCols=teColsSeed({t:teEditText,c:st.c,runs:st.runs});
+  teInk=clubColorKey(st.c);
+  els.teInput.value=teEditText;
   els.teInput.classList.remove('err');
   els.teOk.disabled=!String(els.teInput.value||'').trim();
-  setTeColor(st.c||'ink');
+  paintTeColor();
+  paintTeEdit();
   syncChips();
   updateTePos();
   showPin(st.x,st.y);
@@ -4328,18 +4784,24 @@ function closeTextEditor(){
   hidePin();
   resetDelArm();
   if(els.teInput) els.teInput.value='';
+  teEditText='';teCols=[];
+  if(els.teWrap) els.teWrap.classList.remove('runs');
   renderTexts();
 }
 function commitText(){
   if(!te) return;
-  var v=String(els.teInput.value||'').replace(/\s+/g,' ').trim().slice(0,20);
+  var v=teLimit(els.teInput.value||'').replace(/^\s+|\s+$/g,'');
   if(!v){els.teInput.classList.add('err');try{els.teInput.focus();}catch(e){}return;}
+  if(v!==teEditText){teCols=clubColsAfterEdit(teEditText,teCols,v,teInk);teEditText=v;}
+  var runs=clubRunsFromCols(v,teCols);
+  var multi=runs.length>1;
+  var col=runs.length?runs[0].c:clubColorKey(te.c);
   var wasEdit=!!te.id;
   if(wasEdit){
     var hit=hitText(te.id);
-    if(hit){hit.t=v;hit.c=te.c;}
+    if(hit){hit.t=v;hit.c=col;hit.runs=multi?runs:null;}
   }else{
-    texts.push({id:newTid(),t:v,c:te.c,x:clampNum(te.x,0,100),g:GEO_VER,y:clampNum(te.y,0,100)});
+    texts.push({id:newTid(),t:v,c:col,runs:multi?runs:null,x:clampNum(te.x,0,100),g:GEO_VER,y:clampNum(te.y,0,100)});
   }
   renderTexts();
   fitLabels();
@@ -4977,6 +5439,29 @@ function bind(){
     if(!b) return;
     insertMemo(b.getAttribute('data-q'));
   });
+  /* 기타사항 빠른 문구 편집 — 기타사항 칸 안에서 바로 */
+  if(els.noteChipEditBtn) els.noteChipEditBtn.addEventListener('click',function(){toggleMemoChipEditor();});
+  if(els.memoChipEditor) els.memoChipEditor.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-mc]'):null;
+    if(!b) return;
+    var act=b.getAttribute('data-mc');
+    if(act==='done'){toggleMemoChipEditor(false);}
+    else if(act==='del'){removeQuickText(Number(b.getAttribute('data-i')));}
+  });
+  if(els.memoChipEditor) els.memoChipEditor.addEventListener('change',function(e){
+    var inp=e.target.closest('[data-mc="name"]');
+    if(inp) renameQuickText(Number(inp.getAttribute('data-i')),inp.value);
+  });
+  if(els.memoChipEditor) els.memoChipEditor.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'&&e.target.getAttribute('data-mc')==='name'){
+      e.preventDefault();
+      try{e.target.blur();}catch(err){}
+    }
+  });
+  if(els.mcAdd) els.mcAdd.addEventListener('click',function(){addQuickText(els.mcNew?els.mcNew.value:'');});
+  if(els.mcNew) els.mcNew.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();addQuickText(els.mcNew.value);}
+  });
 
   /* 사진 칸 — 공략법 머리줄의 도면 · 티박스 · 그린 · 기타 칩과 ＋/✕ */
   if(els.photoChips) els.photoChips.addEventListener('click',function(e){
@@ -4991,6 +5476,7 @@ function bind(){
   if(els.photoPick) els.photoPick.addEventListener('click',function(){openPhotoPicker(0);});
   if(els.photoDel) els.photoDel.addEventListener('click',function(){askRemovePhoto();});
   if(els.photoDelBtn) els.photoDelBtn.addEventListener('click',function(){askRemovePhoto();});
+  if(els.photoLockBtn) els.photoLockBtn.addEventListener('click',function(){togglePhotoLock();});
   if(els.pdCancel) els.pdCancel.addEventListener('click',closeRemoveAsk);
   if(els.pdOk) els.pdOk.addEventListener('click',confirmRemovePhoto);
   if(els.photoDelAsk) els.photoDelAsk.addEventListener('click',function(e){
@@ -5063,6 +5549,7 @@ function bind(){
   }
   if(els.zoomReset) els.zoomReset.addEventListener('click',function(e){
     if(e&&e.stopPropagation) e.stopPropagation();
+    if(photoLockNow()){toast('사진이 잠겨 있어요 · 잠금을 풀어야 크기를 바꿀 수 있어요');return;}
     resetPhotoZoomAndForget();
   });
   els.photoInput.addEventListener('change',function(e){
@@ -5072,13 +5559,29 @@ function bind(){
   });
   els.saveImgBtn.addEventListener('click',exportSheet);
 
-  /* memo */
+  /* memo — 누르면 그 칸이 커지며 그 안에서 적는다(공략법과 같다) */
+  els.memo.addEventListener('click',function(){openMemoEditor();});
+  els.memo.addEventListener('focus',function(){openMemoEditor();});
   els.memo.addEventListener('input',function(){
     var h=curHole();if(!h) return;
+    if(memoEditOpen){memoApplyInput();return;}
+    /* 잠갔거나 옛 판에서 직접 적은 경우 — 그대로 받아 둔다 */
     h.memo=els.memo.value;
     schedulePersist();
   });
   els.memo.addEventListener('blur',function(){flushPersist();});
+  if(els.memoColors) els.memoColors.addEventListener('click',function(e){
+    var b=e.target.closest('.te-color');
+    if(!b) return;
+    setMemoColor(b.getAttribute('data-c'));
+  });
+  if(els.memoOk) els.memoOk.addEventListener('click',commitMemo);
+  if(els.memoCancel) els.memoCancel.addEventListener('click',closeMemoEditor);
+  if(els.memoClear) els.memoClear.addEventListener('click',clearMemo);
+  if(els.memo) els.memo.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();commitMemo();}
+    else if(e.key==='Escape'){e.preventDefault();closeMemoEditor();}
+  });
 
   /* score */
   els.scoreMinus.addEventListener('click',function(){stepScore(-1);});
@@ -5140,11 +5643,11 @@ function bind(){
 
   els.teInput.addEventListener('input',function(){
     els.teInput.classList.remove('err');
-    els.teOk.disabled=!String(els.teInput.value||'').trim();
-    syncChips();
+    teApplyInput();
   });
   els.teInput.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){e.preventDefault();commitText();}
+    /* 엔터는 줄바꿈. Ctrl/⌘+엔터로 바로 넣고 닫는다(공략법과 같다) */
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();commitText();}
     else if(e.key==='Escape'){e.preventDefault();closeTextEditor();}
   });
   els.teColors.addEventListener('click',function(e){
@@ -5155,11 +5658,7 @@ function bind(){
   els.teChips.addEventListener('click',function(e){
     var b=e.target.closest('.te-q');
     if(!b) return;
-    els.teInput.value=b.getAttribute('data-q');
-    els.teInput.classList.remove('err');
-    els.teOk.disabled=false;
-    syncChips();
-    try{els.teInput.focus();}catch(err){}
+    insertTeText(b.getAttribute('data-q'));
   });
   els.teOk.addEventListener('click',commitText);
   els.teCancel.addEventListener('click',function(){closeTextEditor();});
@@ -5220,7 +5719,7 @@ function bind(){
         toast('위치를 옮겼어요');
       }else{
         var t=hitText(d.id);
-        if(t) openTextEditor({id:t.id,x:t.x,y:t.y,c:t.c,t:t.t});
+        if(t) openTextEditor({id:t.id,x:t.x,y:t.y,c:t.c,t:t.t,runs:t.runs});
       }
       return;
     }
