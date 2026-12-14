@@ -609,9 +609,9 @@ body{
 
 /* ---------- table view ---------- */
 #ydRoot table{width:100%;border-collapse:collapse;background:var(--sheet-2)}
-#ydRoot thead th{font-family:var(--f-num);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;padding:7px 10px;text-align:right;border-bottom:2px solid var(--gold-line)}
+#ydRoot thead th{font-family:var(--f-num);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;padding:4px 10px;text-align:right;border-bottom:2px solid var(--gold-line)}
 #ydRoot thead th:first-child{text-align:left}
-#ydRoot tbody td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:13px;color:var(--ink)}
+#ydRoot tbody td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:13px;color:var(--ink)}
 #ydRoot tbody td:first-child{text-align:left;font-family:var(--f-num);font-size:16px;font-weight:600}
 #ydRoot tbody td em{font-style:normal;font-family:var(--f-num);font-size:10px;color:var(--muted);margin-left:1px}
 #ydRoot tbody tr.cur{background:rgba(27,110,72,.10)}
@@ -640,14 +640,20 @@ body{
 #ydRoot .tablecard tbody td:nth-child(2){font-size:11px}
 #ydRoot .tablecard tfoot td:nth-child(2){text-align:center;padding-left:5px;padding-right:5px}
 #ydRoot .tablecard tbody td.club{padding-left:6px;padding-right:4px}
-/* 공략법은 최대 5줄 — 줄바꿈을 그대로 살려 칸 높이가 늘어난다 */
-#ydRoot .tablecard tbody td.club{white-space:pre-wrap;word-break:break-word;line-height:1.4}
-/* PAR·거리 숟기기 — 두 번째·세 번째 열(PAR·거리)을 감추고 남은 칸을 넓힌다 */
-#ydRoot .tablecard.hidepd th:nth-child(1),#ydRoot .tablecard.hidepd td:nth-child(1){width:10%}
-#ydRoot .tablecard.hidepd th:nth-child(2),#ydRoot .tablecard.hidepd td:nth-child(2){width:18%}
+/* 공략법은 최대 5줄 — 줄바꿈을 그대로 살려 칸 높이가 늘어난다 (1.28 은 12.5px 글자에 16px 줄) */
+#ydRoot .tablecard tbody td.club{white-space:pre-wrap;word-break:break-word;line-height:1.28}
+/* PAR·거리 숟기기 — 두 번째·세 번째 열(PAR·거리)을 감추고 남은 칸을 넓힌다.
+   홀·공략거리 칸은 글자가 들어갈 만큼만 잡는다 — 두 칸 사이가 벌어지지 않고
+   그만큼 공략법이 넓어진다(예전 10%·18% 는 홀과 공략거리 사이가 30px 넘게 떴다). */
+#ydRoot .tablecard.hidepd th:nth-child(1),#ydRoot .tablecard.hidepd td:nth-child(1){width:6.5%}
+#ydRoot .tablecard.hidepd th:nth-child(2),#ydRoot .tablecard.hidepd td:nth-child(2){width:12.5%}
 #ydRoot .tablecard.hidepd th:nth-child(3),#ydRoot .tablecard.hidepd td:nth-child(3){width:auto}
-/* 2번째 칸이 이제 공략거리라, PAR 칸에 맞춰 둔 가운데 정렬·작은 글자를 되돌린다 */
-#ydRoot .tablecard.hidepd thead th:nth-child(2),#ydRoot .tablecard.hidepd tbody td:nth-child(2){text-align:right;padding-left:2px;padding-right:2px;font-size:inherit}
+/* 2번째 칸이 이제 공략거리라, PAR 칸에 맞춰 둔 가운데 정렬·작은 글자를 되돌린다.
+   머리글은 다른 머리글과 같은 9.5px 이어야 「공략거리」 네 글자가 한 줄에 들어간다. */
+#ydRoot .tablecard.hidepd thead th:nth-child(2){text-align:right;padding-left:1px;padding-right:2px;font-size:9.5px;white-space:nowrap}
+#ydRoot .tablecard.hidepd tbody td:nth-child(2){text-align:right;padding-left:1px;padding-right:2px;font-size:inherit}
+/* 숨긴 표의 첫 칸은 좁아 「합계」가 두 줄로 접힌다 — 한 줄로 두고 옆의 빈 칸으로 넘긴다 */
+#ydRoot .tablecard.hidepd tfoot td:first-child{white-space:nowrap}
 #ydRoot .tablecard.hidepd tbody td.club{padding-left:8px;padding-right:6px}
 #ydRoot .tableact{gap:7px}
 #ydRoot .tablecard tbody td.tdist{padding-right:2px}
@@ -655,7 +661,7 @@ body{
 #ydRoot tbody td.tdist.none{font-weight:500;color:var(--muted)}
 #ydRoot .tableact{display:flex;justify-content:flex-end;padding:10px 12px;background:var(--sheet);border-top:1px solid var(--line)}
 #ydRoot .pen{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-left:5px;vertical-align:middle}
-#ydRoot tfoot td{padding:10px;text-align:right;font-family:var(--f-mono);font-size:13px;font-weight:700;background:var(--sheet);border-top:2px solid var(--gold-line)}
+#ydRoot tfoot td{padding:6px 10px;text-align:right;font-family:var(--f-mono);font-size:13px;font-weight:700;background:var(--sheet);border-top:2px solid var(--gold-line)}
 #ydRoot tfoot td:first-child{text-align:left;font-family:var(--f-head);font-size:14px;letter-spacing:.08em}
 #ydRoot .legend{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sheet)}
 #ydRoot .legend .lg{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
@@ -4414,11 +4420,12 @@ function exportTable(){
 function buildTableImage(c,co){
   var t=totals(co);
   var W=760,PAD=28,IW=W-PAD*2;
-  var titleH=100,headH=42,baseRowH=46,totalH=52,noteH=40;
+  var titleH=100,headH=38,baseRowH=40,totalH=48,noteH=40;
   var CLUB_LH=21;   /* 공략법 한 줄 높이 (17px 글자) */
-  /* 열 — PAR·거리를 숨기면 그 두 열을 빼고 홀·공략거리·공략법만 남겨 공략법이 넓어진다 */
+  /* 열 — PAR·거리를 숨기면 그 두 열을 빼고 홀·공략거리·공략법만 남겨 공략법이 넓어진다.
+     홀·공략거리 칸은 숫자가 들어갈 만큼만 잡아 두 칸 사이가 벌어지지 않게 한다(화면과 같은 셈). */
   var cols=hidePD
-    ? [{k:'hole',w:Math.round(IW*0.09)},{k:'td',w:Math.round(IW*0.17)},{k:'club',w:0}]
+    ? [{k:'hole',w:Math.round(IW*0.065)},{k:'td',w:Math.round(IW*0.125)},{k:'club',w:0}]
     : [{k:'hole',w:Math.round(IW*0.06)},{k:'par',w:Math.round(IW*0.07)},{k:'dist',w:Math.round(IW*0.105)},{k:'td',w:Math.round(IW*0.13)},{k:'club',w:0}];
   var usedW=0;
   cols.forEach(function(o){usedW+=o.w;});
@@ -4442,7 +4449,8 @@ function buildTableImage(c,co){
   });
   var rowHs=clubCells.map(function(cc){
     var L=Math.max(1,cc.lines.length);
-    return Math.max(baseRowH,12+L*CLUB_LH+10);
+    /* 위아래 숨 (예전 12/10 → 8/8) — 화면의 td 상하 패딩을 줄인 만큼 PNG 행도 함께 좁힌다 */
+    return Math.max(baseRowH,8+L*CLUB_LH+8);
   });
   var rowsH=rowHs.reduce(function(a,b){return a+b;},0);
   var tableTop=titleH+3+18;
