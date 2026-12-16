@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.near4050.parkyardage"
-    android:versionCode="23"
-    android:versionName="1.22">
+    android:versionCode="24"
+    android:versionName="1.23">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 스코어표 키패드·타수 단추의 짧은 진동(AndroidBridge.haptic) -->
@@ -28,13 +28,17 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
 
+        <!-- 라운드 중 화면을 껐다 켜도 잠금(지문·패턴)을 풀지 않고 바로 보이게 한다(1.23).
+             android:showWhenLocked 는 안드로이드 8.1(API 27) 부터 읽히는 값이고,
+             그 아래(7.0~8.0)는 MainActivity 가 FLAG_SHOW_WHEN_LOCKED 로 같은 일을 한다. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:showWhenLocked="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -68,6 +68,7 @@ import org.json.JSONObject;
  *   (1)페이지가 가져갈 수 있게 보류로 두고 짧은 신호만 보내며(consumePendingPhoto),
  *   (2)갤러리(Pictures/파크야디지북)에도 사본을 남긴다.
  * · 1.11 부터 이 앱은 「파크 야디지북」 하나만 담는다(스코어표는 별도 앱).
+ * · 1.23 부터 이 화면은 잠금 화면 위에 뜬다 — 라운드 중 폰을 껐다 켜도 지문·패턴 없이 바로 야디지북이 보인다.
  */
 public class MainActivity extends Activity {
 
@@ -157,6 +158,9 @@ public class MainActivity extends Activity {
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         /* 구장에서 화면이 꺼지지 않도록 */
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        /* 라운드 중 화면을 껐다 켜도 잠금(지문·패턴)을 풀지 않고 야디지북이 바로 보이게 한다.
+           홈·다른 앱으로 나가면 잠금 화면은 평소대로다(1.23). */
+        showWhenLocked();
 
         /* 카메라 앱을 다녀오는 사이 이 화면이 다시 만들어져도 찍던 자리를 잊지 않는다 */
         if (savedInstanceState != null) {
@@ -261,6 +265,26 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         web.loadUrl(START_URL);
+    }
+
+    /**
+     * 잠금 화면 위에 이 화면(야디지북)을 띄운다 — 라운드 중 폰 화면을 껐다 켜면
+     * 지문·패턴을 풀지 않고 바로 야디지북이 보인다. 앱을 홈·다른 앱으로 내보내면
+     * 이 화면이 앞에 없으므로 잠금 화면은 예전 그대로다.
+     *
+     * 안드로이드 8.1(API 27) 부터는 Activity.setShowWhenLocked(true),
+     * 그 아래(7.0~8.0)는 창 플래그 FLAG_SHOW_WHEN_LOCKED 로 같은 일을 한다.
+     */
+    private void showWhenLocked() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                setShowWhenLocked(true);
+            } else {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+            }
+        } catch (Exception ignored) {
+            /* 기기가 이 기능을 막아 두어도 앱은 그대로 연다 */
+        }
     }
 
     @Override
