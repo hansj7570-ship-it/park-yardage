@@ -1094,6 +1094,64 @@ public class MainActivity extends Activity {
             });
         }
 
+        /**
+         * v1.25 — 스코어표로 바로 전환한다.
+         * · 스코어표 앱이 설치돼 있으면 그 앱의 실행 화면을 앞으로 꺼낸다
+         *   (getLaunchIntentForPackage + FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_REORDER_TO_FRONT).
+         * · 없으면 fallbackUrl(스코어표 웹앱 주소)을 브라우저로 연다.
+         * · 안드로이드 11+ 에서는 매니페스트의 <queries><package android:name="…"/></queries> 가
+         *   있어야 설치된 다른 앱을 찾을 수 있다.
+         * · 화면이 없을 때만 false — 그때는 안내 토스트가 이미 떠 있다.
+         */
+        @JavascriptInterface
+        public boolean openApp(final String pkg, final String fallbackUrl) {
+            final boolean[] result = new boolean[]{false};
+            Runnable job = new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String p = pkg == null ? "" : pkg.trim();
+                        if (!p.isEmpty()) {
+                            Intent launch = getPackageManager().getLaunchIntentForPackage(p);
+                            if (launch != null) {
+                                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                        | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                startActivity(launch);
+                                result[0] = true;
+                                return;
+                            }
+                        }
+                        result[0] = openWebFallback(fallbackUrl,
+                                "스코어표 앱이 없어서 웹으로 열어요", "스코어표를 열지 못했어요");
+                    } catch (Exception e) {
+                        result[0] = openWebFallback(fallbackUrl,
+                                "스코어표 앱이 없어서 웹으로 열어요", "스코어표를 열지 못했어요");
+                    }
+                }
+            };
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                job.run();
+                return result[0];
+            }
+            /* JS 스레드에서 불렸다 — 화면 스레드에서 열고 답이 올 때까지 잠깐 기다린다 */
+            final CountDownLatch latch = new CountDownLatch(1);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        job.run();
+                    } finally {
+                        latch.countDown();
+                    }
+                }
+            });
+            try {
+                latch.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+            return result[0];
+        }
+
         @JavascriptInterface
         public void saveFile(String name, String mime, String base64) {
             byte[] data;
@@ -1221,6 +1279,30 @@ public class MainActivity extends Activity {
             n = "park-yardage.png";
         }
         return n;
+    }
+
+    /**
+     * 상대 앱이 없을 때 — fallbackUrl(웹앱 주소)을 브라우저로 연다.
+     * 열었으면 okToast 를, 못 열면 failToast 를 띄우고 그 결과를 돌려준다.
+     */
+    private boolean openWebFallback(String url, String okToast, String failToast) {
+        try {
+            String u = url == null ? "" : url.trim();
+            if (!u.isEmpty()) {
+                Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(web);
+                if (okToast != null && !okToast.isEmpty()) {
+                    showToast(okToast);
+                }
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        if (failToast != null && !failToast.isEmpty()) {
+            showToast(failToast);
+        }
+        return false;
     }
 
     private void showToast(final String message) {

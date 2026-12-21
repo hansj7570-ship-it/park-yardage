@@ -745,6 +745,14 @@ body{
   background:var(--sheet-2);color:var(--green-text);font-size:11.5px;font-weight:800;
 }
 #ydRoot .viewbtn.on{background:var(--green);border-color:var(--green);color:#FFFDF3}
+/* v1.25 — 앱 전환: 스코어표로 바로 가는 금색 단추 (홀|표·화면 옆) */
+#ydRoot .appswitch{
+  flex:0 0 auto;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--gold);background:var(--gold);color:#0B2416;
+  font-size:11.5px;font-weight:800;letter-spacing:.01em;white-space:nowrap;text-decoration:none;
+  box-shadow:0 1px 3px rgba(15,40,25,.22);
+}
+#ydRoot .appswitch:active{transform:translateY(1px);filter:brightness(1.06)}
 #ydRoot .viewpanel{
   display:flex;flex-direction:column;gap:6px;margin:6px 13px 0;padding:8px 10px 9px;
   border:1px solid var(--gold-line);border-radius:11px;background:var(--sheet-2);box-shadow:var(--shadow);
@@ -825,6 +833,10 @@ body{
     <button data-mode="table">표</button>
   </div>
   <button class="viewbtn" id="viewBtn" aria-expanded="false" aria-controls="viewPanel">화면</button>
+  <!-- v1.25 — 스코어표로 바로 오가는 단추.
+       웹앱(PWA)은 이 주소로 이동하고, APK 는 AndroidBridge.openApp 이 설치된 스코어표 앱을
+       앞으로 꺼낸다(없으면 이 주소를 연다). 미니앱은 앱이 https 링크를 확인 창으로 연다. -->
+  <a class="appswitch" id="btnGoScore" href="https://hansj7570-ship-it.github.io/park-scorecard/" aria-label="파크골프 스코어표로 전환" title="파크골프 스코어표로 전환">스코어표</a>
 </div>
 
 <section class="viewpanel" id="viewPanel" hidden aria-label="화면 크기·비율">
@@ -1685,7 +1697,7 @@ var els={};
  'photoLayer','photoInput','photoCamInput','photoSeg','photoPick','photoDel','photoDelBtn','photoEmpty','photoChips','saveImgBtn','zoomReset',
  'photoChooser','pcWhere','pcCamera','pcAlbum','pcCancel','hlBtn',
  'photoDelAsk','pdWhere','pdCancel','pdOk',
- 'scaleWrap','viewBtn','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg','pdSeg',
+ 'scaleWrap','viewBtn','btnGoScore','viewPanel','viewPct','viewReset','viewFit','vpMinus','vpPlus','dhSeg','pdSeg',
  'holeNav','hnChips','hnPrev','hnNext',
  'panel','panelBody','panelClose','backdrop','toast'].forEach(function(id){els[id]=$(id);});
 
@@ -5349,6 +5361,30 @@ function toast(msg){
   toastTimer=setTimeout(function(){els.toast.classList.remove('on');},1700);
 }
 
+/* ================= 앱 전환 (v1.25) — 스코어표로 =================
+   · APK: AndroidBridge.openApp(패키지, 웹주소) — 스코어표 앱이 깔려 있으면 그 앱을
+     앞으로 꺼내고, 없으면 웹앱 주소를 연다.
+   · 웹앱(PWA): 링크(href)를 그대로 따라 스코어표 웹앱 주소로 이동한다.
+   · 미니앱: AndroidBridge 가 없으면 링크의 원래 동작에 맡긴다 — 앱이 https 링크를
+     확인 창으로 열어 준다. 막혀 아무 일도 없어도 오류를 내지 않고 안내만 남긴다. */
+var SCORECARD_PKG='com.near4050.parkscorecard';
+var SCORECARD_URL='https://hansj7570-ship-it.github.io/park-scorecard/';
+function goScorecard(e){
+  try{
+    if(window.AndroidBridge&&typeof window.AndroidBridge.openApp==='function'){
+      if(e&&e.preventDefault) e.preventDefault();
+      return !!window.AndroidBridge.openApp(SCORECARD_PKG,SCORECARD_URL);
+    }
+  }catch(err){}
+  try{
+    if(typeof location!=='undefined'&&location&&location.protocol
+       &&location.protocol.indexOf('http')!==0){
+      toast('스코어표로 이동해요');
+    }
+  }catch(err2){}
+  return true;
+}
+
 /* ================= events ================= */
 function bind(){
   /* header / nav */
@@ -5356,6 +5392,9 @@ function bind(){
   els.panelClose.addEventListener('click',closePanel);
   els.backdrop.addEventListener('click',closePanel);
   els.emptyAdd.addEventListener('click',openPanel);
+
+  /* v1.25 — 스코어표로 바로 전환 (상단 단추) */
+  if(els.btnGoScore) els.btnGoScore.addEventListener('click',goScorecard);
 
   /* 화면 크기 · 도면 높이 */
   if(els.viewBtn) els.viewBtn.addEventListener('click',function(){toggleViewPanel();});

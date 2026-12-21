@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.near4050.parkyardage"
-    android:versionCode="25"
-    android:versionName="1.24">
+    android:versionCode="26"
+    android:versionName="1.25">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 스코어표 키패드·타수 단추의 짧은 진동(AndroidBridge.haptic) -->
@@ -11,11 +11,14 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <!-- 안드로이드 11 부터는 이 선언이 있어야 카메라 앱을 찾아 바로 열 수 있다 -->
+    <!-- 안드로이드 11 부터는 이 선언이 있어야 카메라 앱을 찾아 바로 열 수 있다.
+         스코어표 앱(com.near4050.parkscorecard)도 함께: 앱 전환 단추(v1.25)가 그 앱이
+         설치됐는지 알아(getLaunchIntentForPackage) 앞으로 꺼내는 데 필요하다. -->
     <queries>
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+        <package android:name="com.near4050.parkscorecard" />
     </queries>
 
     <application
