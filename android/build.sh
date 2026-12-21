@@ -20,8 +20,8 @@ fi
 
 BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-34.0.0}"
 PLATFORM_VERSION="${PLATFORM_VERSION:-android-34}"
-VERSION_CODE="${VERSION_CODE:-24}"
-VERSION_NAME="${VERSION_NAME:-1.23}"
+VERSION_CODE="${VERSION_CODE:-25}"
+VERSION_NAME="${VERSION_NAME:-1.24}"
 
 BT="$SDK/build-tools/$BUILD_TOOLS_VERSION"
 ANDROID_JAR="$SDK/platforms/$PLATFORM_VERSION/android.jar"
@@ -51,6 +51,13 @@ if [ -f "$REPO/seed_miryang.json" ]; then
   cp "$REPO/seed_miryang.json" "$ASSETS/seed_miryang.json"
 else
   echo "seed_miryang.json 이 없습니다: $REPO" >&2
+  exit 1
+fi
+# 대저2구장 A~D 36홀(공략거리·공략법, 2026-12-21) — 페이지가 fetch 로 읽어 없는 폰에만 더한다
+if [ -f "$REPO/seed_daejeo2.json" ]; then
+  cp "$REPO/seed_daejeo2.json" "$ASSETS/seed_daejeo2.json"
+else
+  echo "seed_daejeo2.json 이 없습니다: $REPO" >&2
   exit 1
 fi
 # sw.js 는 넣지 않는다: 앱은 자산을 직접 서빙하므로 서비스워커 캐시가 오히려 옛 화면을 붙잡는다.

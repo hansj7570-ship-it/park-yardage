@@ -1473,6 +1473,75 @@ function seedMiryang(){
     seedMiryangRefresh(res.added);
   }).catch(function(){});
 }
+
+/* ================= 대저2구장 데이터 (2026-12-21) =================
+   미니앱 '파크 야디지북'에 새로 넣은 대저2구장 A~D 36홀(공략거리·공략법)을
+   별도 파일(seed_daejeo2.json)로 실어 보낸다. 이 구장이 아직 없는 폰에만
+   더하고(이미 있으면 무엇도 건드리지 않는다), 넣은 뒤에는 시드 버전을 남겨
+   다시 받지 않는다. */
+var SEED_DAEJEO2_V='daejeo2_20261221';
+var KEY_SEED_DAEJEO2='yardage_seed_daejeo2_v';
+var DAEJEO2_ID='cmdeajeo2park';
+var DAEJEO2_NAME='대저2구장';
+/* 인덱스가 없어진 폰이면 남아 있는 yardage_course_* 저장값으로 인덱스를 다시 세운다.
+   (새 값을 쓰기 전에 읽기만 한다) */
+function daejeo2IndexNow(){
+  var idx=readJSON(KEY_INDEX);
+  if(idx&&Array.isArray(idx.items)) return idx;
+  idx={v:1,items:[]};
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf('yardage_course_')!==0) continue;
+      var id=k.slice('yardage_course_'.length);
+      if(!id) continue;
+      var c=readJSON(k);
+      if(!c||!Array.isArray(c.courses)||!c.courses.length) continue;
+      idx.items.push({id:id,name:(c.name||id),courses:c.courses.map(function(co){return co.name||((co.key||'A')+'코스');})});
+    }
+  }catch(e){}
+  return idx;
+}
+/* 대저2구장이 없는 폰에만 더한다. 이미 있으면(같은 id 또는 같은 이름) 아무것도 바꾸지 않는다. */
+function seedDaejeo2Merge(seed){
+  var course=seed&&seed.course;
+  if(!course||!Array.isArray(course.courses)) return false;
+  var id=(course.id||seed.id||DAEJEO2_ID);
+  var name=(course.name||seed.name||DAEJEO2_NAME);
+  var idx=daejeo2IndexNow();
+  var has=false;
+  idx.items.forEach(function(it){ if(it&&(it.id===id||it.name===name)) has=true; });
+  if(has) return false;
+  if(readJSON(KEY_COURSE(id))) return false;
+  idx.items.push({id:id,name:name,courses:course.courses.map(function(co){return co.name||((co.key||'A')+'코스');})});
+  try{
+    localStorage.setItem(KEY_COURSE(id),JSON.stringify(course));
+    localStorage.setItem(KEY_INDEX,JSON.stringify(idx));
+  }catch(e){}
+  var shown=normalize(JSON.parse(JSON.stringify(course)));
+  var inS=null;
+  S.courses.forEach(function(c){ if(c&&c.id===id) inS=c; });
+  if(inS){ inS.name=shown.name; inS.courses=shown.courses; }
+  else{ S.courses.push(shown); }
+  return true;
+}
+/* 앱을 열 때 한 번 — 시드 버전을 확인하고, 아직 안 넣었으면 읽어 병합한다 */
+function seedDaejeo2(){
+  try{
+    if(location.protocol!=='http:'&&location.protocol!=='https:') return;
+    if(localStorage.getItem(KEY_SEED_DAEJEO2)===SEED_DAEJEO2_V) return;
+  }catch(e){ return; }
+  if(typeof fetch!=='function') return;
+  fetch('seed_daejeo2.json',{cache:'no-cache'}).then(function(r){
+    if(!r||!r.ok) throw new Error('seed http '+(r&&r.status));
+    return r.json();
+  }).then(function(seed){
+    if(!seed||seed.v!==SEED_DAEJEO2_V) return;
+    var changed=seedDaejeo2Merge(seed);
+    try{ localStorage.setItem(KEY_SEED_DAEJEO2,SEED_DAEJEO2_V); }catch(e){}
+    if(changed) paintAll();
+  }).catch(function(){});
+}
 function normalizeCourse(co,i){
   var holes=[];
   for(var j=0;j<9;j++){
@@ -6074,6 +6143,7 @@ function init(){
      (않으면 앱을 열었을 때 사진 위 글자가 안 보이고 도면 글자가 사진 위에 겹친다). */
   mediaInit(function(){
     seedMiryang();
+    seedDaejeo2();
     if(!mediaIsIdb()) return;
     var h=curHole();
     if(!h) return;

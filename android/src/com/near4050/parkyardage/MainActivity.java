@@ -69,6 +69,7 @@ import org.json.JSONObject;
  *   (2)갤러리(Pictures/파크야디지북)에도 사본을 남긴다.
  * · 1.11 부터 이 앱은 「파크 야디지북」 하나만 담는다(스코어표는 별도 앱).
  * · 1.23 부터 이 화면은 잠금 화면 위에 뜬다 — 라운드 중 폰을 껐다 켜도 지문·패턴 없이 바로 야디지북이 보인다.
+ * · 1.24 부터 대저2구장 A~D 36홀을 seed_daejeo2.json 으로 실어 보낸다(없는 폰에만 페이지가 병합).
  */
 public class MainActivity extends Activity {
 
