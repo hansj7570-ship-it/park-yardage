@@ -4,10 +4,23 @@
 플레이스토어를 거치지 않고 APK 파일을 폰에 직접 설치해 씁니다.
 
 - 앱 이름: **파크 야디지북**
-- 버전: 1.24 (versionCode 25) — 1.0~1.23 으로 설치한 앱 위에 그대로 덮어 설치됩니다
+- 버전: 1.25 (versionCode 26) — 1.0~1.24 로 설치한 앱 위에 그대로 덮어 설치됩니다
   (1.11 부터는 「파크 야디지북」 하나만 담습니다 — 스코어표는 별도 앱)
 - 패키지: `com.near4050.parkyardage`
 - 최소 안드로이드: 7.0(API 24) / 대상: 14(API 34)
+
+## 상단 「스코어표」 전환 단추 (1.25)
+
+- **상단 `홀|표` · `화면` 옆에 금색 「스코어표」 단추(`#btnGoScore`)가 생겼습니다.** 누르면
+  스코어표 앱으로 바로 건너갑니다(페이지의 `<a href="https://hansj7570-ship-it.github.io/park-scorecard/">`).
+- APK 에서는 `AndroidBridge.openApp("com.near4050.parkscorecard", <스코어표 웹앱 주소>)` 를 불러
+  스코어표 앱이 깔려 있으면 `getLaunchIntentForPackage` + `FLAG_ACTIVITY_NEW_TASK|FLAG_ACTIVITY_REORDER_TO_FRONT`
+  로 그 앱을 앞으로 꺼내고, 없으면 `ACTION_VIEW` 로 스코어표 웹앱 주소를 연다(안내 토스트).
+- 매니페스트 `<queries>` 에 `<package android:name="com.near4050.parkscorecard" />` 를 더해
+  안드로이드 11+ 에서도 스코어표 앱을 찾습니다(카메라 `IMAGE_CAPTURE` 쿼리는 그대로).
+- 웹앱(PWA) 캐시 이름이 `yardage-v25` 로 올라갔습니다.
+- 잠금 화면 위 표시(`setShowWhenLocked`)·카메라(`CaptureProvider`)·두 손가락 확대·파일 선택기/공유·진동은
+  그대로입니다.
 
 ## 대저2구장 A~D 36홀 추가 (1.24)
 
