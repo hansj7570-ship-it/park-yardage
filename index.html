@@ -726,6 +726,19 @@ body{
 #ydRoot .bk-btns{display:flex;flex-wrap:wrap;gap:7px}
 #ydRoot .bk-btns button{flex:1 1 40%;min-width:0;padding:11px 6px;border-radius:10px;border:1px solid var(--line);background:var(--sheet-2);font-size:12.5px;font-weight:800;color:var(--ink)}
 #ydRoot .bk-btns button.wide{flex:1 1 100%;border-style:dashed;border-color:var(--gold-line);color:var(--green-text)}
+/* v1.26 — 다른 이름으로 저장: 이름 입력 틀(구장 관리 시트 안, 백업 칸 자리) */
+#ydRoot .saveas{margin-top:2px}
+#ydRoot .saveas h4{margin:0 0 9px;font-family:var(--f-head);font-size:14px;font-weight:400;letter-spacing:.03em;color:var(--green-text);line-height:1.35;word-break:break-all}
+#ydRoot .saveas .fieldrow{margin-bottom:5px}
+#ydRoot .saveas-file{margin:0 0 6px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45;word-break:break-all}
+#ydRoot .saveas-chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 0;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+#ydRoot .saveas-chk input{flex:0 0 auto;width:20px;height:20px;margin:0;accent-color:var(--green)}
+#ydRoot .saveas-hint{margin:-8px 0 8px 28px;font-size:11px;color:var(--muted);line-height:1.45}
+#ydRoot .saveas-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
+#ydRoot .saveas-btns button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--sheet-2);font-size:13.5px;font-weight:800;color:var(--ink)}
+#ydRoot .saveas-btns button.primary{flex:1 1 auto;background:var(--green);border-color:var(--green);color:#FFFDF3}
+#ydRoot .saveas-copy{display:block;width:100%;min-height:44px;margin-top:8px;padding:0 10px;border-radius:10px;border:1px dashed var(--gold-line);background:var(--sheet-2);font-size:12.5px;font-weight:800;color:var(--green-text)}
+#ydRoot .saveas-btns button:active,#ydRoot .saveas-copy:active{box-shadow:inset 0 0 0 2px rgba(21,92,54,.28)}
 
 /* ---------- toast ---------- */
 #ydRoot .toast{
@@ -4972,8 +4985,8 @@ function pctAt(e,r){
 var COURSE_KEYS=['A','B','C','D'];
 var editing=null,editSel=['A','B'],confirmDel=null,newSel=['A','B'];
 
-function openPanel(){paintPanel();els.panel.classList.add('open');els.panel.setAttribute('aria-hidden','false');els.backdrop.classList.add('on');document.body.style.overflow='hidden';}
-function closePanel(){els.panel.classList.remove('open');els.panel.setAttribute('aria-hidden','true');els.backdrop.classList.remove('on');document.body.style.overflow='';editing=null;confirmDel=null;}
+function openPanel(){saveAs=null;paintPanel();els.panel.classList.add('open');els.panel.setAttribute('aria-hidden','false');els.backdrop.classList.add('on');document.body.style.overflow='hidden';}
+function closePanel(){els.panel.classList.remove('open');els.panel.setAttribute('aria-hidden','true');els.backdrop.classList.remove('on');document.body.style.overflow='';editing=null;confirmDel=null;saveAs=null;}
 function keysText(keys){
   return (keys||[]).map(function(k){return k+'코스';}).join(' / ');
 }
@@ -5027,12 +5040,13 @@ function paintPanel(){
   });
   html+='<div class="backup">'+
     '<h3>파일로 저장 · 불러오기</h3>'+
-    '<p class="bk-hint">구장을 파일로 저장해 두면 폰을 바꾸거나 지워도 그대로 되살릴 수 있어요.</p>'+
-    '<div class="bk-btns">'+
-      '<button data-act="export">현재 구장 저장</button>'+
-      '<button data-act="exportall">전체 저장</button>'+
-      '<button class="wide" data-act="import">파일에서 불러오기</button>'+
-    '</div>'+
+    (saveAsCourse() ? saveAsFormHTML(saveAsCourse()) :
+      '<p class="bk-hint">구장을 파일로 저장해 두면 폰을 바꾸거나 지워도 그대로 되살릴 수 있어요.</p>'+
+      '<div class="bk-btns">'+
+        '<button data-act="export">현재 구장 저장</button>'+
+        '<button data-act="exportall">전체 저장</button>'+
+        '<button class="wide" data-act="import">파일에서 불러오기</button>'+
+      '</div>')+
     '<input id="importInput" class="filehide" type="file" accept=".json,application/json" aria-label="야디지 저장 파일 선택">'+
   '</div>';
   html+='<div class="addform">'+
@@ -5155,11 +5169,12 @@ function doAdd(){
 }
 
 /* ================= backup: course file save / load ================= */
-function collectHoles(ids,photoMap){
+function collectHoles(ids,photoMap,idMap){
   var out={};
   ids.forEach(function(id){
     var c=findCourse(id);
     if(!c) return;
+    var outId=(idMap&&idMap[id])||id;
     var per={};
     c.courses.forEach(function(co){
       var hk={};
@@ -5176,18 +5191,24 @@ function collectHoles(ids,photoMap){
       });
       if(Object.keys(hk).length) per[co.key]=hk;
     });
-    if(Object.keys(per).length) out[id]=per;
+    if(Object.keys(per).length) out[outId]=per;
   });
   return out;
 }
-function buildBackup(ids,photoMap){
+/* opts.idMap · opts.nameMap — 다른 이름으로 저장할 때 파일 속 구장 id·이름만 바꿔 담는다 */
+function buildBackup(ids,photoMap,opts){
+  opts=opts||{};
+  var idMap=opts.idMap||null, nameMap=opts.nameMap||null;
   var list=[];
-  ids.forEach(function(id){var c=findCourse(id);if(c) list.push({id:c.id,name:c.name,courses:c.courses});});
+  ids.forEach(function(id){
+    var c=findCourse(id);
+    if(c) list.push({id:(idMap&&idMap[id])||c.id,name:(nameMap&&nameMap[id])||c.name,courses:c.courses});
+  });
   return {
     app:'park-yardage',v:1,kind:(list.length>1?'all':'course'),
     exportedAt:new Date().toISOString(),
     courses:list,
-    holes:collectHoles(ids,photoMap),
+    holes:collectHoles(ids,photoMap,idMap),
     clubchips:clubChips.slice(),
     quicktexts:quickTexts.slice()
   };
@@ -5217,24 +5238,170 @@ function downloadJSON(obj,filename){
   }
 }
 /* 백업 파일 만들기 — 웹앱·APK 는 IndexedDB 의 사진까지 모아 넣는다 */
-function exportBackup(ids,filename,msg){
+function exportBackup(ids,filename,msg,opts){
   if(!mediaIsIdb()){
-    downloadJSON(buildBackup(ids,null),filename);
+    downloadJSON(buildBackup(ids,null,opts),filename);
     toast(msg);
     return;
   }
   toast('사진을 모으는 중이에요…');
   mediaPhotosOf(ids,function(map,complete){
     if(complete===false){ toast('사진을 다 읽지 못했어요 · 잠시 뒤 다시 저장해 주세요'); return; }
-    downloadJSON(buildBackup(ids,map||{}),filename);
+    downloadJSON(buildBackup(ids,map||{},opts),filename);
     toast(msg);
   });
 }
-function exportCourseFile(){
+/* ================= 다른 이름으로 저장 (v1.26) =================
+   「현재 구장 저장」을 누르면 백업 칸 자리에 이름 입력 틀이 열린다.
+   · 기본값은 지금 구장 이름 — 그대로 「파일로 저장」만 누르면 예전과 똑같이 저장된다.
+   · 이름을 바꾸면 파일 이름이 <이름>_백업_<날짜>.json 이 된다.
+   · 「파일 속 구장 이름도 새 이름으로」가 켜져 있으면 파일 안의 구장 이름도 새 이름이 되고,
+     새 id 를 붙여서 다시 불러올 때 원래 구장을 덮어쓰지 않고 새 구장으로 더해진다.
+   · 「내 야디지북에 사본으로 저장」은 파일 없이 앱 안에 새 이름·새 id 로 구장을 하나 더 만든다.
+     홀 정보·도면·그리기·글자·사진(IndexedDB 포함)까지 모두 복사하고 원래 구장은 건드리지 않는다. */
+var saveAs=null;   /* {id:구장 id, name:입력 중인 이름, rename:파일 속 이름도 바꿀지} */
+function newCourseId(){
+  var id;
+  do{ id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }while(findCourse(id));
+  return id;
+}
+function saveAsCourse(){
+  if(!saveAs) return null;
+  var c=findCourse(saveAs.id);
+  if(!c){ saveAs=null; return null; }
+  return c;
+}
+function saveAsFileName(nm){ return xfile(String(nm||'').trim())+'_백업_'+todayDash()+'.json'; }
+function saveAsFileLine(nm){
+  if(!String(nm||'').trim()) return '이름을 적으면 저장될 파일 이름이 여기에 보여요.';
+  return '파일 이름: '+saveAsFileName(nm);
+}
+function saveAsFormHTML(c){
+  var nm=saveAs.name||'';
+  return '<div class="saveas" data-id="'+esc(c.id)+'">'+
+    '<h4>「'+esc(c.name)+'」 다른 이름으로 저장</h4>'+
+    '<div class="fieldrow"><label for="saveAsName">저장 이름</label>'+
+      '<input id="saveAsName" value="'+esc(nm)+'" maxlength="30" placeholder="예: 밀양삼문동 연습용" autocomplete="off" enterkeyhint="done"></div>'+
+    '<p class="saveas-file" id="saveAsFile">'+esc(saveAsFileLine(nm))+'</p>'+
+    '<label class="saveas-chk"><input type="checkbox" id="saveAsRename"'+(saveAs.rename?' checked':'')+'><span>파일 속 구장 이름도 새 이름으로</span></label>'+
+    '<p class="saveas-hint">끄면 구장 이름은 그대로 두고 파일 이름만 바뀌어요.</p>'+
+    '<p class="formerr" id="saveAsErr" hidden>저장 이름을 적어 주세요.</p>'+
+    '<div class="saveas-btns">'+
+      '<button data-act="saveascancel">취소</button>'+
+      '<button class="primary" data-act="saveasfile">파일로 저장</button>'+
+    '</div>'+
+    '<button class="saveas-copy" data-act="saveascopy">내 야디지북에 사본으로 저장</button>'+
+  '</div>';
+}
+function openSaveAs(){
   var c=current();
   if(!c){toast('저장할 구장이 없어요');return;}
   flushSave();flushPersist();
-  exportBackup([c.id],xfile(c.name)+'_백업_'+todayDash()+'.json','「'+c.name+'」을 파일로 저장했어요');
+  saveAs={id:c.id,name:c.name,rename:true};
+  paintPanel();
+  var el=$('saveAsName');
+  if(el){ try{el.focus(); if(el.select) el.select();}catch(e){} }
+}
+function closeSaveAs(){ saveAs=null; paintPanel(); }
+function saveAsTypedName(){
+  var el=$('saveAsName');
+  return el?String(el.value||'').trim().slice(0,30):'';
+}
+function saveAsShowError(el,msg){
+  if(el){ el.classList.add('err'); try{el.focus();}catch(e){} }
+  var err=$('saveAsErr');
+  if(err){ err.textContent=msg; err.hidden=false; }
+}
+function saveAsRenameChecked(){
+  var el=$('saveAsRename');
+  if(!el) return true;
+  return !!el.checked;
+}
+/* 파일로 저장 — 이름을 바꿨고 「파일 속 구장 이름도 새 이름으로」가 켜져 있으면
+   파일 안 구장 이름과 id 를 새것으로 담는다(원래 구장은 그대로, 다시 불러오면 새 구장으로 더해진다) */
+function exportCourseFileAs(){
+  if(!saveAs) return;
+  var c=findCourse(saveAs.id);
+  if(!c){ closeSaveAs(); return; }
+  var el=$('saveAsName');
+  var nm=saveAsTypedName();
+  if(!nm){ saveAsShowError(el,'저장 이름을 적어 주세요.'); return; }
+  var rename=saveAsRenameChecked();
+  flushSave();flushPersist();
+  var opts=null;
+  if(nm!==c.name&&rename){
+    opts={idMap:{},nameMap:{}};
+    opts.idMap[c.id]=newCourseId();
+    opts.nameMap[c.id]=nm;
+  }
+  var fn=saveAsFileName(nm);
+  saveAs=null;
+  paintPanel();
+  exportBackup([c.id],fn,'「'+nm+'」을 파일로 저장했어요',opts);
+}
+/* 홀 값(그리기·글자·핀·사진 확대 등)을 새 구장 id 로 복사한다.
+   skipPhotos 가 참이면 사진 값(IndexedDB 몫)은 건너뛰고 나머지만 옮긴다. */
+function copyCourseLocal(srcId,dstId,skipPhotos){
+  var n=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k) continue;
+      for(var j=0;j<HOLE_KINDS.length;j++){
+        var kind=HOLE_KINDS[j];
+        var pre=HOLE_PREFIX[kind]+srcId+'_';
+        if(k.indexOf(pre)!==0) continue;
+        if(PHOTO_KINDS[kind]&&skipPhotos) break;
+        var v=localStorage.getItem(k);
+        if(v!=null){ localStorage.setItem(HOLE_PREFIX[kind]+dstId+'_'+k.slice(pre.length),v); n++; }
+        break;
+      }
+    }
+  }catch(e){}
+  return n;
+}
+function clonePhotoKey(k,srcId,dstId){
+  var p=mediaKeyParts(k);
+  if(!p||p.id!==srcId) return null;
+  return p.pre+dstId+'_'+p.key+'_'+p.n;
+}
+/* 내 야디지북에 사본으로 저장 — 새 이름·새 id 로 구장을 하나 더 만든다. 원래 구장은 그대로. */
+function copyCourseAs(){
+  if(!saveAs) return;
+  var src=findCourse(saveAs.id);
+  if(!src){ closeSaveAs(); return; }
+  var el=$('saveAsName');
+  var nm=saveAsTypedName();
+  if(!nm){ saveAsShowError(el,'저장 이름을 적어 주세요.'); return; }
+  if(S.courses.some(function(x){return x.name===nm;})){
+    saveAsShowError(el,'같은 이름의 구장이 이미 있어요. 다른 이름을 적어 주세요.');
+    return;
+  }
+  flushSave();flushPersist();
+  var srcId=src.id;
+  var newId=newCourseId();
+  var nc=normalize(JSON.parse(JSON.stringify({id:newId,name:nm,courses:src.courses})));
+  function finish(photoMap,skipPhotos){
+    copyCourseLocal(srcId,newId,skipPhotos);
+    if(photoMap){
+      for(var k in photoMap){
+        if(!Object.prototype.hasOwnProperty.call(photoMap,k)) continue;
+        var nk=clonePhotoKey(k,srcId,newId);
+        if(nk) mediaSavePhoto(nk,photoMap[k]);
+      }
+    }
+    S.courses.push(nc);
+    persist();
+    saveAs=null;
+    paintPanel();
+    toast('「'+nm+'」 사본을 저장했어요');
+  }
+  if(!mediaIsIdb()){ finish(null,false); return; }
+  toast('사진을 복사하는 중이에요…');
+  mediaPhotosOf([srcId],function(map,complete){
+    if(complete===false){ toast('사진을 다 읽지 못했어요 · 잠시 뒤 다시 해 주세요'); return; }
+    finish(map||{},true);
+  });
 }
 function exportAllFile(){
   if(!S.courses.length){toast('저장할 구장이 없어요');return;}
@@ -6050,12 +6217,16 @@ function bind(){
       var nce=$('addCourseErr');if(nce) nce.hidden=true;
     }
     else if(act==='add'){doAdd();}
-    else if(act==='export'){exportCourseFile();}
+    else if(act==='export'){openSaveAs();}
+    else if(act==='saveascancel'){closeSaveAs();}
+    else if(act==='saveasfile'){exportCourseFileAs();}
+    else if(act==='saveascopy'){copyCourseAs();}
     else if(act==='exportall'){exportAllFile();}
     else if(act==='import'){var fi=$('importInput');if(fi) fi.click();}
   });
   els.panelBody.addEventListener('change',function(e){
     var t=e.target;
+    if(t&&t.id==='saveAsRename'&&saveAs){ saveAs.rename=!!t.checked; return; }
     if(!t||t.id!=='importInput') return;
     var f=t.files&&t.files[0]?t.files[0]:null;
     try{t.value='';}catch(err){}
@@ -6067,6 +6238,12 @@ function bind(){
       var err=$('addErr');if(err) err.hidden=true;
     }
     if(e.target.id==='editName') e.target.classList.remove('err');
+    if(e.target.id==='saveAsName'){
+      if(saveAs) saveAs.name=String(e.target.value||'');
+      e.target.classList.remove('err');
+      var sf=$('saveAsFile');if(sf) sf.textContent=saveAsFileLine(e.target.value);
+      var serr=$('saveAsErr');if(serr) serr.hidden=true;
+    }
   });
 
   /* resize */
