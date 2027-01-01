@@ -6245,6 +6245,14 @@ function bind(){
       var serr=$('saveAsErr');if(serr) serr.hidden=true;
     }
   });
+  /* 이름 칸에서 키보드의 완료(엔터)를 누르면 「파일로 저장」과 같다 */
+  els.panelBody.addEventListener('keydown',function(e){
+    if(!e||!e.target||e.target.id!=='saveAsName') return;
+    if(e.key==='Enter'||e.keyCode===13){
+      if(e.preventDefault) e.preventDefault();
+      exportCourseFileAs();
+    }
+  });
 
   /* resize */
   var ro=null;
